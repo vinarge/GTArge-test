@@ -1,0 +1,288 @@
+/* GTArge - 3D: alle texturen worden procedureel getekend (geen externe bestanden).
+   Dichtheid: 2 texels per wereldeenheid = ongeveer 1 texel per scherm-pixel op de lage resolutie. */
+(function () {
+  'use strict';
+  const GT = window.GT, THREE = window.THREE, T = 16, TL = GT.TL;
+  const R = (GT.r3d = GT.r3d || {});
+  const TX = (R.tex = {});
+  const D = 2; // texels per eenheid
+  const TS = T * D; // texels per tegel
+
+  function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; }
+  const px = (x, c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  function mkTex(c, o) {
+    o = o || {};
+    const t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = o.mip ? THREE.NearestMipmapLinearFilter : THREE.NearestFilter;
+    t.generateMipmaps = !!o.mip;
+    if (o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+    if (o.aniso) t.anisotropy = o.aniso;
+    t.needsUpdate = true;
+    return t;
+  }
+  TX.mk = mkTex;
+
+  /* ---------- grond (hele stad in 1 texture) ---------- */
+  TX.ground = function (M, scale) {
+    const sc = scale || D, ts = T * sc;
+    const W = M.w * ts, H = M.h * ts;
+    const [c, g] = cvs(W, H);
+    const tiles = M.tiles, w = M.w, h = M.h, rnd = GT.seeded(M.C.seed + 11), P = GT.pal;
+    const I = (x, y) => y * w + x, inb = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
+    const col = {
+      grass: ['#6fa93c', '#78b343', '#629b34', '#86be4a', '#559030', '#98cb58'],
+      road: ['#4f4a58', '#58535f', '#47424f', '#625d6a'],
+      walk: ['#cdbd9f', '#c2b194', '#d6c8ad', '#b9a98d'],
+      sand: ['#ecd9a0', '#e2cd8d', '#f2e2ae', '#d9c27f'],
+      water: ['#2f8f93', '#37a0a4', '#287f86', '#59c0bf'],
+      brick: ['#b4684a', '#a65e43', '#c07656', '#98543c'],
+      asph: ['#5a5662', '#625e6c', '#524e5a', '#6c6876'],
+    };
+    const S1 = sc; // 1 oude pixel = sc texels
+    const rr = (a, b) => a + rnd() * (b - a);
+    const pick = (a) => a[(rnd() * a.length) | 0];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const t = M.cv && M.cv[I(x, y)] ? M.under[I(x, y)] : tiles[I(x, y)], ox = x * ts, oy = y * ts;
+      let pal, n = 10, base;
+      if (t === TL.GRASS) { pal = col.grass; n = 26; } else if (t === TL.ROAD) { pal = col.road; n = 9; } else if (t === TL.WALK) { pal = col.walk; n = 8; }
+      else if (t === TL.SAND) { pal = col.sand; n = 22; } else if (t === TL.WATER) { pal = col.water; n = 5; } else if (t === TL.BRICK) { pal = col.brick; n = 5; } else { pal = col.asph; n = 8; }
+      // lage-frequentie variatie per tegel zodat vlakken niet 'plat' ogen
+      const v = Math.sin(x * 0.9 + y * 0.37) * Math.cos(y * 0.71 - x * 0.23);
+      base = pal[v > 0.55 ? 3 % pal.length : v < -0.55 ? 2 % pal.length : 0];
+      px(g, base, ox, oy, ts, ts);
+      for (let k = 0; k < n; k++) px(g, pick(pal), ox + ((rnd() * ts) | 0), oy + ((rnd() * ts) | 0), 1 + (rnd() > 0.65 ? 1 : 0) * S1, 1);
+      if (t === TL.GRASS) {
+        // grassprietjes zoals in de referentie
+        const tufts = rnd() > 0.55 ? 2 : 1;
+        for (let k = 0; k < tufts; k++) {
+          if (rnd() > 0.7) continue;
+          const tx = ox + 3 + ((rnd() * (ts - 8)) | 0), ty = oy + 5 + ((rnd() * (ts - 9)) | 0);
+          px(g, '#3f7a28', tx, ty, 1, 4); px(g, '#4a8a2f', tx + 2, ty + 1, 1, 3); px(g, '#8fc455', tx + 1, ty - 1, 1, 3); px(g, '#3f7a28', tx - 1, ty + 1, 1, 2);
+        }
+        if (rnd() > 0.93) { const fx = ox + 4 + ((rnd() * (ts - 8)) | 0), fy = oy + 4 + ((rnd() * (ts - 8)) | 0); px(g, pick(['#f6e45a', '#ffffff', '#f08acb', '#f0a05a']), fx, fy, 2, 2); }
+      }
+      if (t === TL.WALK) { px(g, '#a89878', ox + ts - 1, oy, 1, ts); px(g, '#a89878', ox, oy + ts - 1, ts, 1); px(g, '#a89878', ox + ts / 2, oy, 1, ts); px(g, '#a89878', ox, oy + ts / 2, ts, 1); px(g, '#e0d4ba', ox + 1, oy + 1, ts / 2 - 2, 1); px(g, '#e0d4ba', ox + ts / 2 + 1, oy + ts / 2 + 1, ts / 2 - 2, 1); }
+      if (t === TL.BRICK) { for (let r = 0; r < 8; r++) { px(g, '#7e3e2a', ox, oy + r * 4 + 3, ts, 1); px(g, '#7e3e2a', ox + ((r % 2) * 8 + 5) % ts, oy + r * 4, 1, 3); px(g, '#7e3e2a', ox + ((r % 2) * 8 + 21) % ts, oy + r * 4, 1, 3); } }
+      if (t === TL.WATER) { for (let k = 0; k < 3; k++) if (rnd() > 0.35) px(g, rnd() > 0.5 ? '#8fdada' : '#7ad0d0', ox + ((rnd() * (ts - 8)) | 0), oy + ((rnd() * ts) | 0), 4 + ((rnd() * 5) | 0), 1); }
+      if (t === TL.SAND) { if (rnd() > 0.7) { const rx = ox + ((rnd() * (ts - 10)) | 0), ry = oy + ((rnd() * ts) | 0); px(g, '#d0b878', rx, ry, 8, 1); px(g, '#f6eac0', rx + 1, ry - 1, 6, 1); } }
+      if (t === TL.ROAD) {
+        const nb = (dx, dy) => (inb(x + dx, y + dy) ? tiles[I(x + dx, y + dy)] : TL.ROAD);
+        const edge = (c) => nb(c[0], c[1]) !== TL.ROAD;
+        if (edge([0, -1])) px(g, '#7e7a8a', ox, oy, ts, 2);
+        if (edge([0, 1])) px(g, '#34303c', ox, oy + ts - 2, ts, 2);
+        if (edge([-1, 0])) px(g, '#7e7a8a', ox, oy, 2, ts);
+        if (edge([1, 0])) px(g, '#34303c', ox + ts - 2, oy, 2, ts);
+        if (rnd() > 0.93) { const cx = ox + ((rnd() * (ts - 8)) | 0), cy = oy + ((rnd() * (ts - 8)) | 0); px(g, '#3e3a46', cx, cy, 5, 1); px(g, '#3e3a46', cx + 4, cy + 1, 1, 3); }
+      }
+    }
+    // wegmarkeringen
+    const C = M.C, roadC = M.roadC;
+    const isRC = (x, y) => inb(x, y) && roadC[I(x, y)] && tiles[I(x, y)] === TL.ROAD;
+    const Y = '#ecc83e';
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!isRC(x, y)) continue;
+      const vert = C.vr.includes(x), hor = C.hr.includes(y);
+      if (vert && hor) continue;
+      const ox = x * ts, oy = y * ts;
+      if (vert) { px(g, Y, ox + ts / 2 - 2, oy + 2, 4, ts / 2 - 4); px(g, Y, ox + ts / 2 - 2, oy + ts / 2 + 2, 4, ts / 2 - 4); }
+      if (hor) { px(g, Y, ox + 2, oy + ts / 2 - 2, ts / 2 - 4, 4); px(g, Y, ox + ts / 2 + 2, oy + ts / 2 - 2, ts / 2 - 4, 4); }
+    }
+    C.vr.forEach((vc) => C.hr.forEach((hc) => {
+      [-2, 2].forEach((o) => {
+        for (let dx = -1; dx <= 1; dx++) for (let i = 0; i < 4; i++) { const ox = (vc + dx) * ts, oy = (hc + o) * ts; px(g, '#eeeae0', ox + 2 + i * 8, oy + 6, 4, 20); }
+        for (let dy = -1; dy <= 1; dy++) for (let i = 0; i < 4; i++) { const ox = (vc + o) * ts, oy = (hc + dy) * ts; px(g, '#eeeae0', ox + 6, oy + 2 + i * 8, 20, 4); }
+      });
+    }));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (tiles[I(x, y)] === TL.ASPH) {
+      if (x % 2 === 1) px(g, '#ebe8e0', x * ts, y * ts, 2, ts);
+      if (y % 3 === 0) px(g, '#ebe8e0', x * ts, y * ts, ts, 2);
+    }
+    if (GT.paintLanes) GT.paintLanes(g, M, sc, true);
+    return c;
+  };
+
+  /* ---------- detail-texturen voor muren en daken: grijswaarden, worden met de kleur vermenigvuldigd ---------- */
+  function detail(name, f) {
+    const [c, x] = cvs(32, 32); f(x); return mkTex(c, { repeat: true, mip: true });
+  }
+  const gs = (v) => { v = Math.max(0, Math.min(255, Math.round(v * 255))); return 'rgb(' + v + ',' + v + ',' + v + ')'; };
+  TX.detail = function () {
+    if (TX._d) return TX._d;
+    const rnd = GT.seeded(77);
+    const d = {};
+    d.siding = detail('siding', (x) => {
+      px(x, gs(0.96), 0, 0, 32, 32);
+      for (let r = 0; r < 8; r++) { px(x, gs(0.8), 0, r * 4 + 3, 32, 1); px(x, gs(1), 0, r * 4, 32, 1); }
+      for (let i = 0; i < 24; i++) px(x, gs(0.9 + rnd() * 0.08), (rnd() * 30) | 0, (rnd() * 32) | 0, 2 + ((rnd() * 4) | 0), 1);
+    });
+    d.brick = detail('brick', (x) => {
+      px(x, gs(0.72), 0, 0, 32, 32);
+      for (let r = 0; r < 8; r++) for (let i = 0; i < 4; i++) { const ox = ((r % 2) * 4 + i * 8) % 32; px(x, gs(0.86 + rnd() * 0.14), ox, r * 4, 7, 3); }
+    });
+    d.stucco = detail('stucco', (x) => {
+      px(x, gs(0.95), 0, 0, 32, 32);
+      for (let i = 0; i < 60; i++) px(x, gs(0.86 + rnd() * 0.14), (rnd() * 32) | 0, (rnd() * 32) | 0, 1 + ((rnd() * 2) | 0), 1);
+    });
+    d.shingle = detail('shingle', (x) => {
+      px(x, gs(0.9), 0, 0, 32, 32);
+      for (let r = 0; r < 5; r++) {
+        const y0 = r * 6 + 1, off = (r % 2) * 5;
+        for (let i = -1; i < 5; i++) { px(x, gs(0.8 + rnd() * 0.2), i * 10 + off, y0, 9, 5); }
+        px(x, gs(0.6), 0, y0 + 5, 32, 1);
+        for (let i = -1; i < 5; i++) px(x, gs(0.65), i * 10 + off + 9, y0, 1, 6);
+      }
+    });
+    d.tar = detail('tar', (x) => {
+      px(x, gs(0.92), 0, 0, 32, 32);
+      for (let i = 0; i < 90; i++) px(x, gs(0.78 + rnd() * 0.22), (rnd() * 32) | 0, (rnd() * 32) | 0, 1, 1);
+    });
+    d.metal = detail('metal', (x) => {
+      px(x, gs(0.95), 0, 0, 32, 32);
+      for (let i = 0; i < 8; i++) { px(x, gs(0.78), i * 4, 0, 1, 32); px(x, gs(1), i * 4 + 1, 0, 1, 32); }
+    });
+    return (TX._d = d);
+  };
+
+  /* ---------- gezichten (atlas, cellen van 12x12) ---------- */
+  const FC = 12;
+  TX.FACE_CELL = FC;
+  TX.faces = function () {
+    if (TX._f) return TX._f;
+    const AW = 64, AH = 72, Z = 4;   // 4x4 gezichtscellen linksboven (48x48); daaronder (0,48) het Arge.-logo voor shirts (40x21)
+    const [c, x] = cvs(AW * Z, AH * Z); x.scale(Z, Z);
+    const cell = (i) => [(i % 4) * FC, ((i / 4) | 0) * FC];
+    const dot = (i, a, b, w, h, col) => { const o = cell(i); px(x, col, o[0] + a, o[1] + b, w, h); };
+    const base = (i) => { const o = cell(i); px(x, '#ffffff', o[0], o[1], FC, FC); };
+    for (let i = 0; i < 16; i++) base(i);
+    // De ogen zijn echte (witte) bolletjes in het model zelf; hier staan mond, snor, baard, bril-poten en dergelijke.
+    const EY = '#1a1822', MO = '#7a2c2c', DK = '#4a1414';
+    const smile = (i) => { };   // gewone monden zijn nu 3D lippen in het model (r3d_dyn.js); alleen de boze (open) en bange monden staan nog in de textuur
+    const shout = (i) => { dot(i, 3, 9, 6, 3, DK); dot(i, 4, 9, 4, 1, '#ffffff'); dot(i, 2, 8, 1, 1, MO); dot(i, 9, 8, 1, 1, MO); };   // boos: open mond met tanden
+    const sideTemple = (i) => { dot(i, 0, 4, 1, 2, '#26262e'); dot(i, 11, 4, 1, 2, '#26262e'); };
+    const beard = (i) => { dot(i, 0, 7, 12, 5, '#40302a'); dot(i, 0, 4, 1, 3, '#40302a'); dot(i, 11, 4, 1, 3, '#40302a'); };
+    const grill = (i) => { dot(i, 3, 9, 6, 1, '#fff2a0'); dot(i, 3, 10, 6, 1, '#f0c030'); dot(i, 2, 9, 1, 1, MO); dot(i, 9, 9, 1, 1, MO); };
+    // 1 = standaard (blij)
+    smile(1);
+    // 2 = zonnebril (de glazen zijn 3D; hier de band om het hoofd)
+    dot(2, 0, 4, 12, 2, '#101018'); smile(2);
+    // 3 = bril
+    sideTemple(3); smile(3);
+    // 4 = snor (de snor zelf is 3D)
+    smile(4);
+    // 5 = baard
+    beard(5);
+    // 6 = boos (open mond; wenkbrauwen zijn 3D)
+    shout(6);
+    // 7 = grill
+    grill(7);
+    // 8 = verbaasd: mond een 'O'
+    dot(8, 4, 9, 4, 3, DK); dot(8, 5, 9, 2, 1, '#ffffff');
+    // 9 = kap-opening
+    smile(9);
+    // 10..14 = boze varianten van zonnebril, bril, snor, baard, grill
+    dot(10, 0, 4, 12, 2, '#101018'); shout(10);
+    sideTemple(11); shout(11);
+    shout(12);
+    beard(13); dot(13, 3, 9, 6, 3, DK); dot(13, 4, 9, 4, 1, '#ffffff');
+    dot(14, 3, 9, 6, 1, '#fff2a0'); dot(14, 3, 10, 6, 2, '#f0c030'); dot(14, 2, 8, 1, 1, MO); dot(14, 9, 8, 1, 1, MO);
+    // Arge.-logo (zwart op wit; wit x kleur van het shirt = shirtkleur, zwart blijft zwart)
+    const LW = 40, LH = 21;
+    px(x, '#ffffff', 0, 48, LW, LH);
+    if (GT.argeMask) GT.argeMask(LW, LH, 0.38).forEach((row, yy) => { for (let xx = 0; xx < LW; xx++) if (row[xx] === '#') px(x, '#0c0c10', xx, 48 + yy, 1, 1); });
+    const t = mkTex(c, { mip: true }); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+    return (TX._f = { tex: t, canvas: c, cell: (i) => { const o = cell(i); return [o[0] / AW, 1 - (o[1] + FC) / AH, (o[0] + FC) / AW, 1 - o[1] / AH]; }, logo: [0, 1 - (48 + LH) / AH, LW / AW, 1 - 48 / AH] });
+  };
+
+  /* ---------- sprite-atlas: pickups, markeringen, ringen, gloed en blobschaduw ---------- */
+  TX.fx = function () {
+    if (TX._x) return TX._x;
+    const Z = 4, [c, x] = cvs(128 * Z, 128 * Z); x.scale(Z, Z);   // vier keer zo fijn als voorheen: icoontjes blijven pixelart, gloed en ringen worden strak
+    const cells = {};
+    const kinds = ['gold', 'cash', 'heart', 'armor', 'hoed', 'ammo', 'case', 'beer'];
+    kinds.forEach((k, i) => { const s = GT.spr.pickup(k); x.drawImage(s.img, i * 16 + 2, 2); cells[k] = [i * 16, 0, 16, 16]; });
+    // cassettebandje (voor Radio Arge.)
+    { const o = 8 * 16 - 0; /* alleen als ruimte; plaats op rij 2 */ }
+    x.clearRect(0, 16, 128, 112);
+    // pijl / uitroepteken (missiemarkering)
+    px(x, '#1c1424', 1, 17, 7, 13); px(x, '#ffe13c', 2, 18, 5, 8); px(x, '#ffe13c', 2, 27, 5, 2); px(x, '#fff8b0', 3, 19, 1, 6);
+    cells.mark = [0, 16, 8, 14];
+    // cassettebandje
+    px(x, '#1c1424', 9, 18, 15, 11); px(x, '#d8d0c0', 10, 19, 13, 9); px(x, '#e0508a', 10, 19, 13, 3); px(x, '#1c1424', 12, 23, 3, 3); px(x, '#1c1424', 18, 23, 3, 3); px(x, '#f6efdc', 13, 24, 1, 1); px(x, '#f6efdc', 19, 24, 1, 1);
+    cells.tape = [9, 17, 16, 13];
+    // wapens die je kunt oprapen (vrije hoek onder de gloed/schaduw)
+    ['wpistol', 'wuzi', 'wshotgun', 'wrpg', 'wklapper'].forEach((k, i) => { const cx = (i % 4) * 16, cy = 32 + Math.floor(i / 4) * 16; x.drawImage(GT.spr.pickup(k).img, cx + 2, cy + 2); cells[k] = [cx, cy, 16, 16]; });
+    const ell = (cx, cy, rx, ry, al) => { x.fillStyle = 'rgba(255,255,255,' + al + ')'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); };
+    ell(46, 23, 13.5, 6.6, 1);   // schaduwvlek: hard, zoals de rest
+    cells.shadow = [32, 16, 28, 14];
+    // gloed: egale kringen
+    for (let i = 0; i < 5; i++) ell(88, 40, 23.5 - i * 4.4, 23.5 - i * 4.4, 0.17);
+    cells.glow = [64, 16, 48, 48];
+    // ring (grondmarkering)
+    ell(32, 96, 28, 28, 0.2); x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.beginPath(); x.arc(32, 96, 29.6, 0, 7); x.stroke();
+    x.lineWidth = 1.2; x.beginPath(); x.arc(32, 96, 24.5, 0, 7); x.stroke();
+    cells.ring = [0, 64, 64, 64];
+    // wit vlakje voor deeltjes
+    px(x, '#fff', 120, 8, 4, 4); cells.white = [120, 8, 4, 4];
+    const t = mkTex(c, {}); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+    const uv = (k) => { const q = cells[k]; return [(q[0] + 0.5) / 128, 1 - (q[1] + q[3] - 0.5) / 128, (q[0] + q[2] - 0.5) / 128, 1 - (q[1] + 0.5) / 128]; };
+    return (TX._x = { tex: t, cells, uv, canvas: c });
+  };
+
+  /* ---------- bordjes (tekst) ---------- */
+  TX.signs = function () {
+    const [c, x] = cvs(1024, 512);
+    const S = { canvas: c, x, cx: 0, cy: 0, rowH: 0, map: {}, tex: null };
+    S.add = function (text, col) {
+      const key = text + '|' + col;
+      if (S.map[key]) return S.map[key];
+      const sc = 2, tw = GT.font.width(text, sc) + 8 * sc / 2 + 4, th = 5 * sc + 8;
+      if (S.cx + tw > 1024) { S.cx = 0; S.cy += S.rowH + 2; S.rowH = 0; }
+      const ox = S.cx, oy = S.cy; S.cx += tw + 2; S.rowH = Math.max(S.rowH, th);
+      px(x, '#1c1c28', ox, oy, tw, th); px(x, col, ox, oy, tw, 2); px(x, col, ox, oy + th - 2, tw, 2); px(x, '#24243a', ox + 2, oy + 2, tw - 4, th - 4);
+      GT.font.draw(x, text, ox + 6, oy + 4, col, sc);
+      return (S.map[key] = { x: ox, y: oy, w: tw, h: th, uw: tw / 2, uh: th / 2 });
+    };
+    /* verlicht Arge.-logobord: donker paneel met roze neonrand en het pixel-logo (1 texel = 1 pixel van het logo) */
+    S.addLogo = function () {
+      const key = 'LOGO';
+      if (S.map[key]) return S.map[key];
+      const L = GT.ARGE_LOGO, pad = 9, tw = L.w + pad * 2, th = L.h + pad * 2;
+      if (S.cx + tw > 1024) { S.cx = 0; S.cy += S.rowH + 2; S.rowH = 0; }
+      const ox = S.cx, oy = S.cy; S.cx += tw + 2; S.rowH = Math.max(S.rowH, th);
+      px(x, '#ff8cbc', ox, oy, tw, th); px(x, '#fff3f8', ox + 1, oy + 1, tw - 2, th - 2); px(x, '#17111f', ox + 3, oy + 3, tw - 6, th - 6);
+      px(x, '#2a1c3a', ox + 3, oy + 3, tw - 6, 3);
+      for (let yy = 0; yy < L.h; yy++) { const row = L.rows[yy]; for (let xx = 0; xx < L.w; xx++) { const c = row.charCodeAt(xx) - 48; if (c > 0) px(x, L.pal[c], ox + pad + xx, oy + pad + yy, 1, 1); } }
+      return (S.map[key] = { x: ox, y: oy, w: tw, h: th, uw: tw / 2, uh: th / 2 });
+    };
+    /* wegwijzer (blauw, wit) en plaatsnaambord (wit, zwart) met optionele pijl */
+    S.addX = function (text, kind, arrow) {
+      const key = 'X|' + text + '|' + kind + '|' + (arrow || '');
+      if (S.map[key]) return S.map[key];
+      const sc = 2, town = kind === 'town', aw = arrow ? 20 : 0, tw = GT.font.width(text, sc) + 12 + aw, th = 22;
+      if (S.cx + tw > 1024) { S.cx = 0; S.cy += S.rowH + 2; S.rowH = 0; }
+      const ox = S.cx, oy = S.cy; S.cx += tw + 2; S.rowH = Math.max(S.rowH, th);
+      const bg = town ? '#f6f4ea' : '#1d4fa6', fg = town ? '#1c1c28' : '#ffffff';
+      px(x, fg, ox, oy, tw, th); px(x, bg, ox + 2, oy + 2, tw - 4, th - 4);
+      GT.font.draw(x, text, ox + 6 + (arrow === 'l' ? aw : 0), oy + 6, fg, sc);
+      if (arrow) {
+        x.save(); x.translate(arrow === 'l' ? ox + 12 : ox + tw - 12, oy + th / 2); x.rotate({ r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2 }[arrow]);
+        x.fillStyle = fg; x.fillRect(-7, -1.5, 10, 3); x.beginPath(); x.moveTo(2, -5.5); x.lineTo(9, 0); x.lineTo(2, 5.5); x.fill(); x.restore();
+      }
+      return (S.map[key] = { x: ox, y: oy, w: tw, h: th, uw: tw / 2, uh: th / 2 });
+    };
+    S.finish = function () { S.tex = mkTex(c, {}); return S.tex; };
+    S.uv = function (r) { return [(r.x + 0.5) / 1024, 1 - (r.y + r.h - 0.5) / 512, (r.x + r.w - 0.5) / 1024, 1 - (r.y + 0.5) / 512]; };
+    return S;
+  };
+
+  /* ---------- gloed-textuur voor lantaarns (zacht, rond) ---------- */
+  TX.glowTex = function () {
+    if (TX._g) return TX._g;
+    const [c, x] = cvs(64, 64);
+    const gr = x.createRadialGradient(32, 32, 1, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+    return (TX._g = t);
+  };
+})();

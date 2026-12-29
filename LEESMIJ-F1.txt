@@ -1,0 +1,17 @@
+GTArge F1-test: renderkern en look
+
+STARTEN
+Pak de zip uit en open index.html (dubbelklikken werkt). Voor je telefoon: zet alle bestanden in de repository GTArge-test en zet GitHub Pages aan.
+De test gebruikt een eigen opslagnaam (gtarge_test) en geen offline-cache; je echte savegame blijft onaangeroerd.
+
+BESTURING
+Zoals in het spel (WASD of pijltjes, Shift, Spatie, X, E). Extra: C = camera, N = middag/avond/nacht, knop Meting = beelden per seconde.
+
+NIEUW OF HERSCHREVEN
+js/r3d_toon.js, r3d_people.js, r3d_cars.js, f1_test.js (nieuw)
+js/r3d.js, r3d_geo.js, r3d_world.js (herschreven)
+js/r3d_dyn.js, r3d_tex.js (aangepast), core.js en main.js (alleen opslagnaam en offline-cache)
+Alle andere js-bestanden, waaronder content.js en ui.js, zijn gelijk aan ronde 12.
+
+NIEUWE TEKSTEN (alleen in deze testversie)
+[NIEUW] F1-TEST, Camera, Tijd, Meting en de standen daarvan.

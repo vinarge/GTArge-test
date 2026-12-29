@@ -1,0 +1,107 @@
+/* GTArge - 3D: de cel-shaded look. Eén plek voor lichttrappen, contouren en licht per tijdstip.
+   - trappen: 3 voor personages en voertuigen, 2 (plus een klein stapje) voor gebouwen; de laagste trap is 0, zodat eigen schaduw en slagschaduw één egaal vlak vormen
+   - contour: dezelfde vorm nog een keer, iets opgeblazen en binnenstebuiten, met een vaste dikte in schermpixels */
+(function () {
+  'use strict';
+  const GT = window.GT, THREE = window.THREE;
+  const R = (GT.r3d = GT.r3d || {});
+  const TOON = (R.toon = {});
+  TOON.INK = 0x0e0b12;
+  /* contourdikte in pixels bij een beeld van 1080 hoog; bak = zoveel eenheden wordt de contour naar achteren gezet (onderdrukt losse lijntjes binnen een vorm) */
+  TOON.LINE = { hero: { px: 3.0, max: 0.62, bak: 0.5 }, big: { px: 2.5, max: 0.9, bak: 0.3 }, small: { px: 1.5, max: 0.45, bak: 0.3 } };
+
+  /* slagschaduw: de zachte rand van de schaduwkaart weer strak trekken tot een nette harde lijn */
+  { const k = 'lights_fragment_begin', C = THREE.ShaderChunk; C[k] = C[k].replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? )(getShadow\( directionalShadowMap[^;]*?\))( : 1\.0;)/, '$1smoothstep(0.32, 0.68, $2)$3'); if (C[k].indexOf('smoothstep(0.32') < 0 && window.console) console.warn('schaduwrand niet aangepast'); }
+
+  const grads = {};
+  /* lichttrap als strook van 256 stapjes: harde overgang, maar net zacht genoeg om niet te kartelen */
+  TOON.grad = function (name) {
+    if (grads[name]) return grads[name];
+    const steps = name === 'wereld' ? [[0.03, 0.84], [0.62, 1]] : [[0.15, 0.62], [0.48, 1]], W = 256, d = new Uint8Array(W * 4);
+    for (let i = 0; i < W; i++) {
+      const x = (i + 0.5) / W * 2 - 1; let v = 0;
+      for (const s of steps) { const t = Math.max(0, Math.min(1, (x - s[0]) / 0.035 + 0.5)); v = v + (s[1] - v) * t; }
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = Math.round(v * 255); d[i * 4 + 3] = 255;
+    }
+    const t = new THREE.DataTexture(d, W, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+    return (grads[name] = t);
+  };
+
+  /* o.glans: hoekpunt-attribuut 'aux' (x = glans, y = contourdikte) gebruiken voor lichtrandje en scherpe glimvlek */
+  TOON.mat = function (o) {
+    const p = Object.assign({ vertexColors: true, gradientMap: TOON.grad(o.trap || 'wereld') }, o); delete p.trap; delete p.glans;
+    const m = new THREE.MeshToonMaterial(p);
+    if (o.glans) {
+      m.onBeforeCompile = (s) => {
+        s.vertexShader = 'attribute vec2 aux; varying float vGl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGl = aux.x;');
+        s.fragmentShader = 'varying float vGl;\n' + s.fragmentShader.replace('#include <aomap_fragment>', [
+          '#include <aomap_fragment>',
+          '#if NUM_DIR_LIGHTS > 0',
+          '{ vec3 Vd = normalize(vViewPosition), Ld = directionalLights[0].direction; float ndl = dot(normal, Ld), ndv = clamp(dot(normal, Vd), 0.0, 1.0);',
+          '  float lit = step(0.004, dot(reflectedLight.directDiffuse, vec3(1.0)));',
+          '  float aa = fwidth(ndv) + 0.01; float rim = smoothstep(0.70 - aa, 0.70 + aa, 1.0 - ndv) * step(0.12, ndl) * lit;',
+          '  float hs = dot(normal, normalize(Ld + Vd)), ab = fwidth(hs) + 0.0008; float sp = smoothstep(0.985 - ab, 0.985 + ab, hs) * lit;',
+          '  float edge = smoothstep(0.66 - aa, 0.66 + aa, 1.0 - ndv) * (1.0 - lit); reflectedLight.indirectDiffuse += ambientLightColor * RECIPROCAL_PI * edge * 0.13 * step(0.01, abs(vGl) + 1.0);',
+          '  reflectedLight.directDiffuse += directionalLights[0].color * RECIPROCAL_PI * (rim * 0.17 * step(0.01, abs(vGl)) + sp * 0.75 * max(0.0, vGl)); }',
+          '#endif'].join('\n'));
+      };
+      m.customProgramCacheKey = () => 'toon-glans';
+    }
+    return m;
+  };
+
+  const lines = [];
+  const LV = [
+    'attribute vec3 hn;', '#ifdef DYN', 'attribute vec2 aux;', '#endif',
+    'uniform vec2 uRes; uniform float uPx, uMax, uBak; varying float vD;',
+    'void main(){',
+    '  vec4 mv = modelViewMatrix * vec4(position, 1.0); vec4 p = projectionMatrix * mv; vD = -mv.z;',
+    '  vec3 n = normalize((modelViewMatrix * vec4(hn, 0.0)).xyz);',
+    '  float w = uPx * uRes.y / 1080.0; w = min(w, uMax * projectionMatrix[1][1] * uRes.y * 0.5 / max(1.0, -mv.z));',
+    '#ifdef DYN', '  w *= aux.y;', '#endif',
+    '  vec2 d = vec2(projectionMatrix[0][0] * n.x * uRes.x, projectionMatrix[1][1] * n.y * uRes.y); float l = length(d); d = l > 0.0001 ? d / l : vec2(0.0);',
+    '  vec4 q = projectionMatrix * (mv + vec4(0.0, 0.0, -uBak, 0.0));',
+    '  p.xy += d * w * 2.0 / uRes * p.w; p.z = q.z / q.w * p.w;',
+    '  gl_Position = p;',
+    '}'].join('\n');
+  const LF = 'uniform vec3 uInk, uFogC; uniform vec2 uFog; varying float vD; void main(){ float f = uFog.y > 0.0 ? smoothstep(uFog.x, uFog.y, vD) : 0.0; gl_FragColor = vec4(mix(uInk, uFogC, f), 1.0); }';
+  const shared = { uRes: { value: new THREE.Vector2(1920, 1080) }, uFog: { value: new THREE.Vector2(0, 0) }, uFogC: { value: new THREE.Color(1, 1, 1) } };
+  TOON.shared = shared;
+  /* contourmateriaal; soort = hero | big | small, dyn = met dikte per hoekpunt */
+  TOON.line = function (soort, dyn, extra) {
+    const L = TOON.LINE[soort];
+    const m = new THREE.ShaderMaterial(Object.assign({ vertexShader: LV, fragmentShader: LF, side: THREE.BackSide, defines: dyn ? { DYN: 1 } : {}, uniforms: { uRes: shared.uRes, uFog: shared.uFog, uFogC: shared.uFogC, uPx: { value: L.px }, uMax: { value: L.max }, uBak: { value: L.bak }, uInk: { value: new THREE.Color(TOON.INK) } } }, extra || {}));
+    m.userData.soort = soort; lines.push(m); return m;
+  };
+  TOON.setLines = function (on) { lines.forEach((m) => { m.visible = on === true || (on === 'groot' && m.userData.soort !== 'small'); }); };
+
+  /* silhouet: dezelfde vorm, egaal, alleen waar hij achter iets anders staat (3 eenheden speling, dus niet door grassprietjes) */
+  TOON.silh = function (col) {
+    return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth, uniforms: { c: { value: new THREE.Color(col) } },
+      vertexShader: 'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec4 p = projectionMatrix * mv, q = projectionMatrix * (mv + vec4(0.0, 0.0, 5.0, 0.0)); p.z = q.z / q.w * p.w; gl_Position = p; }',
+      fragmentShader: 'uniform vec3 c; void main(){ if (mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 3.0) discard; gl_FragColor = vec4(c, 1.0); }' });
+  };
+
+  /* licht per tijdstip: [uur, zon rgb, omgeving rgb (= kleur van de schaduw), lucht boven, lucht horizon] */
+  const K = [
+    [0, [0.13, 0.18, 0.30], [0.31, 0.34, 0.52], [14, 16, 48], [46, 42, 88]],
+    [5, [0.14, 0.19, 0.30], [0.32, 0.34, 0.52], [18, 20, 56], [66, 54, 100]],
+    [6.5, [0.62, 0.42, 0.24], [0.42, 0.36, 0.56], [92, 110, 196], [255, 190, 140]],
+    [8.5, [0.53, 0.50, 0.36], [0.49, 0.49, 0.64], [46, 128, 226], [190, 232, 250]],
+    [16.5, [0.55, 0.50, 0.34], [0.49, 0.48, 0.64], [46, 122, 222], [204, 232, 244]],
+    [18.5, [0.66, 0.45, 0.20], [0.46, 0.40, 0.56], [92, 78, 178], [255, 172, 104]],
+    [20, [0.42, 0.26, 0.24], [0.38, 0.34, 0.56], [54, 40, 118], [226, 104, 112]],
+    [21.5, [0.13, 0.18, 0.30], [0.32, 0.34, 0.52], [16, 18, 52], [52, 46, 94]],
+    [24, [0.13, 0.18, 0.30], [0.31, 0.34, 0.52], [14, 16, 48], [46, 42, 88]],
+  ];
+  const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  TOON.light = function (t) {
+    for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i], k = (t - a[0]) / (b[0] - a[0]); return { sun: lerp3(a[1], b[1], k), amb: lerp3(a[2], b[2], k), top: lerp3(a[3], b[3], k), hor: lerp3(a[4], b[4], k) }; }
+    return { sun: K[0][1], amb: K[0][2], top: K[0][3], hor: K[0][4] };
+  };
+  /* heel donkere kleuren (zwarte hoodie, zwarte broek) iets oplichten, anders verdwijnen de contour en de lichttrappen erin */
+  TOON.ink = function (c) {
+    const l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; if (l >= 0.22) return c;
+    const k = (0.22 - l) / 0.22; return [c[0] + 0.195 * k, c[1] + 0.185 * k, c[2] + 0.245 * k];
+  };
+})();
