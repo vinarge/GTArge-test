@@ -244,7 +244,7 @@
     const phi = GT.camYaw || 0, cph = Math.cos(phi), sph = Math.sin(phi), k = (phi || (GT.gfx3d && GT.r3d && GT.r3d.camMode === 'derde')) ? 1.5 : 1;   // gedraaid beeld: kaart meedraaien zodat 'omhoog' = schermboven
     mctx.fillStyle = '#10140e'; mctx.fillRect(0, 0, 64, 64);
     mctx.save(); mctx.translate(32, 32); mctx.rotate(phi);
-    mctx.drawImage(M.mini, tx - R * k, ty - R * k, R * 2 * k, R * 2 * k, -32 * k, -32 * k, 64 * k, 64 * k);
+    const F = M.mini.schaal || 1; mctx.imageSmoothingEnabled = F > 1; mctx.drawImage(M.mini, (tx - R * k) * F, (ty - R * k) * F, R * 2 * k * F, R * 2 * k * F, -32 * k, -32 * k, 64 * k, 64 * k);
     mctx.restore();
     // positie in minikaart-pixels (gedraaid), alleen binnen beeld
     const mp = (x, y) => { const dx = (x / T - tx) * sc, dy = (y / T - ty) * sc; return [32 + dx * cph - dy * sph, 32 + dx * sph + dy * cph]; };

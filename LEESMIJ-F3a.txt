@@ -1,0 +1,28 @@
+GTArge F3a-test: De Kets op een nieuw wegennet, plus titelscherm
+
+STARTEN
+Pak de zip uit en open index.html, of zet alle bestanden over de oude heen in de repository GTArge-test.
+Eigen opslagnaam (gtarge_test), geen offline-cache; je echte savegame blijft onaangeroerd.
+Het spel start nu met het titelscherm. Nieuw spel en Doorgaan werken gewoon.
+
+PANEEL BOVENIN (alleen in deze testversie)
+Camera (C), Tijd (N), Ga naar (springt langs de plekken in De Kets, alleen te voet) en Meting.
+
+NIEUW
+De Kets heeft slingerende straten, ronde stoephoeken, zebrapaden en kruispunten in plaats van een raster.
+Elke winkel heeft een groot voorwerp op het dak. Politie, ziekenhuis, station, garagebox, park, strandje, akker, en een naamloos pretpark in de verte.
+Verkeer rijdt over rijstroken, remt voor elkaar en slaat af zonder door elkaar heen te rijden.
+Huizen en winkels hebben echte botsranden, ook als ze schuin staan.
+Luifels krijgen een rond gat zodra ze tussen de camera en jou hangen.
+Titelscherm: nieuwe titel en nieuw Arge-logo, met een rit door De Kets bij zonsondergang.
+
+VOORLOPIG
+Tilly en Eindje staan nog op hun oude, rechte plattegrond in de nieuwe stijl. Die komen in F3b en F3c.
+
+NIEUW OF GEWIJZIGD SINDS F2
+Nieuw: js/roads.js, js/city_kets.js, js/r3d_stad.js, js/f3_test.js (js/f1_test.js mag weg)
+Gewijzigd: js/game.js, maps.js, missions.js, tracks.js, render.js, main.js, argelogo.js, r3d.js, r3d_toon.js, r3d_world.js, index.html, assets/title-gtarge.png, assets/arge-logo-pixel.png
+
+NIEUWE TEKSTEN
+In het spel: geen.
+[NIEUW, alleen in deze testversie] F3-TEST, Camera, Tijd, Ga naar, Meting.

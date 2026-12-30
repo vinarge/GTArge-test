@@ -5,7 +5,7 @@
 
   /* ---------- cast (allemaal verzonnen personages) ---------- */
   const C = (GT.CAST = {
-    ketser: { name: 'Ketser', look: { skin: '#dcae8e', hair: '#806a52', style: 'hood', shirt: '#1c1c24', pants: '#1a1a20', shoes: '#f0f0f0', acc: ['stoppels'] }, port: { skin: '#dcae8e', hair: '#806a52', style: 'hood', shirt: '#1c1c24', acc: ['stoppels'], bg: '#7aa0b8', brows: 'flat', mouth: 'flat' } },
+    ketser: { name: 'Ketser', look: { skin: '#d2a27c', hair: '#806a52', style: 'hood', shirt: '#1c1c24', pants: '#1a1a20', shoes: '#f0f0f0', acc: [] }, port: { skin: '#d2a27c', hair: '#806a52', style: 'hood', shirt: '#1c1c24', acc: [], bg: '#7aa0b8', brows: 'flat', mouth: 'flat' } },
     mama: { name: 'Mama Ketser', look: { fem: true, skin: '#e8c4a0', hair: '#a8a8a8', style: 'bun', shirt: '#e87aa0', pants: '#6a5a8a', acc: ['glasses', 'apron'] }, port: { skin: '#e8c4a0', hair: '#a8a8a8', style: 'bun', shirt: '#e87aa0', acc: ['glasses', 'apron'], mouth: 'smile', bg: '#e8c8a8', brows: 'happy' } },
     dolf: { name: 'Gekke Ahmet', look: { skin: '#d8a880', hair: '#0c0c10', style: 'short', shirt: '#f4f0e8', pants: '#3a3a44', fat: 2, acc: ['stache', 'apron'] }, port: { skin: '#d8a880', hair: '#0c0c10', style: 'short', shirt: '#f4f0e8', fat: 1, acc: ['stache'], mouth: 'grin', bg: '#e8d078', brows: 'happy' } },
     gerrie: { name: 'Gerrie Gordijn', look: { skin: '#e8c4a8', hair: '#8a8a8a', style: 'comb', shirt: '#8a7a5a', pants: '#5a5a4a', acc: ['glasses'] }, port: { skin: '#e8c4a8', hair: '#8a8a8a', style: 'comb', shirt: '#8a7a5a', acc: ['glasses'], mouth: 'frown', brows: 'angry', bg: '#b8c8a8' } },

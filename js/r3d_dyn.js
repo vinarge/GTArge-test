@@ -344,7 +344,7 @@
     q.mouth = look.mouth != null ? look.mouth : (() => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.6 ? 2 : r < 0.8 ? 3 : r < 0.9 ? 4 : 5; })();
     // eigen trekken per uiterlijk: altijd dezelfde voor hetzelfde personage
     let h = 7; const ks = (look.skin || '') + (look.hair || '') + (look.shirt || '') + (look.pants || '') + (look.style || ''); for (let i = 0; i < ks.length; i++) h = (h * 31 + ks.charCodeAt(i)) >>> 0; const rn = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8 & 1023) / 1023; };
-    q.v = q.held ? { kaak: 0.98, kin: 1.15, neus: 1.12, oog: 0.9, lid: 0.42, brauw: 1.1, scheef: 0, rood: 0.1, kant: 1 } : q.style === 'hood' ? { kaak: 1, kin: 1, neus: 1, oog: 1, lid: 0.22, brauw: 1, scheef: 0, rood: 0.14, kant: 1 } : { kaak: (q.fem ? 0.84 : 0.92) + rn() * 0.22 + Math.max(0, q.fat) * 0.07, kin: 0.7 + rn() * 0.7, neus: 0.8 + rn() * 0.75, oog: 0.88 + rn() * 0.24, lid: -0.05 + rn() * 0.75, brauw: 0.75 + rn() * 0.8, scheef: (rn() - 0.5) * 0.3, rood: 0.08 + rn() * 0.3, kant: rn() < 0.5 ? -1 : 1 };
+    q.v = q.held || q.style === 'hood' ? { kaak: 1, kin: 1, neus: 1, oog: 1, lid: 0.22, brauw: 1, scheef: 0, rood: 0.14, kant: 1 } : { kaak: (q.fem ? 0.84 : 0.92) + rn() * 0.22 + Math.max(0, q.fat) * 0.07, kin: 0.7 + rn() * 0.7, neus: 0.8 + rn() * 0.75, oog: 0.88 + rn() * 0.24, lid: -0.05 + rn() * 0.75, brauw: 0.75 + rn() * 0.8, scheef: (rn() - 0.5) * 0.3, rood: 0.08 + rn() * 0.3, kant: rn() < 0.5 ? -1 : 1 };
     lookCache.set(look, q); return q;
   }
   /* wie een helm op heeft (scooter) krijgt een tweede uiterlijk met helm */
@@ -435,8 +435,10 @@ const ZP = R.zitplek[c.type];
             if (c.star === 'arnol') bord = 1;
             const cs0 = Math.cos(c.ang), sn0 = Math.sin(c.ang), wv = c.waveT > 0, wh = c.wh || 0, xl = ZP.x * Math.cos(wh * 0.75) - (ZP.helm ? wh * 1.6 : 0), v0 = c._v || {};
             const so = { bord, x: c.x + cs0 * xl, y: o.y + ZP.y - (ZP.helm ? 1.5 : 2.6) + wh * 1.2 + Math.sin(gr.nk) * xl, grond: gy, z: c.y + sn0 * xl, ang: c.ang, swing: 0, flash: o.flash, dead: 0, gun: null, arms: { r: 0.9, l: 0.9 }, angry: 0, scared: 0, sit: 1, legK: 1.35, bars: ZP.bars, id: c.id, lean: ZP.helm ? -0.22 + wh * 0.5 : cl1(-(v0.pit || 0) * 2), rol: ZP.helm ? (v0.roll || 0) * 3.2 : 0 };
-            if (c.star === 'hennie' || c.hasGrijper) so.gun = 'grijper';
-            if (wv) { so.wave = 1; so.arms = { r: so.arms.r, l: 2.75 + Math.sin(S.time * 10 + c.id) * 0.4 }; }
+            if (c.star === 'hennie' || c.hasGrijper) {   // eigen klokje per ronde van 5,2 s; tijdens het rijden houdt hij het blikje gewoon vast
+              const D = 5.2; let u = c._grijp == null ? 0 : c._grijp; if (!(Math.abs(c.sp) > 5 && u >= 0.4 && u < 0.6)) u += dt / D; c._grijp = u % 1; so.gun = 'grijper'; so.grijp = c._grijp; so.grijpD = D;
+            }
+            c._zw = Math.max(0, Math.min(1, (c._zw || 0) + (wv ? dt : -dt) * 4)); if (c._zw > 0) so.wave = c._zw;   // arm gaat vloeiend omhoog en weer terug naar het stuur
             if (c.driver === 'player' && S.p.atkT > 0) so.angry = 1;
             if (c.bark && c.bark.t > 0) so.praat = 1;
             dC.k = c.driver === 'player' ? 1 : lodP(c.x, c.y); person(dC, prep(lk), so); dC.k = 1;

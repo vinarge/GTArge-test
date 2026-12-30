@@ -22,7 +22,7 @@
     const TN = R.toon, B = (o) => new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true }, o));
     MATS = {
       plain: TN.mat({}), gras: TN.mat({ polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 16 }), vlek: TN.mat({ depthTest: false, depthWrite: false }), deco: TN.mat({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), rond: TN.mat({ trap: 'mens' }),
-      lijnG: TN.line('big', false), lijnK: TN.line('small', false),
+      lijnG: TN.line('big', false), lijnK: TN.line('small', false), luif: TN.luifel(), lijnL: TN.luifelLijn(),
       ver: B({}),
       lit: B({ transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       sign: B({ map: null }),
@@ -59,47 +59,19 @@
     /* ===== grond ===== */
     { const g = new Geo(), X = 1500; const st = 250; for (let x = -X; x < M.pw + X; x += st) for (let z = -X; z < M.ph + X; z += st) g.quad([x, 0, z + st], [x + st, 0, z + st], [x + st, 0, z], [x, 0, z], hx(COL.gras)); const m = new THREE.Mesh(g.build(), MT.gras); m.renderOrder = -3; m.receiveShadow = true; m.frustumCulled = false; group.add(m); }
     // grote lichte en donkere vlekken in het gras en losse polletjes
-    const vrij = (x, z, m) => !M.road || M.road(x, z) > m;
-    for (let i = 0; i < 90; i++) { const x = rr(-60, M.pw + 60), z = rr(-60, M.ph + 60), r = rr(12, 42); G('vlek', x, z).obj().disc(x, z, r, r * rr(0.45, 0.8), 0.02 + (i % 7) * 0.002, 14, i % 2 ? COL.gras2 : COL.gras3, 0.16, rnd); }
+    const opp = M.pw * M.ph / 786432, zone = (x, z) => { const q = M.zoneOp ? M.zoneOp(x, z) : null; return !!q && q !== 'park'; }, vrij = M.road ? (x, z, m) => M.road(x, z) > m && !zone(x, z) : (x, z) => { const a = Math.floor(x / T), b = Math.floor(z / T); return a < 0 || b < 0 || a >= M.w || b >= M.h || M.tiles[b * M.w + a] === TL.GRASS; };
+    for (let i = 0; i < 90 * opp; i++) { const x = rr(-60, M.pw + 60), z = rr(-60, M.ph + 60), r = rr(12, 42); if (M.zoneOp && [[0, 0], [r, 0], [-r, 0], [0, r * 0.8], [0, -r * 0.8]].some((o) => zone(x + o[0], z + o[1]) || M.nat(x + o[0], z + o[1]))) continue; G('vlek', x, z).obj().disc(x, z, r, r * rr(0.45, 0.8), 0.02 + (i % 7) * 0.002, 14, i % 2 ? COL.gras2 : COL.gras3, 0.16, rnd); }
     const tuft = (x, z, s) => {
       const g = G('deco', x, z).obj(), c = hx(pick(['#5f9a3c', '#6ca845', '#a9d86e'])), n = 3 + ((rnd() * 3) | 0);
       for (let i = 0; i < n; i++) { const a = rr(0, PI2), l = s * rr(0.7, 1.25), dx = Math.cos(a), dz = Math.sin(a), bx = x + dx * s * 0.3, bz = z + dz * s * 0.3, w = 0.5 * s / 3.2, p = [bx - dz * w, 0, bz + dx * w], q = [bx + dz * w, 0, bz - dx * w], t = [bx + dx * l * 0.5, l, bz + dz * l * 0.5]; g.tri(p, q, t, c, c, c, null, null, null, UP, UP, UP); g.tri(q, p, t, c, c, c, null, null, null, UP, UP, UP); }
     };
-    for (let i = 0; i < 700; i++) { const x = rr(-20, M.pw + 20), z = rr(-20, M.ph + 20); if (!vrij(x, z, 6) || (M.hit && M.hit(x, z))) continue; tuft(x, z, rr(2.2, 4.2)); }
-    for (let i = 0; i < 46; i++) { const x = rr(0, M.pw), z = rr(0, M.ph); if (!vrij(x, z, 8) || (M.hit && M.hit(x, z))) continue; const c = pick(['#fffdf4', '#ffd84a', '#ff8fb4', '#fffdf4']); for (let k = 0; k < 5; k++) { const a = x + rr(-9, 9), b = z + rr(-7, 7), g = G('deco', a, b).obj(); g.disc(a, b, 0.95, 0.95, 1.5, 6, c); g.disc(a, b, 0.4, 0.4, 1.55, 5, c === '#ffd84a' ? '#e08a2a' : '#ffb52e'); } }
-
-    /* ===== wegen: lint langs de kromme, met stoep, band, goot en streep ===== */
-    (M.roads || []).forEach((rd) => {
-      const L = rd.line, n = L.length, H = rd.w / 2, W2 = H + rd.walk, seg = L.closed ? n : n - 1;
-      const at = (i, o, y) => { const p = L[(i + n) % n]; return [p[0] + p[2] * o, y, p[1] + p[3] * o]; };
-      const strip = (g, i, a, b, y, c) => g.quad(at(i, b, y), at(i + 1, b, y), at(i + 1, a, y), at(i, a, y), c);   // a < b = van binnen naar buiten
-      const wand = (g, i, o, y0, y1, c, uit) => (uit ? g.quad(at(i, o, y0), at(i + 1, o, y0), at(i + 1, o, y1), at(i, o, y1), c) : g.quad(at(i + 1, o, y0), at(i, o, y0), at(i, o, y1), at(i + 1, o, y1), c));
-      const st = L.len / n;
-      for (let i = 0; i < seg; i++) {
-        const g = G('plain', L[i][0], L[i][1]), gd = G('deco', L[i][0], L[i][1]);
-        strip(g, i, -H, H, 0.05, hx(COL.asfalt));
-        for (const s of [-1, 1]) {
-          const e = (a, b, y, c, gg) => (s > 0 ? strip(gg || g, i, a, b, y, c) : strip(gg || g, i, -b, -a, y, c));
-          e(H - 2.2, H, 0.07, hx(COL.goot), gd); e(H, H + 1.7, WALKH, hx(COL.band)); e(H + 1.7, W2, WALKH, hx(COL.stoep));
-          wand(g, i, s * H, 0, WALKH, hx(COL.bandz), s < 0); wand(g, i, s * W2, 0, WALKH, hx(COL.bandz), s > 0);
-          e(H + 1.7, H + 2.1, WALKH + 0.02, hx(COL.voeg), gd); e((H + W2) / 2 + 0.6, (H + W2) / 2 + 1.0, WALKH + 0.02, hx(COL.voeg), gd);
-          if (i % 2 === 0) { const p = L[i], a = s * (H + 1.7), b = s * W2, tx = -p[3] * 0.2, tz = p[2] * 0.2, y = WALKH + 0.02, A = (o, k) => [p[0] + p[2] * o + tx * k, y, p[1] + p[3] * o + tz * k]; gd.quad(A(b, 1), A(b, -1), A(a, -1), A(a, 1), hx(COL.voeg)); gd.quad(A(a, 1), A(a, -1), A(b, -1), A(b, 1), hx(COL.voeg)); }
-        }
-        if (Math.floor(L[i][4] / (st * 2)) % 2 === 0 && !(rd.zebra || []).some((z) => Math.abs(z - i) < 4)) strip(gd, i, -0.85, 0.85, 0.08, hx(COL.geel));
-      }
-      (rd.zebra || []).forEach((zi) => { const p = L[zi], tx = -p[3], tz = p[2], g = G('deco', p[0], p[1]); for (let o = -H + 3.4; o < H - 3; o += 6) { const A = (oo, k) => [p[0] + p[2] * oo + tx * k, 0.09, p[1] + p[3] * oo + tz * k]; g.quad(A(o + 3.4, 9), A(o + 3.4, -9), A(o, -9), A(o, 9), hx(COL.wit)); g.quad(A(o, 9), A(o, -9), A(o + 3.4, -9), A(o + 3.4, 9), hx(COL.wit)); } });
-      // slijtage: asfaltlappen, scheuren, putdeksels
-      for (let k = 0; k < Math.round(L.len / 70); k++) {
-        const p = L[(rnd() * n) | 0], o = rr(-H + 7, H - 7), x = p[0] + p[2] * o, z = p[1] + p[3] * o, g = G('deco', x, z).obj(), ty = k % 3;
-        if (ty === 0) g.disc(x, z, rr(5, 11), rr(3, 6), 0.06, 9, COL.asfalt2, 0.2, rnd);
-        else if (ty === 1) { let a = rr(0, PI2), cx = x, cz = z; for (let q = 0; q < 5; q++) { const l = rr(2, 4.5), nx = cx + Math.cos(a) * l, nz = cz + Math.sin(a) * l, w = 0.22, dx = -Math.sin(a) * w, dz = Math.cos(a) * w; g.quad([cx + dx, 0.07, cz + dz], [nx + dx, 0.07, nz + dz], [nx - dx, 0.07, nz - dz], [cx - dx, 0.07, cz - dz], hx(COL.goot)); cx = nx; cz = nz; a += rr(-0.9, 0.9); } }
-        else { g.disc(x, z, 3.1, 3.1, 0.07, 14, COL.goot); g.disc(x, z, 2.5, 2.5, 0.085, 14, '#8e8997'); for (let q = -1; q <= 1; q++) g.quad([x - 1.6, 0.1, z + q * 1.1 + 0.25], [x + 1.6, 0.1, z + q * 1.1 + 0.25], [x + 1.6, 0.1, z + q * 1.1 - 0.25], [x - 1.6, 0.1, z + q * 1.1 - 0.25], hx(COL.goot)); }
-      }
-    });
+    for (let i = 0; i < 560 * opp; i++) { const x = rr(-20, M.pw + 20), z = rr(-20, M.ph + 20); if (!vrij(x, z, 6) || (M.hit && M.hit(x, z))) continue; tuft(x, z, rr(2.2, 4.2)); }
+    for (let i = 0; i < 40 * opp; i++) { const x = rr(0, M.pw), z = rr(0, M.ph); if (!vrij(x, z, 8) || (M.hit && M.hit(x, z))) continue; const c = pick(['#fffdf4', '#ffd84a', '#ff8fb4', '#fffdf4']); for (let k = 0; k < 5; k++) { const a = x + rr(-9, 9), b = z + rr(-7, 7), g = G('deco', a, b).obj(); g.disc(a, b, 0.95, 0.95, 1.5, 6, c); g.disc(a, b, 0.4, 0.4, 1.55, 5, c === '#ffd84a' ? '#e08a2a' : '#ffb52e'); } }
 
     /* ===== hulpstukken voor gevels (lokaal: gevel in het vlak z = zf, kijkt naar +z) ===== */
     const WIN = hx('#4f86a8'), WIN2 = hx('#a9e0ee'), FR = hx('#fbf6e8');
     function raam(big, small, deco, xf, x0, y0, x1, y1, z, o) {
+      small = G('raam', xf[0], xf[2]);   // kozijnen: eigen groep, zonder slagschaduw en van ver weg niet getekend
       o = o || {}; const f = o.fr ? hx(o.fr) : FR, w = x1 - x0, h = y1 - y0;
       small.at(...xf); small.box(x0 - 1.1, y0 - 1.1, z - 0.4, x1 + 1.1, y1 + 1.1, z + 0.7, f); if (!o.plat) small.bevel(x0 - 2, y0 - 2.3, z - 0.2, x1 + 2, y0 - 1.1, z + 2, 0.3, o.bank || f);
       deco.at(...xf); const q = (a, b, c, d, cc, e) => deco.quad([a, b, z + 0.75 + e], [c, b, z + 0.75 + e], [c, d, z + 0.75 + e], [a, d, z + 0.75 + e], cc);
@@ -132,9 +104,9 @@
       // teringhete saus loopt over de dakrand
       { const n = 17; d.at(...xf); for (let i = 0; i < n; i++) { const w = (2 * W + 1) / n, x = -W - 0.5 + i * w, l = [2.6, 6.2, 3.4, 4.6, 7.4, 2.9, 5.2][(i * 5) % 7], z = 2.95, r = w * 0.42, cx = x + w / 2; d.quad([cx - w / 2, H + 1.6, z], [cx + w / 2, H + 1.6, z], [cx + w / 2, H + 3, z], [cx - w / 2, H + 3, z], saus); d.quad([cx - r, H + 1.7 - l, z], [cx + r, H + 1.7 - l, z], [cx + r, H + 1.8, z], [cx - r, H + 1.8, z], saus); for (let q = 0; q < 6; q++) { const a0 = PI + q / 6 * PI, a1 = PI + (q + 1) / 6 * PI; d.tri([cx, H + 1.72 - l, z], [cx + Math.cos(a0) * r, H + 1.72 - l + Math.sin(a0) * r, z], [cx + Math.cos(a1) * r, H + 1.72 - l + Math.sin(a1) * r, z], saus); } d.quad([cx - r * 0.55, H + 1.8 - l, z + 0.06], [cx - r * 0.2, H + 1.8 - l, z + 0.06], [cx - r * 0.2, H + 1.2, z + 0.06], [cx - r * 0.55, H + 1.2, z + 0.06], hx('#ff8d74')); } }
       // luifel: golvende rand, dikke strepen
-      { const n = 9, x0 = -W + 2, sw = (2 * W - 4) / n, yA = 20.6, yB = 15.6, zB = 13; for (let i = 0; i < n; i++) { const c = i % 2 ? hx('#fffaf0') : luif, a = x0 + i * sw, e = a + sw, m = (a + e) / 2; s.at(...xf);
-        s.quad([a, yB, zB], [e, yB, zB], [e, yA, 0.4], [a, yA, 0.4], c); s.quad([a, yA - 0.8, 0.4], [e, yA - 0.8, 0.4], [e, yB - 0.8, zB], [a, yB - 0.8, zB], mulc(c, 0.8)); s.quad([a, yB - 0.8, zB], [e, yB - 0.8, zB], [e, yB, zB], [a, yB, zB], c);
-        d.at(...xf); for (let q = 0; q < 8; q++) { const t0 = PI + q / 8 * PI, t1 = PI + (q + 1) / 8 * PI, P = (t) => [m + Math.cos(t) * sw / 2, yB - 0.7 + Math.sin(t) * 2.3, zB + 0.05]; d.tri([m, yB - 0.7, zB + 0.05], P(t0), P(t1), mulc(c, 0.94)); d.tri([m, yB - 0.7, zB + 0.05], P(t1), P(t0), mulc(c, 0.7)); } } }
+      { const l = G('luif', b.x, b.z), n = 9, x0 = -W + 2, sw = (2 * W - 4) / n, yA = 20.6, yB = 15.6, zB = 13; for (let i = 0; i < n; i++) { const c = i % 2 ? hx('#fffaf0') : luif, a = x0 + i * sw, e = a + sw, m = (a + e) / 2; l.at(...xf);
+        l.quad([a, yB, zB], [e, yB, zB], [e, yA, 0.4], [a, yA, 0.4], c); l.quad([a, yA - 0.8, 0.4], [e, yA - 0.8, 0.4], [e, yB - 0.8, zB], [a, yB - 0.8, zB], mulc(c, 0.8)); l.quad([a, yB - 0.8, zB], [e, yB - 0.8, zB], [e, yB, zB], [a, yB, zB], c);
+        l.at(...xf); for (let q = 0; q < 8; q++) { const t0 = PI + q / 8 * PI, t1 = PI + (q + 1) / 8 * PI, P = (t) => [m + Math.cos(t) * sw / 2, yB - 0.7 + Math.sin(t) * 2.3, zB + 0.05]; l.tri([m, yB - 0.7, zB + 0.05], P(t0), P(t1), mulc(c, 0.94)); l.tri([m, yB - 0.7, zB + 0.05], P(t1), P(t0), mulc(c, 0.7)); } } }
       // uitgifteraam: warm verlicht, met wat erin staat
       const u0 = -34, u1 = 4, uy = 7.2, ut = 16.6; s.at(...xf); s.box(u0 - 1.4, uy - 1, -0.3, u1 + 1.4, ut + 1, 1.1, '#8f2f22'); d.at(...xf);
       const q2 = (a, b0, c, e, cc, z) => d.quad([a, b0, z], [c, b0, z], [c, e, z], [a, e, z], hx(cc));
@@ -170,32 +142,39 @@
 
     /* ===== woonhuis ===== */
     function huis(b) {
-      const k = b.key, xf = [b.x, 0, b.z, b.a], g = G('big', b.x, b.z), s = G('small', b.x, b.z), d = G('deco', b.x, b.z), W = b.w / 2, D = b.d, H = 25, rise = 17, muur = hx(k.wall), dak = hx(k.roof);
+      const k = b.key, xf = [b.x, 0, b.z, b.a], g = G('big', b.x, b.z), s = G('small', b.x, b.z), d = G('deco', b.x, b.z), W = b.w / 2, D = b.d, laag = b.laag, H = laag ? 16 : 25, rise = laag ? 9 : 17, dh = laag ? 13.4 : 16.6, r0 = laag ? 6 : 8.6, r1 = laag ? 12.6 : 18.6, muur = hx(k.wall), dak = hx(k.roof);
       s.at(...xf); s.box(-W, 0, -D, W, H, 0, muur); s.gableEnds(-W, -D, W, 0, H, rise, muur);
       s.at(...xf); s.box(-W - 0.6, 0, -D - 0.6, W + 0.6, 3, 0.6, mulc(muur, 0.7)); s.at(...xf); s.gable(-W, -D, W, 0, H, rise, dak, { edge: mulc(dak, 0.72), ovx: 3, ovz: 4 });
       d.at(...xf); for (let i = 1; i < 5; i++) { const t = i / 5, y = H - 4 * rise / (D / 2) + (rise + 4 * rise / (D / 2)) * t + 2.3, z = 4 - (4 + D / 2) * t; for (const m of [1]) d.quad([-W - 2.6, y, z], [W + 2.6, y, z], [W + 2.6, y + 0.5, z - 0.5 * D / 2 / rise], [-W - 2.6, y + 0.5, z - 0.5 * D / 2 / rise], mulc(dak, 0.8)); }
       s.at(...xf); s.box(W * 0.35, H + 4, -D * 0.62, W * 0.35 + 7, H + rise + 9, -D * 0.62 + 6, '#b0553f'); s.at(...xf); s.bevel(W * 0.35 - 1, H + rise + 9, -D * 0.62 - 1, W * 0.35 + 8, H + rise + 11, -D * 0.62 + 7, 0.4, '#d9cdb8'); d.at(...xf); d.quad([W * 0.35 + 1, H + rise + 11.1, -D * 0.62 + 5], [W * 0.35 + 6, H + rise + 11.1, -D * 0.62 + 5], [W * 0.35 + 6, H + rise + 11.1, -D * 0.62 + 1], [W * 0.35 + 1, H + rise + 11.1, -D * 0.62 + 1], hx(COL.inkt));
       const dx = b.dx || 0, dc = hx(k.doorCol || '#c8402a');
-      s.at(...xf); s.box(dx - 5.6, 0, -0.3, dx + 5.6, 16.6, 0.9, FR); d.at(...xf); const q = (a, y0, c, y1, cc, z) => d.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], cc); q(dx - 4.4, 1, dx + 4.4, 15.4, dc, 0.95); q(dx - 3, 9.6, dx + 3, 14, WIN, 1); q(dx - 3, 2.6, dx + 3, 7.6, mulc(dc, 0.8), 1); q(dx + 2.8, 8, dx + 3.8, 9, hx(COL.geel), 1.05);
-      s.at(...xf); s.bevel(dx - 7, 0, 0.5, dx + 7, 1.2, 6, 0.3, '#cfc6b6'); s.at(...xf); s.gable(dx - 6.4, 0.4, dx + 6.4, 7.4, 18.6, 3, dak, { ovx: 1, ovz: 0.6, th: 1.2 });
-      const rs = [[-W + 5, dx - 9], [dx + 9, W - 5]]; rs.forEach((r) => { const m = (r[0] + r[1]) / 2, h = Math.min(7.5, (r[1] - r[0]) / 2 - 3.4); if (h < 3) return; raam(g, s, d, xf, m - h, 8.6, m + h, 18.6, 0, { gordijn: '#fff6e2' }); if (k.shutters) for (const q3 of [-1, 1]) { s.at(...xf); s.box(m + q3 * (h + 3) - 1.7, 7.6, 0, m + q3 * (h + 3) + 1.7, 19.6, 0.9, k.shutters); d.at(...xf); for (let i = 0; i < 5; i++) d.quad([m + q3 * (h + 3) - 1.1, 9 + i * 2.1, 0.95], [m + q3 * (h + 3) + 1.1, 9 + i * 2.1, 0.95], [m + q3 * (h + 3) + 1.1, 9.6 + i * 2.1, 0.95], [m + q3 * (h + 3) - 1.1, 9.6 + i * 2.1, 0.95], mulc(hx(k.shutters), 0.7)); } });
-      for (const sd of [1, -1]) { const z = [b.x + sd * Math.cos(b.a) * W, 0, b.z + sd * Math.sin(b.a) * W, b.a - sd * PI / 2]; raam(g, s, d, z, sd * D / 2 - 5, 9, sd * D / 2 + 5, 18.4, 0, { gordijn: '#fff6e2' }); }
+      s.at(...xf); s.box(dx - 5.6, 0, -0.3, dx + 5.6, dh, 0.9, FR); d.at(...xf); const q = (a, y0, c, y1, cc, z) => d.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], cc); q(dx - 4.4, 1, dx + 4.4, dh - 1.2, dc, 0.95); q(dx - 3, dh - 6, dx + 3, dh - 2.6, WIN, 1); q(dx - 3, 2.6, dx + 3, dh - 7.4, mulc(dc, 0.8), 1); q(dx + 2.8, 8, dx + 3.8, 9, hx(COL.geel), 1.05);
+      s.at(...xf); s.bevel(dx - 7, 0, 0.5, dx + 7, 1.2, 6, 0.3, '#cfc6b6'); s.at(...xf); if (!laag) s.gable(dx - 6.4, 0.4, dx + 6.4, 7.4, 18.6, 3, dak, { ovx: 1, ovz: 0.6, th: 1.2 });
+      const rs = [[-W + 5, dx - 9], [dx + 9, W - 5]]; rs.forEach((r) => { const m = (r[0] + r[1]) / 2, h = Math.min(7.5, (r[1] - r[0]) / 2 - 3.4); if (h < 3) return; raam(g, s, d, xf, m - h, r0, m + h, r1, 0, { gordijn: '#fff6e2' }); if (k.shutters && !laag) for (const q3 of [-1, 1]) { s.at(...xf); s.box(m + q3 * (h + 3) - 1.7, 7.6, 0, m + q3 * (h + 3) + 1.7, 19.6, 0.9, k.shutters); d.at(...xf); for (let i = 0; i < 5; i++) d.quad([m + q3 * (h + 3) - 1.1, 9 + i * 2.1, 0.95], [m + q3 * (h + 3) + 1.1, 9 + i * 2.1, 0.95], [m + q3 * (h + 3) + 1.1, 9.6 + i * 2.1, 0.95], [m + q3 * (h + 3) - 1.1, 9.6 + i * 2.1, 0.95], mulc(hx(k.shutters), 0.7)); } });
+      for (const sd of [1, -1]) { const z = [b.x + sd * Math.cos(b.a) * W, 0, b.z + sd * Math.sin(b.a) * W, b.a - sd * PI / 2]; raam(g, s, d, z, sd * D / 2 - 5, r0, sd * D / 2 + 5, r1, 0, { gordijn: '#fff6e2' }); }
+      const bk = [b.x + Math.sin(b.a) * D, 0, b.z - Math.cos(b.a) * D, b.a + PI]; raam(g, s, d, bk, -W * 0.62 - 6, r0, -W * 0.62 + 6, r1, 0, { gordijn: '#fff6e2' }); raam(g, s, d, bk, W * 0.5 - 6, r0, W * 0.5 + 6, r1, 0, { gordijn: '#fff6e2' }); s.at(...bk); s.box(-5, 0, -0.3, 5, dh - 1, 0.8, FR); d.at(...bk); d.quad([-4, 0.8, 0.86], [4, 0.8, 0.86], [4, dh - 2, 0.86], [-4, dh - 2, 0.86], mulc(dc, 0.85)); d.quad([-2.8, dh - 7, 0.92], [2.8, dh - 7, 0.92], [2.8, dh - 3.4, 0.92], [-2.8, dh - 3.4, 0.92], WIN);
     }
 
     /* ===== bomen en struiken ===== */
+    /* bolletjes in elkaar: alles wat binnen een andere bol valt zie je toch nooit, dus dat gaat er meteen uit */
+    function bollen(g, xf, B) {
+      const h = new Geo(); g.at(...xf);
+      B.forEach((b, i) => { h.p.length = h.n.length = h.c.length = h.u.length = h.o.length = 0; h.blob(...b); g.obj(); const bin = (k) => B.some((e, j) => j !== i && ((h.p[k] - e[0]) / e[3]) ** 2 + ((h.p[k + 1] - e[1]) / e[4]) ** 2 + ((h.p[k + 2] - e[2]) / e[5]) ** 2 < 0.8);
+        for (let k = 0; k < h.p.length; k += 9) { if (bin(k) && bin(k + 3) && bin(k + 6)) continue; const v = (a, m) => [a[m], a[m + 1], a[m + 2]]; g.tri(v(h.p, k), v(h.p, k + 3), v(h.p, k + 6), v(h.c, k), v(h.c, k + 3), v(h.c, k + 6), null, null, null, v(h.n, k), v(h.n, k + 3), v(h.n, k + 6)); } });
+    }
     function boom(q) {
       const x = q.x, z = q.y, s = q.s || 1, g = G('groen', x, z), t = G('small', x, z), se = (x * 7 + z * 13) % 97, c = q.c || 0, K = [['#5aa544', '#6fba4c', '#8ace58'], ['#4a9a52', '#5cb05a', '#7cc766'], ['#d8842e', '#eba03a', '#f6bc4e']][c];
       t.at(x, 0, z, se); t.lathe(0, 0, [[3.6 * s, 0], [2.3 * s, 2.4 * s], [1.75 * s, 8 * s], [1.9 * s, 16 * s], [2.4 * s, 20 * s]], 8, COL.hout2);
-      const B = [[0, 25, 0, 12.5, 10.5, 12, 0, 3], [8, 20, 4, 8, 7, 8, 0, 2], [-8, 21, 5, 8, 7, 7.5, 0, 2], [1, 21, -8, 9, 7.5, 7.5, 0, 2], [-4, 32, 2, 8.5, 7, 8, 1, 2], [5, 31, -2, 7.5, 6.5, 7, 1, 2], [0, 36.5, 0, 5.6, 4.4, 5.4, 2, 2]];
-      B.forEach((b, i) => { g.at(x, 0, z, se * 1.3); g.blob(b[0] * s, b[1] * s, b[2] * s, b[3] * s, b[4] * s, b[5] * s, K[b[6]], b[7], 0.055, se + i); });
+      const B = [[0, 25, 0, 12.5, 10.5, 12, 0, 2], [8, 20, 4, 8, 7, 8, 0, 2], [-8, 21, 5, 8, 7, 7.5, 0, 2], [1, 21, -8, 9, 7.5, 7.5, 0, 2], [-4, 32, 2, 8.5, 7, 8, 1, 2], [5, 31, -2, 7.5, 6.5, 7, 1, 2], [0, 36.5, 0, 5.6, 4.4, 5.4, 2, 2]];
+      bollen(g, [x, 0, z, se * 1.3], B.map((b, i) => [b[0] * s, b[1] * s, b[2] * s, b[3] * s, b[4] * s, b[5] * s, K[b[6]], b[7], 0.055, se + i]));
     }
-    function struik(q) { const x = q.x, z = q.y, g = G('groen', x, z), s = q.s || 1, se = (x * 3 + z) % 31; [[0, 3.2, 0, 5.6, 4.4, 4.6, '#5aa544'], [4.6, 2.6, 0.8, 3.8, 3.3, 3.6, '#6fba4c'], [-4.4, 2.5, 1, 3.6, 3.1, 3.4, '#4f9a40']].forEach((b, i) => { g.at(x, 0, z, se); g.blob(b[0] * s, b[1] * s, b[2] * s, b[3] * s, b[4] * s, b[5] * s, b[6], 2, 0.06, se + i); }); }
+    function struik(q) { const x = q.x, z = q.y, g = G('groen', x, z), s = q.s || 1, se = (x * 3 + z) % 31; [[0, 3.2, 0, 5.6, 4.4, 4.6, '#5aa544'], [4.6, 2.6, 0.8, 3.8, 3.3, 3.6, '#6fba4c'], [-4.4, 2.5, 1, 3.6, 3.1, 3.4, '#4f9a40']].forEach((b, i, A) => { if (!i) bollen(g, [x, 0, z, se], A.map((c, k) => [c[0] * s, c[1] * s, c[2] * s, c[3] * s, c[4] * s, c[5] * s, c[6], k ? 1 : 2, 0.06, se + k])); }); }
 
     /* ===== straatspullen ===== */
     function ding(q) {
       const x = q.x, z = q.y, e = R.groundH(M, x, z), xf = [x, e, z, q.a || 0], s = G('small', x, z), d = G('deco', x, z), B = (a, b, c, f, g2, h, col, o) => { s.at(...xf); s.box(a, b, c, f, g2, h, col, o); };
       switch (q.kind) {
-        case 'light': {   // lantaarn: buigt over de weg (lokale +z)
+        case 'lamp': case 'light': {   // lantaarn: buigt over de weg (lokale +z)
           s.at(...xf); s.lathe(0, 0, [[2.2, 0], [2.1, 1.6], [1.1, 3], [0.8, 20], [0.7, 33]], 9, '#4b5a72'); const pt = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * PI / 2; pt.push([0, 33 + Math.sin(a) * 6, 8 - Math.cos(a) * 8]); }
           for (let i = 0; i < 6; i++) { const a = pt[i], b = pt[i + 1], r = 0.62; s.obj(); s.quad([-r, a[1] - r, a[2]], [-r, a[1] + r, a[2]], [-r, b[1] + r, b[2]], [-r, b[1] - r, b[2]], hx('#4b5a72')); s.quad([r, a[1] + r, a[2]], [r, a[1] - r, a[2]], [r, b[1] - r, b[2]], [r, b[1] + r, b[2]], hx('#4b5a72')); s.quad([-r, a[1] + r, a[2]], [r, a[1] + r, a[2]], [r, b[1] + r, b[2]], [-r, b[1] + r, b[2]], hx('#4b5a72')); s.quad([r, a[1] - r, a[2] + r], [-r, a[1] - r, a[2] + r], [-r, b[1] - r, b[2]], [r, b[1] - r, b[2]], hx('#4b5a72')); }
           s.at(...xf); s.bevel(-2.2, 37.4, 6.5, 2.2, 40, 14, 0.6, '#5d6d88', { bottom: true }); d.at(...xf); d.box(-1.7, 36.9, 7.4, 1.7, 37.5, 13.2, '#fff3c4', { skip: 't' }); lamps.push([x - Math.sin(q.a || 0) * 10, e + 36, z + Math.cos(q.a || 0) * 10, 1.3]); break;
@@ -209,19 +188,16 @@
           s.at(...xf); s.cyl(3.4, 0.8, 0.8, 7.9, 10.2, 8, '#e2261a'); s.at(...xf); s.bevel(-5, 7.9, -1.6, -1.6, 9, 1.2, 0.2, '#fffaf0'); break;
         case 'fence': { const n = q.n || 5; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 4; s.at(...xf); s.box(a - 1.3, 0, -0.5, a + 1.3, 7.4, 0.5, '#fffaf0'); s.obj(); s.tri([a - 1.3, 7.4, 0.5], [a + 1.3, 7.4, 0.5], [a, 9, 0.5], hx('#fffaf0')); s.tri([a + 1.3, 7.4, -0.5], [a - 1.3, 7.4, -0.5], [a, 9, -0.5], hx('#fffaf0')); } B(-n * 2, 2.4, -1.1, n * 2, 3.6, -0.5, '#e6dcc6'); B(-n * 2, 5.2, -1.1, n * 2, 6.4, -0.5, '#e6dcc6'); break; }
         case 'gnome': s.at(...xf); s.lathe(0, 0, [[1.7, 0, '#3a5fc8'], [1.5, 3.6, '#3a5fc8'], [1.0, 4.4, '#e8b890'], [1.3, 5.4, '#e8b890'], [1.1, 6.2, '#e2261a'], [1.7, 6.3, '#e2261a'], [0, 11, '#e2261a']], 10, '#3a5fc8'); s.at(...xf); s.cone(0, 1, 1.1, 2.6, 5.2, 8, '#fffaf0'); break;
-        default: break;
+        default: stad.ding(q); break;
       }
     }
 
     const scene3 = {};
-    (M.gebouwen || []).forEach((b) => (b.soort === 'eettent' ? eettent(b) : huis(b)));
+    const stad = R.stadBouw({ M, G, rr, pick, rnd, signs, signGeo, litGeo, lamps, raam, bord, group, MT, COL }); if (M.net) { stad.zones(); stad.wegen(); } else stad.oud();
+    M.gebouwen.forEach((b) => (b.soort === 'eettent' ? eettent(b) : b.soort === 'huis' ? huis(b) : b.soort === 'winkel' ? stad.winkel(b) : stad.flat(b)));
     M.statics.forEach((q) => { if (q.k === 't') boom(q); else if (q.kind === 'bush') struik(q); else if (q.k === 'p') ding(q); });
 
-    /* ===== verte rondom de kaart: egale vormen zonder contour, verdwijnen in de nevel ===== */
-    { const g = new Geo(), cx = M.pw / 2, cz = M.ph / 2; for (let i = 0; i < 150; i++) { const a = i / 150 * PI2 + rr(-0.02, 0.02), l = i % 3, r = [1.12, 1.35, 1.62][l] * rr(0.97, 1.05), x = cx + Math.cos(a) * cx * r * 1.1, z = cz + Math.sin(a) * cz * r * 1.25; g.at(x, 0, z, -a - PI / 2);
-        if (i % 5 < 3) { const s = rr(1, 1.7), c = pick(['#4f9447', '#5ea24d', '#6fb057']); g.blob(0, 14 * s, 0, 20 * s, 17 * s, 14 * s, c, 1, 0.08, i); g.obj(); g.blob(16 * s, 10 * s, 3, 13 * s, 12 * s, 11 * s, c, 1, 0.08, i + 3); }
-        else { const w = rr(20, 34), h = i % 11 === 0 ? rr(60, 95) : rr(22, 34), c = pick(['#e9d8b8', '#dcb98f', '#c98f74', '#d9d6cf', '#b9c4cf']); g.box(-w, 0, -16, w, h, 16, c); if (h < 40) { g.obj(); g.gable(-w, -16, w, 16, h, 16, pick(['#a8553d', '#7d4a4a', '#5f6675'])); } for (let k = 0; k < (h > 40 ? 12 : 3); k++) { const X = -w + 7 + (k % 3) * (w - 7) * 0.8, Y = 8 + Math.floor(k / 3) * 17; g.quad([X, Y, 16.4], [X + 7, Y, 16.4], [X + 7, Y + 8, 16.4], [X, Y + 8, 16.4], hx('#6f8fa6')); g.quad([X + 7, Y, -16.4], [X, Y, -16.4], [X, Y + 8, -16.4], [X + 7, Y + 8, -16.4], hx('#6f8fa6')); } } }
-      const m = new THREE.Mesh(g.build(), MT.plain); m.receiveShadow = false; m.castShadow = false; group.add(m); }
+    stad.verte();
 
     /* ===== brandkranen: eigen mesh, herbouwd zodra er een kapot gaat ===== */
     const hydG = new THREE.Group(); group.add(hydG);
@@ -234,8 +210,8 @@
     buildHyd();
 
     /* ===== bouwdozen naar meshes: big en small krijgen een contour, deco niet ===== */
-    scene3.lijnen = []; let vlekN = 0;   // grasvlekken: vaste tekenvolgorde direct op het gras, dus nooit flikkeren waar ze elkaar overlappen
-    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'small' || k === 'groen' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'deco' ? MT.deco : k === 'vlek' ? MT.vlek : MT.plain); m.castShadow = !!lijn; m.receiveShadow = true; if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
+    scene3.lijnen = []; scene3.fijn = []; let vlekN = 0;   // grasvlekken: vaste tekenvolgorde direct op het gras, dus nooit flikkeren waar ze elkaar overlappen
+    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'luif' ? MT.lijnL : k === 'small' || k === 'groen' || k === 'raam' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'luif' ? MT.luif : k === 'deco' ? MT.deco : k === 'vlek' ? MT.vlek : MT.plain); m.castShadow = !!lijn && k !== 'raam'; m.receiveShadow = true; if (k === 'deco' || k === 'raam' || k === 'small') { geo.computeBoundingSphere(); m.userData.bol = geo.boundingSphere; m.userData.k = k; scene3.fijn.push(m); } if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
     if (litGeo.count) { const m = new THREE.Mesh(litGeo.build(), MT.lit); m.renderOrder = 3; group.add(m); }
     { const t = R.tex.mk(signs.canvas, { mip: true, aniso: 4 }); t.minFilter = THREE.LinearMipmapLinearFilter; MT.sign.map = t; MT.sign.needsUpdate = true; if (signGeo.count) group.add(new THREE.Mesh(signGeo.build(), MT.sign)); }
 

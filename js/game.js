@@ -20,7 +20,7 @@
     return {
       city: 'kets', M: null, t: 17.3, day: 1, money: 500, wanted: 0, heat: 0, wantedT: 0, bust: 0,
       cur: 'fist', wep: { fist: 1 }, ammo: {}, stats: { fat: 22, muscle: 20, kills: 0, wasted: 0, busted: 0 },
-      outfit: 0, owned: { 0: 1 }, sprayTop: null, sprayPants: null, hood: false, hairStyle: 'kuif', hairCol: '#806a52', ketting: 0,   // ketting: 0 = niet gekocht, 1 = in bezit, 2 = om
+      outfit: 0, owned: { 0: 1 }, sprayTop: null, sprayPants: null, hood: true, hairStyle: 'short', hairCol: '#806a52', ketting: 0,   // ketting: 0 = niet gekocht, 1 = in bezit, 2 = om
      
       mIdx: 0, mission: null, unlocked: { kets: true, tilly: false, eindje: false },
       collected: { kets: [], tilly: [], eindje: [] }, bonus: {}, tracks: {}, finished: false, garage: { kets: null, tilly: null, eindje: null }, garageHint: {},
@@ -158,7 +158,7 @@
     if (!S.p || GT._demo) return;   // demo-wereld van het titelscherm schrijft nooit over je opslag heen
     const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint'];
     const o = {}; keep.forEach((k) => (o[k] = S[k]));
-    o.v = 4; GT.store.set('save', o);
+    o.v = 5; GT.store.set('save', o);
   };
   GT.hasSave = () => !!GT.store.get('save', null);
   GT.loadGame = function () {
@@ -168,7 +168,10 @@
     S.look = look;
     S.wep = S.wep || { fist: 1 }; if (Object.keys(S.bonus || {}).some((k) => S.bonus[k])) S.wep.durum = 1;   // wie alle dürüms van een stad had, heeft het dürüm-wapen
     if ((o.v || 1) < 2 && S.mIdx > 3) S.mIdx++;   // v2: extra missie 'Sleep Het Weg' op plek 4 (na IJsco-Run)
-    if ((o.v || 1) < 4 && S.hairStyle === 'short' && (S.hairCol === '#1a1410' || S.hairCol === '#3e2618')) { S.hairStyle = 'kuif'; S.hairCol = '#806a52'; }   // v4: nieuw standaardkapsel van de hoofdpersoon
+    if ((o.v || 1) < 5) {   // v5: standaardhaar van de hoofdpersoon is donkerblond (vroeger zwart, even donkerbruin)
+      if (S.hairStyle === 'kuif') { S.hairStyle = 'short'; S.hood = true; }
+      if (S.hairCol === '#1a1410' || S.hairCol === '#3e2618') S.hairCol = '#806a52';
+    }
     GT.loadCity(S.city, 'save');
     S.tracks = S.tracks || {};
     toast('Spel geladen. Je bent terug in ' + S.M.name + '. Niemand heeft je gemist.', 3000);
@@ -177,6 +180,10 @@
   /* ---------- afgesloten wegen: een stad die nog op slot zit, heeft een zichtbare afzetting (de opening in de kaartrand is dicht) ----------
      bij het ontgrendelen gaat het hek open zodra je het in beeld hebt (state 'opening' -> 'open') */
   GT.applyGates = function (M, animate) {
+    if (M.net) {   // wegennet: de afzetting is een strook in het botsraster
+      M.exits.forEach((e) => { const open = !!S.unlocked[e.to]; if (!e.orig) e.orig = e.cellen.map((i) => M.raster[i]); e.cellen.forEach((i, k) => { M.raster[i] = open ? e.orig[k] : 1; }); e.dicht = !open; if (!open) { e.state = 'closed'; e.t0 = null; } else if (e.state === 'closed') { e.state = animate ? 'opening' : 'open'; e.t0 = null; } else if (!e.state) e.state = 'open'; });
+      return;
+    }
     if (!M.gz) M.gz = new Uint8Array(M.w * M.h);   // gz: weg vlak voor een dichte afzetting; daar rijdt en spawnt geen verkeer
     M.exits.forEach((e) => {
       const open = !!S.unlocked[e.to];
@@ -204,7 +211,7 @@
     S.cars = []; S.peds = []; S.bullets = []; S.rockets = []; S.pickups = []; S.parts = []; S.water = []; S.floats = []; S.npcs = []; S.skids = [];
     if (GT.extras) GT.extras.droomSpot(M, id);
     // eerst jouw eigen hatchback thuis (hoort altijd te staan), dan de bijzondere wagens, dan de rest: wat op een ander voertuig zou komen te staan wordt overgeslagen
-    if ((how === 'start' || how === 'save') && id === 'kets') GT.spawnCar('hatch', '#3a7bd5', M.pois.home.x + 56, M.pois.home.y + 28, 0, { parked: true, free: true });
+    if ((how === 'start' || how === 'save') && id === 'kets') { const q = M.plek && M.plek['hatch@home']; GT.spawnCar('hatch', '#3a7bd5', q ? q.x : M.pois.home.x + 56, q ? q.y : M.pois.home.y + 28, q ? q.ang : 0, { parked: true, free: true }); }
     // zeldzame wagens die in een garagebox staan, staan niet ook nog eens buiten; wat je net over de weg meebrengt ook niet
     const pk = M.parked.filter((c) => !((c.type === 'droom' || c.type === 'hover') && ((carKeep && carKeep.car && carKeep.car.type === c.type) || GT.garageHas(c.type))));
     pk.filter((c) => c.type === 'droom' || c.type === 'hover').forEach((c) => GT.spawnCar(c.type, c.color, c.x, c.y, c.ang, { parked: true, free: true }));
@@ -216,6 +223,7 @@
     }
     GT.radio && GT.radio.placeTapes(M, id);   // verborgen cassettes met onuitgebrachte tracks
     // minimap
+    if (M.net) M.mini = M.mini || GT.miniKaart(M); else {
     const [mc, mx] = GT.spr.mk(M.w, M.h);
     for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
       const t = M.tiles[y * M.w + x];
@@ -223,7 +231,7 @@
       mx.fillRect(x, y, 1, 1);
     }
     M.blds.forEach((b) => { mx.fillStyle = b.poi === 'garagebox' ? '#7fa8e8' : b.poi && GT.SHOPS[b.poi] ? '#e8a23a' : '#b86a58'; mx.fillRect(b.bx, b.by, b.bw, b.bh); });
-    M.mini = mc;
+    M.mini = mc; }
     let sx, sy;
     const poi = (k) => M.pois[k];
     if (how === 'start' || how === 'save') { const h = poi(M.C.home); sx = h.x; sy = h.y + 6; }
@@ -265,6 +273,7 @@
     return out;
   }
   GT.spawnTraffic = function (x, y, o) {
+    if (S.M.net) return netSpawn(x, y, o);
     const tx = Math.floor(x / T), ty = Math.floor(y / T);
     if (!roadOK(tx, ty)) return null;
     const dirs = routeDirs(tx, ty, -1); if (!dirs.length) return null;
@@ -326,7 +335,7 @@
   function isRail(c) { return !!(c.ai && c.driver === 'ai' && c.ai.mode !== 'chase' && !c.wreck && !c.rm); }
   /* begin van elk frame: wie zit er nu in welke kruispuntzone */
   function zonePrep() {
-    if (!S.M) return;
+    if (!S.M) return; if (S.M.net) return netPrep();
     zoneMap(S.M); S.zocc = {}; S.zwant = S.zwant || {};
     for (const c of S.cars) {
       if (!isRail(c)) { c.zin = null; continue; }
@@ -358,12 +367,110 @@
     return m;
   }
 
+
+  /* ---------- verkeer over het wegennet (steden met M.net, zie roads.js) ----------
+     Een auto volgt een rijstrook (lijn) en kiest vooraf zijn volgende bocht. Vaste regels:
+     (1) nooit door een ander voertuig heen, (2) bochten die elkaar kruisen nooit tegelijk, (3) een kruispunt pas op als er aan de overkant plek is. */
+  const LEEG = [];
+  function strook(c, d) {   // punt op de route van c, d vooruit (of achteruit) gerekend vanaf zijn midden
+    const N = S.M.net, ai = c.ai; let s = ai.s + d, g = ai.seg;
+    if (s < 0 && ai.pv) { g = ai.pv; s += g.len; if (s < 0 && ai.pv2) { g = ai.pv2; s += g.len; } }
+    else if (s > g.len && ai.nx) { s -= g.len; g = ai.nx; if (s > g.len) { const n2 = g.type === 'con' ? g.out : null; if (n2) { s -= g.len; g = n2; } } }
+    return N.pos(g, s);
+  }
+  function netPose(c, D, d, o) { const q = D.l * 0.3, a = strook(c, d + q), b = strook(c, d - q); o.x = (a[0] + b[0]) / 2; o.y = (a[1] + b[1]) / 2; o.ang = Math.atan2(a[1] - b[1], a[0] - b[0]); return o; }
+  function uitOpen(e) { return !e.eind || !!(e.eind.uit && S.unlocked[e.eind.uit]); }
+  function kiesBocht(c, lane) {
+    const L = lane.next; if (!L.length) return null;
+    let O = L.filter((k) => !k.out.e.eind); if (!c.mission && uitOpen0(L)) O = L.filter((k) => uitOpen(k.out.e)); if (!O.length) O = L;
+    if (c.ai.mode === 'flee') { const P = pos(); let b = O[0], bd = -1; O.forEach((k) => { const q = k.out.pts[Math.min(k.out.pts.length - 1, 24)], d = dist(P.x, P.y, q[0], q[1]) + Math.random() * 60; if (d > bd) { bd = d; b = k; } }); return b; }
+    if (GT.CARS[c.type].l > 34) { const r = O.filter((k) => k.th < 1.75); if (r.length) O = r; }   // lange wagens nemen geen haarspeldbochten
+    const r = O.filter((k) => k.recht); if (r.length && Math.random() < 0.45) return pick(r);
+    return pick(O);
+  }
+  function uitOpen0(L) { return L.some((k) => k.out.e.eind && uitOpen(k.out.e)); }
+  /* begin van elk frame: wie zit er op welk kruispunt en welke rijstrook, en wie staat er te wachten */
+  function netPrep() {
+    const N = S.M.net; N.nodes.forEach((n) => { n.op = []; n.wacht = []; }); N.lanes.forEach((l) => { l.op = []; });
+    for (const c of S.cars) {
+      if (!isRail(c) || !c.ai.seg) continue; const ai = c.ai, h = GT.CARS[c.type].l * 0.5;
+      if (ai.seg.type === 'con') { ai.seg.node.op.push([c, ai.seg]); ai.seg.out.op.push([c, ai.s - ai.seg.len]); }
+      else { ai.seg.op.push([c, ai.s]); if (ai.s - h < 0 && ai.pv) ai.pv.node.op.push([c, ai.pv]); if (ai.nx) { if (ai.s + h > ai.seg.len + 0.5) ai.nx.node.op.push([c, ai.nx]); else if (ai.wT > 0) ai.nx.node.wacht.push(c); } }
+    }
+  }
+  function plekVrij(c, D, k) { let r = k.out.len; const L = k.out.op || LEEG; let vol = 0; for (const o of L) { if (o[0] === c || o[0].rm) continue; const l = GT.CARS[o[0].type].l; if (o[1] < 0) vol += l + 8; else r = Math.min(r, o[1] - l * 0.5); } return r - vol > D.l + 8; }
+  function magOp(c, D, k) {   // mag c het kruispunt op via bocht k?
+    const n = k.node; for (const o of n.op) if (o[0] !== c && !o[0].rm && k.bots.has(o[1])) return false;
+    if (!plekVrij(c, D, k)) return false;
+    for (const w of n.wacht) if (w !== c && !w.rm && w.ai && w.ai.nx && k.bots.has(w.ai.nx) && (w.ai.wT || 0) > (c.ai.wT || 0) + 0.5 && plekVrij(w, GT.CARS[w.type], w.ai.nx) && !n.op.some((o) => o[0] !== w && w.ai.nx.bots.has(o[1]))) return false;   // wie het langst wacht mag eerst
+    return true;
+  }
+  const _np = { x: 0, y: 0, ang: 0 }, _nq = { x: 0, y: 0, ang: 0 };
+  function netRoute(c, dt) {
+    const D = GT.CARS[c.type], ai = c.ai, h = D.l * 0.5, REM = 170;
+    if (!ai.nx && ai.seg.type === 'lane') ai.nx = kiesBocht(c, ai.seg);
+    const cruise = D.v * (ai.mode === 'flee' ? 0.6 : 0.42) * (ai.lui || (ai.lui = 0.88 + Math.random() * 0.22)); let vmax = cruise, vrij = 1e9, by = 0, pedBlk = null;
+    if (ai.seg.type === 'con') vmax = Math.min(vmax, ai.seg.v * (ai.mode === 'flee' ? 1.25 : 1));
+    // bocht en kruispunt vooruit
+    const rest = ai.seg.type === 'lane' ? ai.seg.len - ai.s - h : 1e9;
+    if (ai.seg.type === 'lane' && ai.nx) {
+      vmax = Math.min(vmax, Math.sqrt(ai.nx.v * ai.nx.v + 2 * 120 * Math.max(0, rest)));
+      if (rest > -0.5 && rest < 14 + c.sp * 0.5) { if (magOp(c, D, ai.nx)) ai.wT = 0; else { vrij = Math.max(0, rest); by = 2; if (rest < 12 && c.sp < 12) ai.wT = (ai.wT || 0) + dt; else ai.wT = Math.max(ai.wT || 0, 0.01); if (ai.wT > 9 && !(c.mission)) { const alt = kiesBocht(c, ai.seg); if (alt && alt !== ai.nx) { ai.nx = alt; ai.wT = 4; } } } }
+    }
+    // obstakels op de eigen lijn vooruit
+    const kijk = 12 + Math.max(0, c.sp) * 0.42, P = S.p, near = []; for (const o of S.cars) if (o !== c && !o.rm && Math.abs(o.x - c.x) < 100 && Math.abs(o.y - c.y) < 100) near.push(o);
+    const volk = []; for (const e of S.peds) if (!e.dead && !e.inCar && Math.abs(e.x - c.x) < h + kijk + 14 && Math.abs(e.y - c.y) < h + kijk + 14) volk.push(e);
+    if (!P.car && Math.abs(P.x - c.x) < h + kijk + 14 && Math.abs(P.y - c.y) < h + kijk + 14) volk.push(P);
+    const ox = ai.ox || 0, oy = ai.oy || 0;
+    if (near.length || volk.length) for (let d = 3; d <= kijk && d < vrij; d += 4) {
+      netPose(c, D, d, _np); _np.x += ox * 0.6; _np.y += oy * 0.6; let stop = false;
+      for (const o of near) { const Do = GT.CARS[o.type]; if (!Do || Math.abs(o.x - _np.x) > (D.l + Do.l) * 0.5 + 3 || Math.abs(o.y - _np.y) > (D.l + Do.l) * 0.5 + 3) continue; if (obbHit(_np, D, o, Do, 1.1, 1)) { const ca = Math.cos(c.ang), sa = Math.sin(c.ang); if ((o.x - c.x) * ca + (o.y - c.y) * sa < -2) continue; stop = true; by = o === P.car ? 1 : 2; break; } }
+      if (!stop) for (const e of volk) { const ca = Math.cos(_np.ang), sa = Math.sin(_np.ang), dx = e.x - _np.x, dy = e.y - _np.y, f = dx * ca + dy * sa, l = -dx * sa + dy * ca; if (f > 0 && f < h + 5 && Math.abs(l) < D.w * 0.5 + 3.5) { stop = true; if (e === P) by = 1; else { by = 3; pedBlk = e; } break; } }
+      if (stop) { vrij = Math.max(0, d - 4); break; }
+    }
+    const block = vrij < 6 + c.sp * 0.25; vmax = Math.min(vmax, Math.sqrt(2 * REM * Math.max(0, vrij - 2)));
+    if (block && by === 3 && c.sp < 6 && pedBlk && (c.blkT || 0) > 1.8) {   // voetganger maakt na een tijdje plaats
+      const ca = Math.cos(c.ang), sa = Math.sin(c.ang), side = ((pedBlk.x - c.x) * -sa + (pedBlk.y - c.y) * ca) >= 0 ? 1 : -1; pedBlk.x += -sa * side * 26 * dt; pedBlk.y += ca * side * 26 * dt;
+      if (c.blkT > 3.2 && pedBlk.state !== 'flee' && pedBlk.kind === 'civ') { pedBlk.state = 'flee'; pedBlk.t = 3; pedBlk.fx = c.x; pedBlk.fy = c.y; }
+    }
+    if (block && by === 1 && S.p.car && c.sp < 5 && (c.blkT || 0) > 3.0 && ai.mode !== 'flee' && ai.s > h + 20) { netPose(c, D, -(h + 8), _np); if (GT.carFree(c.type, _np.x, _np.y, _np.ang, c, 0.5)) { c.yieldT = 2.0; c.blkT = 0; c.hn = 0; } }
+    if (c.yieldT > 0) { c.yieldT -= dt; c.sp += (-26 - c.sp) * Math.min(1, dt * 6); if (ai.s < h + 6) { c.yieldT = 0; c.sp = 0; } }
+    else {
+      if (c.sp > vmax) c.sp = Math.max(vmax, c.sp - 300 * dt); else c.sp += Math.min((vmax - c.sp) * Math.min(1, dt * 1.8), 75 * dt);
+      if (vrij < 1e8) c.sp = Math.min(c.sp, Math.max(0, vrij - 0.5) / Math.max(dt, 0.008)); if (c.sp < 0) c.sp = Math.min(0, c.sp + 200 * dt);
+      if (block && c.sp < 5) {
+        c.blkT = (c.blkT || 0) + dt; const t = c.blkT, n = c.hn | 0;
+        if (ai.mode !== 'flee') { if (by === 1) { if (n === 0 && t > 0.9) { c.hn = 1; A.honk(c, 'tap'); } else if (n === 1 && t > 2.0) { c.hn = 2; A.honk(c, 'long'); } else if (n === 2 && t > 2.9) { c.hn = 3; A.honk(c, 'double'); } } else if (by === 3) { if (n === 0 && t > 1.1) { c.hn = 1; if (Math.random() < 0.45) A.honk(c, 'tap'); } } else if (n === 0 && t > 4.5) { c.hn = 1; if (Math.random() < 0.15) A.honk(c, 'tap'); } }
+      } else if (!block) { c.blkT = 0; c.hn = 0; const pc = S.p.car; if (pc && pc !== c && Math.abs(pc.sp) > 90 && Math.abs(pc.x - c.x) < 30 && Math.abs(pc.y - c.y) < 30 && Math.random() < dt * 3) A.honk(c, 'near'); }
+    }
+    // zet: eerst uitrekenen, dan controleren, anders blijven staan
+    const s0 = ai.s, g0 = ai.seg, n0 = ai.nx, p0 = ai.pv, q0 = ai.pv2, x0 = c.x, y0 = c.y, a0 = c.ang, ox0 = ox, oy0 = oy;
+    ai.s += c.sp * dt; if (ai.s < 0) { ai.s = 0; c.sp = 0; c.yieldT = 0; }
+    if (ai.s >= ai.seg.len) {
+      if (ai.seg.type === 'lane') { if (!ai.nx) { c.rm = true; return; } ai.s -= ai.seg.len; ai.pv2 = ai.pv; ai.pv = ai.seg; ai.seg = ai.nx; ai.nx = ai.seg.out; }
+      else { ai.s -= ai.seg.len; ai.pv2 = ai.pv; ai.pv = ai.seg; ai.seg = ai.seg.out; ai.nx = null; ai.nx = kiesBocht(c, ai.seg); }
+    }
+    if (ai.ox || ai.oy) { const k = Math.exp(-2.6 * dt); ai.ox *= k; ai.oy *= k; if (Math.abs(ai.ox) + Math.abs(ai.oy) < 0.05) ai.ox = ai.oy = 0; }
+    netPose(c, D, 0, _nq); c.x = _nq.x + (ai.ox || 0); c.y = _nq.y + (ai.oy || 0); c.ang += GT.angDiff(c.ang, _nq.ang) * Math.min(1, dt * 14);
+    const pen = maxPen(c, D);
+    if (pen > 0.02) { const x = c.x, y = c.y, a = c.ang; c.x = x0; c.y = y0; c.ang = a0; const oud = maxPen(c, D); if (pen <= oud + 0.02) { c.x = x; c.y = y; c.ang = a; } else { ai.s = s0; ai.seg = g0; ai.nx = n0; ai.pv = p0; ai.pv2 = q0; ai.ox = ox0; ai.oy = oy0; c.sp = 0; } }
+    if (Math.abs(c.sp) < 3 && !c.mission) { c.stkT = (c.stkT || 0) + dt; const P2 = pos(), far = dist(c.x, c.y, P2.x, P2.y) > 230; if (c.stkT > (far ? 25 : 110)) { c.rm = true; if (GT.dbgOv) GT.dbgOv.stk = (GT.dbgOv.stk || 0) + 1; } } else c.stkT = 0;
+  }
+  function netSpawn(x, y, o) {
+    const N = S.M.net, type = (o && o.type) || pick(['hatch', 'hatch', 'sedan', 'sedan', 'taxi', 'van', 'bus', 'tractor', 'bike', 'sport']), D = GT.CARS[type]; let L = N.dichtbij(x, y).filter((q) => uitOpen(q[1].e) && q[1].len > D.l + 30); if (!L.length) return null; const bd = L[0][0]; if (bd > 60) return null; L = L.filter((q) => q[0] < bd + 26).slice(0, 2).sort(() => Math.random() - 0.5);
+    let k = null, ps = null; const t = { ai: null };
+    for (const q of L) { const s = GT.clamp(q[2], D.l * 0.5 + 4, q[1].len - D.l * 0.5 - 6); t.ai = { seg: q[1], s, nx: null, pv: null }; const p = netPose(t, D, 0, { x: 0, y: 0, ang: 0 }); if (GT.carFree(type, p.x, p.y, p.ang, null, 3)) { k = t.ai; ps = p; break; } if (!ps && o && o.mission) { k = t.ai; ps = p; } }
+    if (!k) return null; if (o && o.mission) GT.carBlockers(type, ps.x, ps.y, ps.ang, null, 1.5).forEach((b) => { if (!b.mission && b.driver !== 'player') b.rm = true; });
+    const c = GT.spawnCar(type, (o && o.col) || undefined, ps.x, ps.y, ps.ang, o); c.driver = 'ai'; c.ai = Object.assign(k, { mode: (o && o.mode) || 'route' }); c.sp = D.v * 0.3; c.ai.nx = kiesBocht(c, k.seg); return c;
+  }
+
   /* verkeer op rails. Harde regels: (1) nooit door een ander voertuig heen, (2) een kruispunt maar een-voor-een voor dwarsverkeer.
      De beweging wordt eerst uitgerekend en daarna gecontroleerd; faalt de controle dan blijft de auto gewoon staan waar hij stond. */
   const _nw = [];
   function aiGet(c, a) { const ai = c.ai; a[0] = ai.tx; a[1] = ai.ty; a[2] = ai.dir; a[3] = ai.prog; a[4] = c.x; a[5] = c.y; a[6] = c.ang; a[7] = ai.ox || 0; a[8] = ai.oy || 0; }
   function aiSet(c, a) { const ai = c.ai; ai.tx = a[0]; ai.ty = a[1]; ai.dir = a[2]; ai.prog = a[3]; c.x = a[4]; c.y = a[5]; c.ang = a[6]; ai.ox = a[7]; ai.oy = a[8]; }
   function aiRoute(c, dt) {
+    if (S.M.net) return netRoute(c, dt);
     const D = GT.CARS[c.type], ai = c.ai, s0 = c._s0 || (c._s0 = []), nw = _nw;
     aiGet(c, s0);
     aiRouteMove(c, dt);
@@ -494,6 +601,7 @@
   function hoverSolid(x, y) {
     const M = S.M, tx = Math.floor(x / T), ty = Math.floor(y / T);
     if (tx < 1 || ty < 1 || tx >= M.w - 1 || ty >= M.h - 1) return true;
+    if (M.hit) return M.hit(x, y) && !M.nat(x, y);
     const i = ty * M.w + tx;
     return M.tiles[i] === TL.WATER ? false : M.solid[i] === 1;
   }
@@ -617,6 +725,7 @@
   /* staat een auto van dit type (deels) op een wegtegel? Daar mag niets blijvend geparkeerd staan: het verkeer rijdt er langs rails en zou er eeuwig achter blijven staan */
   function onRoad(type, x, y, ang) {
     const M = S.M, D = GT.CARS[type], ca = Math.abs(Math.cos(ang)), sa = Math.abs(Math.sin(ang));
+    if (M.net) { const c = Math.cos(ang), s = Math.sin(ang); return carPts(D).some((q) => M.veld(x + c * q[0] - s * q[1], y + s * q[0] + c * q[1]) < GT.WEG.HALF - 1); }
     const hx = ca * D.l * 0.5 + sa * D.w * 0.5 + 5.5, hy = sa * D.l * 0.5 + ca * D.w * 0.5 + 5.5;   // + 5,5: breedste verkeer steekt zo ver buiten het wegdek uit
     for (let ty = Math.floor((y - hy) / T); ty <= Math.floor((y + hy) / T); ty++) for (let tx = Math.floor((x - hx) / T); tx <= Math.floor((x + hx) / T); tx++) if (tx >= 0 && ty >= 0 && tx < M.w && ty < M.h && M.roadC[ty * M.w + tx] === 1) return true;
     return false;
@@ -1346,6 +1455,7 @@
   /* ---------- garagebox: per stad plek voor 1 voertuig, bewaard in je savegame ---------- */
   const gName = (g) => g.name || GT.CARS[g.type].n;
   GT.garageHas = (type) => { const g = S.garage; return !!g && Object.keys(g).some((k) => g[k] && g[k].type === type); };
+  const garageUit = (M, gp) => { const q = M.plek && M.plek['uit@garagebox']; return q ? [q.x, q.y, q.ang] : [gp.x, gp.y + 22, Math.PI / 2]; };
   function garageStore(c) {
     const p = S.p, M = S.M, gp = M.pois.garagebox; if (!gp || p.car !== c) return;
     const forMission = !!(c.mission && GT.missions.wantsGarage(c));   // de gestolen missie-auto mag er juist wél in
@@ -1357,7 +1467,7 @@
     p.x = gp.x; p.y = gp.y + 6; p.fy = 1; p.fx = 0; p.dir = 'd';
     A.sfx('garageClose'); for (let i = 0; i < 4; i++) GT.puff(gp.x + rand(-14, 14), gp.y - 6, '#cfd3da', 3, 24, 0.5, 1);
     if (old) {   // wisselen: wat er stond komt eruit en staat voor de deur
-      const sp = GT.spawnCar(old.type, old.col, gp.x, gp.y + 22, Math.PI / 2, { free: true }); if (old.name) sp.name = old.name;
+      const sp = GT.spawnCar(old.type, old.col, ...garageUit(M, gp), { free: true }); if (old.name) sp.name = old.name;
       toast('Gestald: ' + gName(c) + '. Eruit gehaald en gratis gerepareerd: ' + gName(old) + '.', 3600);
     } else toast('Gestald in je garagebox in ' + M.name + ': ' + gName(c) + '. Hij blijft hier staan, ook als je het spel opslaat.', 3600);
     GT.save();
@@ -1365,7 +1475,7 @@
   function garageTake() {
     const p = S.p, M = S.M, gp = M.pois.garagebox, g = S.garage && S.garage[S.city]; if (!gp || !g || p.car) return;
     S.garage[S.city] = null;
-    const c = GT.spawnCar(g.type, g.col, gp.x, gp.y + 22, Math.PI / 2, { free: true }); if (g.name) c.name = g.name;
+    const c = GT.spawnCar(g.type, g.col, ...garageUit(M, gp), { free: true }); if (g.name) c.name = g.name;
     A.sfx('garageOpen'); for (let i = 0; i < 4; i++) GT.puff(gp.x + rand(-14, 14), gp.y - 6, '#cfd3da', 3, 24, 0.5, 1);
     enterCar(c); toast('Uit de garagebox gehaald (gratis gerepareerd): ' + gName(g), 2800);
     GT.save();
@@ -1785,6 +1895,7 @@
   GT.randRoadSpot = (P, a, b) => randRoadSpot(P, a, b);
   function randRoadSpot(P, minD, maxD) {
     const L = S.M.roadList; if (!L || !L.length) return null;
+    if (S.M.net) { const N = S.M.net; for (let i = 0; i < 60; i++) { const l = N.lanes[(Math.random() * N.lanes.length) | 0]; if (!uitOpen(l.e) || Math.random() * 500 > l.len) continue; const p = N.pos(l, 20 + Math.random() * (l.len - 40)), d = dist(p[0], p[1], P.x, P.y); if (d >= minD && d <= maxD && p[0] > 10 && p[1] > 10 && p[0] < S.M.pw - 10 && p[1] < S.M.ph - 10) return { x: p[0], y: p[1] }; } return null; }
     for (let i = 0; i < 80; i++) {
       const r = L[(Math.random() * L.length) | 0], x = r[0] * T + 8, y = r[1] * T + 8, d = dist(x, y, P.x, P.y);
       if (S.M.gz && S.M.gz[r[1] * S.M.w + r[0]]) continue;

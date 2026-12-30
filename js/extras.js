@@ -416,12 +416,7 @@
       if (isCar && e.driver !== 'ai') continue;
       if (isCar && e.bark) { e.bark.t -= dt; if (e.bark.t <= 0) e.bark = null; }
       e.celT = (e.celT == null ? 3 : e.celT) - dt;
-      if (df.id === 'hennie') {   // zwaait naar iedereen die hij tegenkomt (en zegt niks)
-        e.waveT = Math.max(0, (e.waveT || 0) - dt);
-        let hit = Math.hypot(e.x - px, e.y - py) < 62;
-        if (!hit) for (const o of S.peds) if (!o.dead && !o.star && Math.abs(o.x - e.x) < 60 && Math.abs(o.y - e.y) < 60 && Math.hypot(o.x - e.x, o.y - e.y) < 56) { hit = true; break; }
-        if (!hit) for (const o of S.cars) if (o !== e && !o.wreck && o.driver && Math.abs(o.x - e.x) < 50 && Math.abs(o.y - e.y) < 50 && Math.hypot(o.x - e.x, o.y - e.y) < 46) { hit = true; break; }
-        if (hit) e.waveT = 1.0;
+      if (df.id === 'hennie') { X.hennieGroet(e, dt);   // zwaait af en toe, als hij iemand tegenkomt (en zegt niks)
       } else if (e.celT <= 0) {
         const TX = GT.TXT;
         if (df.id === 'arnol' && d < 150) { GT.bark(e, pick(TX.arnolPreek), 3.6); e.celT = 6 + Math.random() * 5; }
@@ -437,6 +432,15 @@
 
   /* ---------- Café Smitje: voor de deur vechten altijd twee mannen (ze slaan elkaar, maar niemand gaat dood) ---------- */
   const menLook = () => { let l, k = 0; do { l = GT.randomLook(); } while (l.fem && k++ < 20); l.fem = false; if (l.style === 'long' || l.style === 'bun') l.style = 'short'; l.acc = (l.acc || []).filter((a) => a !== 'strawhat'); return l; };
+  /* Hennie zwaait kort naar iemand die nieuw in de buurt komt; daarna een tijdje niet, en naar dezelfde persoon pas weer als die weg is geweest */
+  X.hennieGroet = function (e, dt) {
+    e.waveT = Math.max(0, (e.waveT || 0) - dt); e.groetCd = Math.max(0, (e.groetCd || 0) - dt);
+    const G = e._gegroet || (e._gegroet = new Map()), nu = S.time, bij = [];
+    const kijk = (o, r) => { if (Math.hypot(o.x - e.x, o.y - e.y) < r) bij.push(o); };
+    if (!S.p.car) kijk(S.p, 58); for (const o of S.peds) if (!o.dead && !o.junk) kijk(o, 48); for (const o of S.cars) if (o !== e && !o.wreck && o.driver) kijk(o, 48);
+    for (const o of bij) { const l = G.get(o), nieuw = l == null || nu - l > 12; if (nieuw && (e.waveT > 0 || e.groetCd > 0)) { if (l == null) G.set(o, nu); continue; } G.set(o, nu); if (nieuw) { e.waveT = 1.7; e.groetCd = 9 + Math.random() * 6; } }
+    if (G.size > 40) for (const [o, l] of G) if (nu - l > 12) G.delete(o);
+  };
   X.brawlTick = function (e, dt) {
     const q = e.brawl;
     if (!q || q.dead || q.rm || !S.peds.includes(q) || e.state === 'flee' || e.state === 'fight' || e.sleeping || e.chill > 0 || e.burnT > 0 || e.crab) { e.brawl = null; return false; }

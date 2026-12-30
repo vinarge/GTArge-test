@@ -15,7 +15,7 @@
     { id: 'en-ik-move', file: 'assets/music/arge-en-ik-move.mp3', title: 'En Ik Move', artist: 'Arge.', cat: 'nieuw', gain: -8.4 },
     {
       id: 'nakketikkers', file: 'assets/music/arge-nakketikkers-schets9.mp3', title: 'Nakketikkers', artist: 'Vin Arge', cat: 'onuitgebracht', gain: -0.1,
-      unlock: { city: 'kets', anchor: [84, 32], hint: 'Een bandje ligt ergens in De Kets, ver van de weg, bij het water in het oosten.' },
+      unlock: { city: 'kets', anchor: [118, 74], hint: 'Een bandje ligt ergens in De Kets, ver van de weg, bij het water in het oosten.' },
     },
     {
       id: 'weetnietwat', file: 'assets/music/arge-weetnietwat-schets31.mp3', title: 'Weet Niet Wat', artist: 'Vin Arge', cat: 'onuitgebracht', gain: 1.2,

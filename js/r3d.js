@@ -327,8 +327,9 @@
     camera.updateMatrixWorld();
     R.cam = { x: cx, z: cz };
     }
+    { const P = GT.ppos(), u = R.toon.shared.uKijk.value; tmp.set(P.x, R.groundH(M, P.x, P.y) + 9, P.y).applyMatrix4(camera.matrixWorldInverse.copy(camera.matrixWorld).invert()); u.set(tmp.x, tmp.y, tmp.z, S.p.car ? 0 : 13); }
     /* telefoon, derde persoon: verre vakken krijgen geen contour (daar is de lijn toch dunner dan een pixel) */
-    if (R.small && R.scene3 && R.scene3.lijnen) { const e = camera.position; R.scene3.lijnen.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < 170; }); }
+    if (R.scene3 && R.scene3.lijnen) { const e = camera.position, ver = R.small ? 130 : 300; R.scene3.lijnen.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < ver; }); const F = R.small ? { deco: 400, raam: 300, small: 480 } : { deco: 620, raam: 540, small: 760 }; R.scene3.fijn.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < F[l.userData.k]; }); }
     setBB(camera);
 
     const toSun = lighting();
@@ -378,12 +379,19 @@
     for (let ty = Math.max(1, sy - 8); ty < Math.min(M.h - 1, sy + 8); ty++) { let n = 0; for (let tx = Math.max(0, sx - 30); tx < Math.min(M.w, sx + 30); tx++) if (M.tiles[ty * M.w + tx] === TL.ROAD) n++; if (n >= 50) { if (!best) best = [ty, ty]; else if (ty === best[1] + 1) best[1] = ty; } }
     return best ? (best[0] + best[1] + 1) / 2 * T : S.p.y + 40;
   }
+  /* titelvlucht over het nieuwe wegennet: het stuk straat van 620 px met de meeste winkels en eettenten erlangs */
+  function vlucht(M) {
+    const L = 620; let best = null; if (!M.net) return null;
+    M.net.lines.forEach((l) => { const P = l.pts || l, C = [0]; for (let i = 1; i < P.length; i++) C.push(C[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const op = (s) => { let i = 1; while (i < P.length - 1 && C[i] < s) i++; const t = Math.max(0, Math.min(1, (s - C[i - 1]) / ((C[i] - C[i - 1]) || 1))); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; };
+      for (let s = 40; s + L + 200 < C[C.length - 1]; s += 40) for (const r of [1, -1]) { const f = (d) => op(r > 0 ? s + d : s + L + 200 - d); let n = 0; const gez = new Set(); for (let d = 60; d <= L + 160; d += 40) { const p = f(d); M.gebouwen.forEach((b) => { if (b.soort !== 'huis' && !gez.has(b) && Math.hypot(b.x - p[0], b.z - p[1]) < 90) { gez.add(b); n += b.soort === 'eettent' ? 3 : b.soort === 'winkel' ? 2 : 1; } }); } let bocht = 0; for (let d = 60; d < L; d += 60) { const a = f(d - 60), b = f(d), c = f(d + 60); bocht += Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) / 3600; } n -= bocht * 1.5; if (!best || n > best.n) best = { n, f }; } });
+    return best && best.f;
+  }
   R.renderTitle = function (dt) {
     if (!ok) return false;
     const M = S.M; if (!M || !S.p) return false;
     R.setCity(M);
     if (!title.cam) { title.cam = new THREE.PerspectiveCamera(62, RW / RH, 3, 1500); title.sky = makeSky(); }
-    if (!title.on) { title.on = true; title.bg = scene.background; scene.background = title.sky; scene.fog = new THREE.Fog(0xffffff, 70, 520); scene.fog.color.setRGB(0.956, 0.698, 0.478); title.road = findRoad(M); title.t = 0; title.x0 = Math.min(M.pw - 100, Math.floor(S.p.x / T) * T + 560); }
+    if (!title.on) { title.on = true; title.bg = scene.background; scene.background = title.sky; scene.fog = new THREE.Fog(0xffffff, 70, 520); scene.fog.color.setRGB(0.956, 0.698, 0.478); title.vl = vlucht(M); title.road = findRoad(M); title.t = 0; title.x0 = Math.min(M.pw - 100, Math.floor(S.p.x / T) * T + 560); }
     const cam = title.cam; cam.aspect = RW / RH; cam.updateProjectionMatrix();
     title.t += dt; const LEN = 22, t = title.t % LEN, loopT = title.t % LEN, x = title.x0 - 26 * t, rz = title.road;
     const fade = Math.min(1, loopT / 0.9, (LEN - loopT) / 0.9);
@@ -395,10 +403,16 @@
     S.p.x = x + 90; S.p.y = rz - 44; S.cam.x = x - 150 - GT.view.w / 2; S.cam.y = rz - GT.view.h / 2;
     R.cam = { x: x - 150, z: rz };
     tgt.set(x - 100, 0, rz);
+    if (title.vl) {   // De Kets: langs de winkels, met een lichte slinger
+      const a = title.vl(26 * t + 10), a2 = title.vl(26 * t + 34), b = title.vl(26 * t + 140), l = Math.hypot(a2[0] - a[0], a2[1] - a[1]) || 1, nx = -(a2[1] - a[1]) / l, nz = (a2[0] - a[0]) / l, sw = sway * 0.8;
+      cam.position.set(a[0] + nx * sw, 24 + bob, a[1] + nz * sw); cam.lookAt(b[0] + nx * sw * 0.3, 24, b[1] + nz * sw * 0.3); cam.updateMatrixWorld(); setBB(cam);
+      const m = title.vl(26 * t + 190), bk = [a[0] - nz * 60 + nx * 45, a[1] + nx * 60 + nz * 45]; S.p.x = bk[0]; S.p.y = bk[1]; S.cam.x = m[0] - GT.view.w / 2; S.cam.y = m[1] - GT.view.h / 2; R.cam = { x: m[0], z: m[1] }; tgt.set(b[0], 0, b[1]);
+    }
     const toSun = lighting(); tmp.normalize();
     const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), tmp).normalize(), up = new THREE.Vector3().crossVectors(tmp, right).normalize();
     const st = tgt.clone(); st.x -= 40; st.z -= 50; const tr = st.dot(right), tu = st.dot(up), q = R.shadowTexel;
     st.addScaledVector(right, -(((tr % q) + q) % q)); st.addScaledVector(up, -(((tu % q) + q) % q));
+    R.toon.shared.uKijk.value.w = 0;
     sun.position.copy(st).addScaledVector(tmp, 600); sun.target.position.copy(st); sun.target.updateMatrixWorld();
     const night = GT.nightFactor(), MT = R.materials();
     MT.lit.opacity = Math.min(1, night * 1.6); MT.pools.opacity = Math.min(0.55, night * 0.9); if (world.glowPts) world.glowPts.material.opacity = Math.min(0.8, night * 1.4); MT.sign.color.setScalar(0.62 + 0.38 * Math.min(1, night * 2));

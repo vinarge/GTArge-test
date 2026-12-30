@@ -86,9 +86,6 @@
       if (back) rect(x, h, 5, 1, 6, 6);
       else if (side) rect(x, h, 5, 1, 4, 5);
       else { rect(x, h, 5, 3, 1, 2); rect(x, h, 10, 3, 1, 2); }
-    } else if (st === 'kuif') {
-      rect(x, h, 5, 0, 7, 3); rect(x, hl, 6, 0, 3, 1);
-      if (back) rect(x, shade(h, -30), 5, 3, 6, 4); else if (side) rect(x, shade(h, -30), 5, 3, 3, 3);
     } else if (st === 'afro') {
       rect(x, h, 3, 1, 10, 5); rect(x, h, 4, 0, 8, 1); rect(x, h, 4, 6, 8, 1);
       if (!back && !side) { rect(x, o.skin, 5, 4, 6, 3); }
@@ -219,7 +216,6 @@
     // haar
     const st = o.style || 'short';
     if (st === 'short') { rect(x, hair, 7, 3, 18, 5); rect(x, hair, 7, 8, 2, 4); rect(x, hair, 23, 8, 2, 4); }
-    else if (st === 'kuif') { rect(x, shade(hair, -32), 7, 5, 2, 6); rect(x, shade(hair, -32), 23, 5, 2, 6); rect(x, hair, 7, 2, 18, 4); rect(x, hair, 9, 1, 15, 2); rect(x, hair, 8, 6, 9, 1); rect(x, shade(hair, 28), 10, 2, 6, 1); rect(x, shade(hair, 28), 17, 3, 5, 1); }
     else if (st === 'bald') { rect(x, shade(skin, 30), 11, 6, 4, 2); }
     else if (st === 'wild') { rect(x, hair, 4, 1, 24, 8); rect(x, hair, 3, 4, 3, 8); rect(x, hair, 26, 4, 3, 8); rect(x, shade(hair, 30), 8, 2, 3, 2); rect(x, shade(hair, 30), 17, 1, 4, 2); rect(x, hair, 6, 9, 3, 5); rect(x, hair, 23, 9, 3, 5); }
     else if (st === 'bun') { rect(x, hair, 7, 3, 18, 5); rect(x, hair, 11, 0, 10, 4); rect(x, hair, 7, 8, 2, 5); rect(x, hair, 23, 8, 2, 5); }
@@ -250,7 +246,6 @@
     // neus
     rect(x, shade(skin, -28), 15, 15, 2, 3);
     // snor / baard
-    if (acc.includes('stoppels')) { const sp = shade(skin, -34); rect(x, sp, 11, 18, 10, 1); rect(x, sp, 13, 21, 6, 1); }
     if (acc.includes('stache')) { rect(x, hair, 11, 18, 10, 2); }
     if (acc.includes('beard')) { rect(x, hair, 8, 17, 16, 5); rect(x, shade(skin, -10), 13, 19, 6, 1); }
     // mond

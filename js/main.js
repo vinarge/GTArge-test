@@ -35,7 +35,7 @@
     // pixel-art plaatjes (titel, logo) altijd op een heel aantal keer vergroten, zodat de pixels egaal blijven
     GT.fitPix = () => document.querySelectorAll('img.pix[data-pixw]').forEach((im) => {
       const nw = im.naturalWidth || +im.getAttribute('width'), nh = im.naturalHeight || +im.getAttribute('height');
-      const k = Math.max(1, Math.floor(Math.min(innerWidth * +im.dataset.pixw / nw, innerHeight * +im.dataset.pixh / nh)));
+      const dp = window.devicePixelRatio || 1, k = Math.max(1, Math.floor(dp * Math.min(innerWidth * +im.dataset.pixw / nw, innerHeight * +im.dataset.pixh / nh))) / dp;   // heel aantal echte schermpixels, dus ook scherp op telefoons
       im.style.width = nw * k + 'px'; im.style.height = nh * k + 'px';
     });
     document.querySelectorAll('img.pix').forEach((im) => im.addEventListener('load', GT.fitPix));

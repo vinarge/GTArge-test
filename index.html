@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Grand Theft Arge">
 <meta name="description" content="Grand Theft Arge (aka GTArge) - een pixel art open-wereld spel in De Kets, Tilly en Eindje. Speel direct in je browser.">
-<title>GTArge F2-test</title>
+<title>GTArge F3a-test</title>
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -145,7 +145,7 @@
     <canvas id="titleArt"></canvas>
     <div id="titleShade"></div>
     <div id="titleBox">
-      <h1></h1>
+      <h1><img id="wordmark" class="pix" src="assets/title-gtarge.png" alt="Grand Theft Arge" data-pixw="0.8" data-pixh="0.36" width="354" height="128"></h1>
       <p class="aka">(aka GTArge)</p>
       <p class="tag">Pixel-crime in De Kets, Tilly en Eindje</p>
       <div id="menu">
@@ -156,7 +156,7 @@
       </div>
     </div>
     <div id="soundHint" class="hidden">♪ Tik of druk op een toets voor geluid</div>
-    <div id="devCredit"></div>
+    <div id="devCredit"><img id="devLogo" class="pix" src="assets/arge-logo-pixel.png" alt="Arge." data-pixw="0.3" data-pixh="0.17" width="175" height="90"></div>
     <div id="legal">Alle personages in dit spel zijn verzonnen. Overeenkomsten met bestaande personen berusten op toeval.</div>
   </div>
 
@@ -216,13 +216,16 @@
 <script src="js/r3d_tex.js"></script>
 <script src="js/r3d_geo.js"></script>
 <script src="js/r3d_toon.js"></script>
+<script src="js/r3d_stad.js"></script>
 <script src="js/r3d_world.js"></script>
 <script src="js/r3d.js"></script>
 <script src="js/r3d_dyn.js"></script>
 <script src="js/r3d_people.js"></script>
 <script src="js/r3d_cars.js"></script>
+<script src="js/roads.js"></script>
+<script src="js/city_kets.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
-<script src="js/f1_test.js"></script>
+<script src="js/f3_test.js"></script>
 </body>
 </html>

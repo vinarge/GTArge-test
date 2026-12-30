@@ -74,8 +74,12 @@
     // sb: randbreedte van ruim een schermpixel, dichtbij strak en in de verte net zacht genoeg
     C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(oud, nieuw).replace('float shadow = 1.0;', 'float shadow = 1.0; vec2 sg = fwidth( shadowCoord.xy ) * shadowMapSize; float sb = clamp( 0.45 * max( sg.x, sg.y ), 0.12, 0.5 );');
   })();
-  const shared = { uRes: { value: new THREE.Vector2(1920, 1080) }, uFog: { value: new THREE.Vector2(0, 0) }, uFogC: { value: new THREE.Color(1, 1, 1) } };
+  const shared = { uRes: { value: new THREE.Vector2(1920, 1080) }, uFog: { value: new THREE.Vector2(0, 0) }, uFogC: { value: new THREE.Color(1, 1, 1) }, uKijk: { value: new THREE.Vector4(0, 0, -1, 0) } };
   TOON.shared = shared;
+  /* luifels: waar er een tussen de camera en jou hangt, valt er een rond gat in zodat je jezelf altijd ziet (uKijk = speler, gezien vanaf de camera; w = straal) */
+  const GAT = 'if (uKijk.w > 0.0) { float kt = dot(kP, uKijk.xyz) / dot(uKijk.xyz, uKijk.xyz); if (kt < 0.97 && length(kP - uKijk.xyz * kt) < uKijk.w) discard; }';
+  TOON.luifel = function () { const m = TOON.mat({}); m.onBeforeCompile = (s) => { s.uniforms.uKijk = shared.uKijk; s.fragmentShader = 'uniform vec4 uKijk;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n vec3 kP = -vViewPosition; ' + GAT); }; m.customProgramCacheKey = () => 'toon-luifel'; return m; };
+  TOON.luifelLijn = function () { const m = TOON.line('small', false); m.uniforms.uKijk = shared.uKijk; m.vertexShader = m.vertexShader.replace('varying float vD;', 'varying float vD; varying vec3 kP;').replace('vD = -mv.z;', 'vD = -mv.z; kP = mv.xyz;'); m.fragmentShader = m.fragmentShader.replace('void main(){', 'uniform vec4 uKijk; varying vec3 kP; void main(){ ' + GAT); return m; };
   /* contourmateriaal; soort = hero | big | small, dyn = met dikte per hoekpunt */
   TOON.line = function (soort, dyn, extra) {
     const L = TOON.LINE[soort];

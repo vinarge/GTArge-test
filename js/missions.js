@@ -50,8 +50,8 @@
         break;
       }
       case 'getcar': {
-        const o = poiPos(st.at, st.off), sp = GT.findSpot(M, o.x, o.y, 24, { walk: true });
-        const c = GT.spawnCar(st.car, undefined, sp.x, sp.y, Math.PI / 2, { parked: true, mission: true, free: true });
+        const o = poiPos(st.at, st.off), vast = M.plek && M.plek[st.car + '@' + st.at], sp = vast || GT.findSpot(M, o.x, o.y, 24, { walk: true });   // vast = plek die de stad zelf aanwijst (oprit)
+        const c = GT.spawnCar(st.car, undefined, sp.x, sp.y, vast ? vast.ang : Math.PI / 2, { parked: true, mission: true, free: true });
         ms.car = c; if (st.car === 'sport') c.col = '#f5a623';
         if (st.junk) { // verhaal-junk zit naast het busje
           const js = GT.findSpot(M, sp.x - 22, sp.y + 6, 10, { walk: true });
@@ -60,8 +60,8 @@
         break;
       }
       case 'tow': {   // een kapot voertuig dat achter de tractor moet
-        const o = poiPos(st.at, st.off), sp = GT.findSpot(M, o.x, o.y, 26, { walk: true });
-        const c = GT.spawnCar(st.car, '#9a9788', sp.x, sp.y, Math.PI / 2 + 0.25, { parked: true, mission: true, free: true });
+        const o = poiPos(st.at, st.off), vast = M.plek && M.plek[st.car + '@' + st.at], sp = vast || GT.findSpot(M, o.x, o.y, 26, { walk: true });
+        const c = GT.spawnCar(st.car, '#9a9788', sp.x, sp.y, vast ? vast.ang : Math.PI / 2 + 0.25, { parked: true, mission: true, free: true });
         c.name = st.name || null; ms.tow = c; ms.towHooked = false;
         break;
       }
@@ -228,6 +228,7 @@
     const m = GT.MISSIONS[S.mIdx];
     if (!m || m.city !== S.city || !S.M.pois[m.start]) return null;
     const o = S.M.pois[m.start];
+    if (S.M.net) { const a = o.a || 0, d = m.start === 'frietkot' ? 20 : 17; return { id: m.giver, x: o.x + Math.cos(a) * d - Math.sin(a) * 5, y: o.y + Math.sin(a) * d + Math.cos(a) * 5 }; }
     return { id: m.giver, x: o.x + (m.start === 'frietkot' ? 22 : 18), y: o.y + 4 };
   };
 })();

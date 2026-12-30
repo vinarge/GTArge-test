@@ -480,7 +480,8 @@
       const tx = Math.floor(px / T), ty = Math.floor(py / T);
       if (tx < 1 || ty < 1 || tx >= M.w - 1 || ty >= M.h - 1) continue;
       const i = ty * M.w + tx;
-      if (M.solid[i]) continue;
+      if (M.solid[i] || (M.hit && [0, 1, 2, 3].some((k) => M.hit(px + (k & 1 ? 7 : -7), py + (k & 2 ? 7 : -7))))) continue;
+      if (opt.walk && M.road && M.veld(px, py) < 25) continue;
       const t = M.tiles[i];
       if (t === TL.WATER) continue;
       if (opt.road && t !== TL.ROAD) continue;
