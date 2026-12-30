@@ -1,0 +1,13 @@
+Geluidspakket van GTArge (assets/sfx/pack.bin + pack.json)
+
+De geluiden zijn gemixt en bewerkt (lagen, afkappen, luidheid gelijkgetrokken, mono 32 kHz) uit vrije opnames.
+Alle gebruikte bestanden zijn CC0 / publiek domein / Unlicense, verzameld via de GitHub-bibliotheek
+Robj1925/free-sfx-library (zie LICENSE-NOTES.md daar). Bronpakketten:
+
+- Kenney (kenney.nl): Impact Sounds, Interface Sounds, UI Audio, RPG Audio, Casino Audio, Music Jingles - CC0
+- Team Forbidden / Warfork (warfork-cc0): spelersgeluiden (pijn, dood, sprong), wapens, explosies, ricochets - CC0
+- CC0-geluidspakketten: 25 Bang SFX, 100 SFX, 100 SFX 2, 100 Wood & Metal SFX, 40 Water/Splash/Slime SFX,
+  80 RPG SFX, 80 Creature SFX, 75 Breaking/Falling/Hit SFX, 30 SFX Loops
+- Ben Burnes (publiek domein): Slap the Melon / Hammer Strike (Melon smash), Retail Therapy (Beefy Thud), Organic Wooshes
+
+Dank aan alle makers die hun werk vrijgeven.
