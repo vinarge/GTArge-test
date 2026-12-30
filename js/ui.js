@@ -96,8 +96,8 @@
       add('Mama\'s soep', '+50 HP (gratis)', 0, () => { heal(50); return 'Mama: "Je bent te mager. Eet nog wat. Ik kijk wel."'; });
     } else if (id === 'kapper') {
       add(S.hood ? 'Capuchon afdoen' : 'Capuchon opdoen', 'Gratis', 0, () => { S.hood = !S.hood; return S.hood ? 'Capuchon op. Mysterieus.' : 'Capuchon af. Daar is je kapsel!'; });
-      [['short', 'Kort'], ['afro', 'Afro'], ['wild', 'Wild'], ['long', 'Lang'], ['bald', 'Kaal']].forEach((h) => add('Kapsel: ' + h[1], 'Zichtbaar zonder capuchon', 30, () => { S.hairStyle = h[0]; S.hood = false; return 'Karin: "Mooi geworden. Beter dan je gezicht. Dat is geen compliment."'; }, () => S.hairStyle !== h[0] || S.hood));
-      GT.HAIRCOLS.forEach((c, i) => add('Haarkleur ' + ['zwart', 'bruin', 'grijs', 'blond', 'roze', 'blauw', 'rood', 'wit'][i], '', 30, () => { S.hairCol = c; S.hood = false; return 'Dat staat je. Niet goed. Wel stoer.'; }, () => S.hairCol !== c));
+      [['kuif', 'Opgeschoren'], ['short', 'Kort'], ['afro', 'Afro'], ['wild', 'Wild'], ['long', 'Lang'], ['bald', 'Kaal']].forEach((h) => add('Kapsel: ' + h[1], 'Zichtbaar zonder capuchon', 30, () => { S.hairStyle = h[0]; S.hood = false; return 'Karin: "Mooi geworden. Beter dan je gezicht. Dat is geen compliment."'; }, () => S.hairStyle !== h[0] || S.hood));
+      GT.HAIRCOLS.forEach((c, i) => add('Haarkleur ' + ['zwart', 'bruin', 'grijs', 'blond', 'roze', 'blauw', 'rood', 'wit', 'donkerblond'][i], '', 30, () => { S.hairCol = c; S.hood = false; return 'Dat staat je. Niet goed. Wel stoer.'; }, () => S.hairCol !== c));
     } else if (id === 'gym') {
       add('Bankdrukken', '+8 spieren, -4 vet', 50, () => { S.stats.muscle = Math.min(100, S.stats.muscle + 8); fat(-4); return 'Trainer Tjeerd: "Nog één! Je vader zei dat ook. Toen ging hij weg."'; });
       add('Hardlopen', '-8 vet', 30, () => { fat(-8); return 'Je bent buiten adem. Zo voelt dus leven.'; });

@@ -20,7 +20,7 @@
     return {
       city: 'kets', M: null, t: 17.3, day: 1, money: 500, wanted: 0, heat: 0, wantedT: 0, bust: 0,
       cur: 'fist', wep: { fist: 1 }, ammo: {}, stats: { fat: 22, muscle: 20, kills: 0, wasted: 0, busted: 0 },
-      outfit: 0, owned: { 0: 1 }, sprayTop: null, sprayPants: null, hood: true, hairStyle: 'short', hairCol: '#3e2618', ketting: 0,   // ketting: 0 = niet gekocht, 1 = in bezit, 2 = om
+      outfit: 0, owned: { 0: 1 }, sprayTop: null, sprayPants: null, hood: false, hairStyle: 'kuif', hairCol: '#806a52', ketting: 0,   // ketting: 0 = niet gekocht, 1 = in bezit, 2 = om
      
       mIdx: 0, mission: null, unlocked: { kets: true, tilly: false, eindje: false },
       collected: { kets: [], tilly: [], eindje: [] }, bonus: {}, tracks: {}, finished: false, garage: { kets: null, tilly: null, eindje: null }, garageHint: {},
@@ -100,7 +100,7 @@
       const opts = [[hl - u + 0.05, 1, 0], [hl + u + 0.05, -1, 0], [hw - v + 0.05, 0, 1], [hw + v + 0.05, 0, -1]].sort((a, b) => a[0] - b[0]);
       for (const o of opts) {
         const nu = u + o[1] * o[0], nv = v + o[2] * o[0], nx = c.x + nu * co - nv * si, ny = c.y + nu * si + nv * co;
-        if (!blockedC(nx, ny, r)) { e.x = nx; e.y = ny; break; }
+        if (!blockedC(nx, ny, r)) { e.x = nx; e.y = ny; if (ped) wijk(e, o[1] * co - o[2] * si, o[1] * si + o[2] * co); break; }
       }
     }
   }
@@ -123,7 +123,7 @@
   function look() {
     const base = GT.CAST.ketser.look, o = GT.OUTFITS[S.outfit];
     const f = S.stats.fat;
-    const l = { skin: base.skin, hair: S.hairCol, style: S.hood && !o.tee ? 'hood' : S.hairStyle, shirt: S.sprayTop || o.shirt, pants: S.sprayPants || o.pants, shoes: base.shoes, acc: S.ketting === 2 ? ['chain'] : base.acc, hoodie: !!o.hoodie, long: !o.tee, logo: !!o.logo && !S.sprayTop, fat: f < 35 ? 0 : f < 65 ? 1 : 2, mouth: 0 };
+    const l = { skin: base.skin, hair: S.hairCol, style: S.hood && !o.tee ? 'hood' : S.hairStyle, shirt: S.sprayTop || o.shirt, pants: S.sprayPants || o.pants, shoes: base.shoes, held: true, acc: S.ketting === 2 ? base.acc.concat('chain') : base.acc, hoodie: !!o.hoodie, long: !o.tee, logo: !!o.logo && !S.sprayTop, fat: f < 35 ? 0 : f < 65 ? 1 : 2, mouth: 0 };
     return l;
   }
   GT.playerLook = look;
@@ -158,7 +158,7 @@
     if (!S.p || GT._demo) return;   // demo-wereld van het titelscherm schrijft nooit over je opslag heen
     const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint'];
     const o = {}; keep.forEach((k) => (o[k] = S[k]));
-    o.v = 3; GT.store.set('save', o);
+    o.v = 4; GT.store.set('save', o);
   };
   GT.hasSave = () => !!GT.store.get('save', null);
   GT.loadGame = function () {
@@ -168,7 +168,7 @@
     S.look = look;
     S.wep = S.wep || { fist: 1 }; if (Object.keys(S.bonus || {}).some((k) => S.bonus[k])) S.wep.durum = 1;   // wie alle dürüms van een stad had, heeft het dürüm-wapen
     if ((o.v || 1) < 2 && S.mIdx > 3) S.mIdx++;   // v2: extra missie 'Sleep Het Weg' op plek 4 (na IJsco-Run)
-    if ((o.v || 1) < 3 && S.hairCol === '#1a1410') S.hairCol = '#3e2618';   // v3: standaardhaar van de hoofdpersoon is donkerbruin
+    if ((o.v || 1) < 4 && S.hairStyle === 'short' && (S.hairCol === '#1a1410' || S.hairCol === '#3e2618')) { S.hairStyle = 'kuif'; S.hairCol = '#806a52'; }   // v4: nieuw standaardkapsel van de hoofdpersoon
     GT.loadCity(S.city, 'save');
     S.tracks = S.tracks || {};
     toast('Spel geladen. Je bent terug in ' + S.M.name + '. Niemand heeft je gemist.', 3000);
@@ -1509,19 +1509,24 @@
   const PED_R = 3.6, PLR_R = 4.5;
   function pedSolid(e) { return !e.dead && !e.inCar && !e.rm; }
   function stepFree(e, nx, ny, r) { if (!blockedC(nx, ny, r)) { e.x = nx; e.y = ny; return true; } return false; }
-  /* wandelaar loopt tegen iemand op: niet blijven duwen, maar even wachten of een andere kant op (nx,ny = weg van de ander) */
-  function bots(e, nx, ny) {
-    if (e.state !== 'walk' || e.brawl || e.junk || e.hostile || e.botsT > S.time || !(e.vx * nx + e.vy * ny < 0)) return;
-    e.botsT = S.time + 0.9; e.sideT = 0;
-    const b0 = Math.atan2(ny, nx), s = Math.random() < 0.5 ? 1 : -1;
-    for (const k of [0.9, -0.9, 0.3, 1.5, -1.5]) {
-      const a = b0 + k * s, x = Math.cos(a), y = Math.sin(a), t = tileAt(e.x + x * 20, e.y + y * 20);
-      if (solidAt(e.x + x * 14, e.y + y * 14) || ((t === TL.ROAD || t === TL.WATER) && tileAt(e.x, e.y) !== TL.ROAD)) continue;
-      e.vx = x; e.vy = y; e.t = rand(1.6, 3.2); if (Math.random() < 0.35) { e.state = 'idle'; e.t = rand(0.6, 1.4); } return;
-    }
-    e.vx = e.vy = 0; e.state = 'idle'; e.t = rand(0.8, 1.6);
+  /* is deze kant op vrij? (muur, weg, water, en niemand vlak voor je neus) */
+  function koersVrij(e, x, y, los) {
+    if (blockedC(e.x + x * 7, e.y + y * 7, 3.8) || solidAt(e.x + x * 15, e.y + y * 15)) return false;
+    const t = tileAt(e.x + x * 20, e.y + y * 20); if (t === TL.WATER || (t === TL.ROAD && tileAt(e.x, e.y) !== TL.ROAD)) return false;
+    if (!los) for (const o of S.peds) { if (o === e || !pedSolid(o)) continue; const rx = o.x - e.x, ry = o.y - e.y, f = rx * x + ry * y; if (f > 0 && f < 20 && Math.abs(rx * y - ry * x) < PED_R * 2 + 1) return false; }
+    return true;
   }
-  function pedSeparate() {
+  /* wandelaar kiest een nieuwe koers weg van (nx,ny = van het obstakel af) en houdt die vast; e.wegT = zolang wijkt hij niet opnieuw uit */
+  const WIJK = [0, 0.45, -0.45, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8];
+  function wijk(e, nx, ny) {
+    if (e.state !== 'walk' || e.brawl || e.hostile || e.wegT > S.time) return;
+    const b0 = Math.atan2(ny, nx), h = e.hd == null ? b0 : e.hd, L = WIJK.map((k) => b0 + k).sort((a, b) => Math.abs(GT.angDiff(h, a)) - Math.abs(GT.angDiff(h, b)));
+    let a = null;
+    for (let r = 0; r < 2 && a == null; r++) for (const q of L) if (Math.cos(q - b0) > (r ? -0.3 : 0.3) && koersVrij(e, Math.cos(q), Math.sin(q), r)) { a = q; break; }
+    if (a == null) a = b0;
+    e.vx = Math.cos(a); e.vy = Math.sin(a); e.t = rand(2, 3.6); e.wegT = S.time + 1.3; e.sideT = 0;
+  }
+  function pedSeparate(dt) {
     const P = S.p, ps = S.peds, onFoot = !P.car && GT.airZ(P) < 6;
     for (let i = 0; i < ps.length; i++) {
       const a = ps[i]; if (!pedSolid(a)) continue;
@@ -1533,7 +1538,7 @@
             const nx = dx / d, ny = dy / d, ov = mn - d;
             const aOK = stepFree(a, a.x + nx * ov * 0.3, a.y + ny * ov * 0.3, 3.6);
             stepFree(P, P.x - nx * ov * (aOK ? 0.7 : 1), P.y - ny * ov * (aOK ? 0.7 : 1), PLR_R) || stepFree(P, P.x - nx * ov * 0.5, P.y, PLR_R) || stepFree(P, P.x, P.y - ny * ov * 0.5, PLR_R);
-            a.ppT = 0.4; bots(a, nx, ny);
+            a.ppT = 0.4; wijk(a, nx, ny);
           }
         }
       }
@@ -1542,12 +1547,16 @@
         const dx = b.x - a.x, dy = b.y - a.y, mn = PED_R * 2;
         if (Math.abs(dx) >= mn || Math.abs(dy) >= mn) continue;
         const d = Math.hypot(dx, dy) || 0.01; if (d >= mn) continue;
-        const nx = dx / d, ny = dy / d, ov = (mn - d) * 0.5;
+        const nx = dx / d, ny = dy / d;
+        a.ppT = b.ppT = 0.4; wijk(a, -nx, -ny); wijk(b, nx, ny);
+        if (a.losT > S.time || b.losT > S.time) continue;   // zaten te lang klem: laat ze elkaar even voorbij
+        // zacht uit elkaar duwen (begrensd per seconde): nooit een zichtbaar schokje per beeld
+        const vlug = a.state === 'walk' || a.state === 'idle' ? (b.state === 'walk' || b.state === 'idle' ? 30 : 80) : 80, ov = Math.min((mn - d) * 0.5, vlug * dt);
         const bOK = stepFree(b, b.x + nx * ov, b.y + ny * ov, 3.6), aOK = stepFree(a, a.x - nx * ov, a.y - ny * ov, 3.6);
         if (!bOK && aOK) stepFree(a, a.x - nx * ov, a.y - ny * ov, 3.6); else if (!aOK && bOK) stepFree(b, b.x + nx * ov, b.y + ny * ov, 3.6);
-        a.ppT = b.ppT = 0.4;
-        bots(a, -nx, -ny); bots(b, nx, ny);
+        for (const e of [a, b]) { e.klemT = (e.klemT || 0) + dt * 2; if (e.klemT > 1.4) { e.klemT = 0; e.losT = S.time + 1.5; e.wegT = 0; } }
       }
+      if (a.klemT > 0) a.klemT = Math.max(0, a.klemT - dt);
     }
   }
   GT.pedSeparate = pedSeparate;
@@ -1566,6 +1575,13 @@
   }
   /* richting (vx,vy) draaien om obstakels (poppetjes) heen; onthoudt de gekozen kant even zodat ze niet heen en weer wiebelen */
   function pedSteer(e, vx, vy, dt) {
+    if (e.state === 'walk') {   // wandelaar: kijkt vooruit en verlegt zijn koers één keer, blijvend. Niet uitwijken en weer terugdraaien, dat werd het plakken.
+      if (e.wegT > S.time || e.losT > S.time) return [vx, vy];
+      const sd = pedAhead(e, vx, vy); if (!sd) return [vx, vy];
+      const b = Math.atan2(vy, vx); e.wegT = S.time + 1;
+      for (const k of [0.6, -0.6, 1.1, -1.1, 1.7, -1.7]) { const x = Math.cos(b + k * sd), y = Math.sin(b + k * sd); if (koersVrij(e, x, y)) { e.vx = x; e.vy = y; e.t = Math.max(e.t, 1.5); return [x, y]; } }
+      return [vx, vy];
+    }
     if (e.sideT > 0) e.sideT -= dt;
     const side = pedAhead(e, vx, vy);
     if (side && !(e.sideT > 0)) { e.side = side; e.sideT = 0.8; }   // een gekozen kant blijft staan: anders wisselt hij elk beeld en gaat het poppetje trillen
@@ -1608,9 +1624,9 @@
     if (e.kind === 'cop' || e.kind === 'me') {
       if (S.wanted > 0) {
         e.state = 'chase';
-        const stop = e.kind === 'me' ? 46 : 64;
+        const stop = (e.kind === 'me' ? 46 : 64) + (e.bij ? 10 : 0);
         const wp = GT.navTarget('foot', e.x, e.y, 3.5, pp.x, pp.y);   // om muren/obstakels heen, rechtdoor bij vrij zicht
-        if (d > stop || !wp.direct) {
+        e.bij = d <= stop; if (d > stop || !wp.direct) {
           spd = e.kind === 'me' ? 70 : 66; const wx = wp.x - e.x, wy = wp.y - e.y, wl = Math.hypot(wx, wy) || 1; vx = wx / wl; vy = wy / wl;
           if (wl < 1.5) spd = 0;
         }
@@ -1635,8 +1651,8 @@
       if (d < 13 && !p.car && e.cd < 1.2 && !(e.atkT > 0) && !(GT.airZ(p) > 4)) { npcStrike(e, dx, dy, 4); e.cd = Math.max(e.cd, 1.2); }
     } else if (e.state === 'fight') {
       const ranged = e.weapon === 'pistol';
-      const stop = ranged ? 90 : 9.5;
-      if (d > stop) { spd = ranged ? 52 : 74; vx = dx / d; vy = dy / d; }
+      const stop = ranged ? (e.bij ? 104 : 90) : e.bij ? 12.5 : 9.5;   // pas weer lopen als hij echt verder weg is: anders start en stopt hij elk beeld
+      e.bij = d <= stop; if (d > stop) { spd = ranged ? 52 : 74; vx = dx / d; vy = dy / d; }
       if (ranged) {
         if (d < 200 && e.cd <= 0) {
           e.cd = 1.1; const a = Math.atan2(pp.y - 8 - (e.y - 8), pp.x - e.x) + (Math.random() - 0.5) * 0.3;
@@ -1649,20 +1665,16 @@
       if (e.t <= 0) { e.state = 'walk'; e.t = 1; }
     } else if (e.state === 'walk' || e.state === 'idle' || e.state === 'chase') {
       if (e.state === 'chase') { /* behandeld boven */ }
-      else if (e.state === 'idle') { e.t -= dt; if (e.t <= 0) { e.state = 'walk'; e.t = 0; } }
+      else if (e.state === 'idle') { e.t -= dt; if (e.t <= 0) { e.state = 'walk'; e.t = 0; e.rustT = S.time + 2; } }
       else {
         e.t -= dt;
         if (e.t <= 0 || (e.vx === 0 && e.vy === 0)) {
-          let tries = 0, ok = false;
-          while (tries++ < 8 && !ok) {
-            const a = Math.random() < 0.7 ? Math.floor(Math.random() * 4) * Math.PI / 2 : Math.random() * 6.283;
-            e.vx = Math.cos(a); e.vy = Math.sin(a);
-            const t1 = tileAt(e.x + e.vx * 20, e.y + e.vy * 20);
-            ok = !solidAt(e.x + e.vx * 14, e.y + e.vy * 14) && t1 !== TL.ROAD && t1 !== TL.WATER;
-            if (tileAt(e.x, e.y) === TL.ROAD) ok = true;
-          }
+          let a = 0, ok = false; const h = e.hd == null ? Math.random() * 6.283 : e.hd;
+          for (let k = 0; k < 10 && !ok; k++) { a = Math.random() < 0.6 ? Math.round(Math.random() * 4) * Math.PI / 2 : Math.random() * 6.283; ok = koersVrij(e, Math.cos(a), Math.sin(a), k > 5) && (k > 5 || Math.cos(a - h) > -0.6); }
+          if (!ok) for (let k = 0; k < 12 && !ok; k++) { a = h + Math.PI + (k % 2 ? 1 : -1) * k * 0.26; ok = !blockedC(e.x + Math.cos(a) * 6, e.y + Math.sin(a) * 6, 3.8); }
+          e.vx = Math.cos(a); e.vy = Math.sin(a);
           e.t = rand(1.5, 4);
-          if (Math.random() < 0.25) { e.state = 'idle'; e.t = rand(1, 3); }
+          if (Math.random() < 0.25 && !(e.rustT > S.time)) { e.state = 'idle'; e.t = rand(1, 3); }
           if (Math.random() < 0.012 && e.kind === 'civ' && d < 120) GT.bark(e, pick(GT.TXT.barkIdle), 2.5);
         }
         vx = e.vx; vy = e.vy; spd = e.spd;
@@ -1670,21 +1682,26 @@
     }
     if (spd > 0) {
       const st = pedSteer(e, vx, vy, dt); vx = st[0]; vy = st[1];
+      // draait vloeiend en loopt altijd in de richting waar hij heen kijkt: heen en weer schokken kan zo niet meer
+      const wil = Math.atan2(vy, vx), wd = e.state === 'walk'; if (e.hd == null) e.hd = wil;
+      const dd = GT.angDiff(e.hd, wil); e.hd += GT.clamp(dd, -(wd ? 4.2 : 12) * dt, (wd ? 4.2 : 12) * dt); if (Math.abs(dd) > 1) spd *= wd ? 0.45 : 0.75;
+      vx = Math.cos(e.hd); vy = Math.sin(e.hd);
       const ox = e.x, oy = e.y;
       const hit = moveEnt(e, vx * spd, vy * spd, dt, 4);
       e.anim += dt * (spd > 50 ? 12 : 7); e.dir = dirOf(vx, vy); e.ha = Math.atan2(vy, vx); e.haD = e.dir;   // ha = echte looprichting voor het 3D-model
-      if (hit && e.state === 'walk') e.t = 0;
+      if (hit && wd && !(e.muurT > S.time)) { e.muurT = S.time + 0.9; e.t = 0; }   // muur: één keer een andere kant kiezen, niet elk beeld opnieuw
       // vast? (nauwelijks vooruitgekomen): na ~1 s om het obstakel heen sturen, na ~3 s een heel andere kant op
       const mv = Math.hypot(e.x - ox, e.y - oy);
       if (mv < spd * dt * 0.35) e.stk = (e.stk || 0) + dt; else e.stk = Math.max(0, (e.stk || 0) - dt * 1.5);
-      if (e.stk > 0.9 && !(e.stkLvl >= 1)) { e.stkLvl = 1; e.side = (Math.random() < 0.5 ? 1 : -1); e.sideT = 1.4; if (e.state === 'walk') e.t = Math.min(e.t, 0.3); }
+      if (wd) { if (e.stk > 1.2) { e.stk = 0; e.t = 0; e.losT = S.time + 1.5; } }
+      else if (e.stk > 0.9 && !(e.stkLvl >= 1)) { e.stkLvl = 1; e.side = (Math.random() < 0.5 ? 1 : -1); e.sideT = 1.4; if (e.state === 'walk') e.t = Math.min(e.t, 0.3); }
       if (e.stk > 3) {
         e.stk = 0; e.stkLvl = 2; e.side = -(e.side || 1); e.sideT = 2.2;
         if (e.state === 'walk' || e.state === 'idle') { e.vx = -e.vx; e.vy = -e.vy; e.t = rand(1.5, 3); }
         else if (e.state === 'flee') { e.fx = e.x + (Math.random() - 0.5) * 120; e.fy = e.y + (Math.random() - 0.5) * 120; }
       }
       if (e.stk === 0) e.stkLvl = 0;
-    } else { e.anim = 0; e.stk = Math.max(0, (e.stk || 0) - dt); }
+    } else { if (!GT.gfx3d) e.anim = 0; e.stk = Math.max(0, (e.stk || 0) - dt); }
     // geraakt door auto van speler? (gedaan in speler-auto)
   }
 
@@ -1850,7 +1867,7 @@
       S.cars.forEach((c) => updateCar(c, dt));
       resolveCars(dt);
       S.peds.forEach((e) => updatePed(e, dt));
-      pedSeparate();
+      pedSeparate(dt);
       carSupport();
       if (!S.p.car && S.p.hp > 0) entPushOut(S.p, 3.1, 4.5);   // vangnet: nooit vast in een muur
       for (let i = 0; i < S.peds.length; i++) { const e = S.peds[i]; if (!e.rm && !e.car) entPushOut(e, 2.5, 3.6); }

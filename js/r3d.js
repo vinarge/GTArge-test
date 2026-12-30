@@ -11,7 +11,7 @@
   const SIN = Math.sin(PITCH), COS = Math.cos(PITCH);
   let YAW = 0, SY = 0, CY = 1; // camerahoek: 0 = recht van achteren, 38 = schuin; de wereld is YAW graden gedraaid t.o.v. het scherm
   const SKEW = 38 * Math.PI / 180;
-  const DICHT = 0.56, SPIT = 45 * Math.PI / 180, SC = { x: 0, z: 0, init: true };   // schuine camera: dichterbij en iets lager dan 'recht' (tussen recht en derde persoon in); SC = eigen kijkpunt
+  const DICHT = 0.56, SPIT = 34 * Math.PI / 180, SC = { x: 0, z: 0, init: true };   // schuine camera: dichterbij en iets lager dan 'recht' (tussen recht en derde persoon in); SC = eigen kijkpunt
   R.camMode = 'recht';   // 'recht' | 'schuin' | 'derde' (third-person: achter het personage/voertuig, draait mee met de kijkrichting)
   const CAMKEY = (window.GT_OPSLAG || 'gtarge') + '.cam';
   const FOV_TP = 62, TP = { h: -Math.PI / 2, init: true, d: -1, sky: null, bg0: null, off: 0, pit: 0, vrij: 0 };

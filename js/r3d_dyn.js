@@ -340,11 +340,11 @@
       skin: hx(look.skin || '#e0ac82'), hair: hx(look.hair || '#222222'), shirt: hx(look.shirt || '#888888'), pants: hx(look.pants || '#2a4a8a'), shoes: hx(look.shoes || '#eeeeee'),
       cap: hx(look.cap || '#223a8a'), acc: look.acc || [], fat: look.thin ? -0.55 : look.fat | 0, style: look.style || 'short', long: look.long !== false, hoodie: !!look.hoodie, logo: !!look.logo,
     };
-    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype;
+    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held;
     q.mouth = look.mouth != null ? look.mouth : (() => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.6 ? 2 : r < 0.8 ? 3 : r < 0.9 ? 4 : 5; })();
     // eigen trekken per uiterlijk: altijd dezelfde voor hetzelfde personage
     let h = 7; const ks = (look.skin || '') + (look.hair || '') + (look.shirt || '') + (look.pants || '') + (look.style || ''); for (let i = 0; i < ks.length; i++) h = (h * 31 + ks.charCodeAt(i)) >>> 0; const rn = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8 & 1023) / 1023; };
-    q.v = q.style === 'hood' ? { kaak: 1, kin: 1, neus: 1, oog: 1, lid: 0.22, brauw: 1, scheef: 0, rood: 0.14, kant: 1 } : { kaak: (q.fem ? 0.84 : 0.92) + rn() * 0.22 + Math.max(0, q.fat) * 0.07, kin: 0.7 + rn() * 0.7, neus: 0.8 + rn() * 0.75, oog: 0.88 + rn() * 0.24, lid: -0.05 + rn() * 0.75, brauw: 0.75 + rn() * 0.8, scheef: (rn() - 0.5) * 0.3, rood: 0.08 + rn() * 0.3, kant: rn() < 0.5 ? -1 : 1 };
+    q.v = q.held ? { kaak: 0.98, kin: 1.15, neus: 1.12, oog: 0.9, lid: 0.42, brauw: 1.1, scheef: 0, rood: 0.1, kant: 1 } : q.style === 'hood' ? { kaak: 1, kin: 1, neus: 1, oog: 1, lid: 0.22, brauw: 1, scheef: 0, rood: 0.14, kant: 1 } : { kaak: (q.fem ? 0.84 : 0.92) + rn() * 0.22 + Math.max(0, q.fat) * 0.07, kin: 0.7 + rn() * 0.7, neus: 0.8 + rn() * 0.75, oog: 0.88 + rn() * 0.24, lid: -0.05 + rn() * 0.75, brauw: 0.75 + rn() * 0.8, scheef: (rn() - 0.5) * 0.3, rood: 0.08 + rn() * 0.3, kant: rn() < 0.5 ? -1 : 1 };
     lookCache.set(look, q); return q;
   }
   /* wie een helm op heeft (scooter) krijgt een tweede uiterlijk met helm */
@@ -403,8 +403,8 @@
       const inV = (x, z) => x > vx0 && x < vx1 && z > vz0 && z < vz1;
       /* detail per persoon en voertuig: dichtbij de camera vol, verder weg of in de drukte minder vlakjes */
       // het budget stuurt zichzelf: komt er te veel in beeld, dan zakt het detail in kleine stappen (telefoon eerder dan laptop)
-      { const doel = R.small ? 52000 : 105000, q = solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
-      const ey = R.camera().position, lodP = (x, z) => { if (!tpv) return (R.camMode === 'schuin' ? 0.8 : 0.58) * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 60 ? 0.95 : a < 120 ? 0.62 : 0.45) * PLOD; };
+      { const doel = R.small ? (R.camMode === 'schuin' ? 36000 : 52000) : 105000, q = solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
+      const ey = R.camera().position, lodP = (x, z) => { if (!tpv) return (R.camMode === 'schuin' ? 0.66 : 0.58) * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 60 ? 0.95 : a < 120 ? 0.62 : 0.45) * PLOD; };
       const lodC = (x, z) => { if (!tpv) return 0.72 * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 110 ? 1 : a < 200 ? 0.7 : 0.5) * PLOD; };
       const pl = S.p, drawnPlayer = pl && !pl.car;
       R.pickEntities = []; // voor debug
@@ -423,7 +423,7 @@
       /* auto's */
       for (const c of S.cars) {
         if (!inV(c.x, c.y)) continue;
-        const gy = gh(M, c.x, c.y), o = { x: c.x, y: gy, z: c.y, flash: c.hitT > 0 && Math.floor(c.hitT * 40) % 2, brake: c._brake };
+        const gr = R.ondergrond(M, c), gy = gr.y, o = { gr, x: c.x, y: gy, z: c.y, flash: c.hitT > 0 && Math.floor(c.hitT * 40) % 2, brake: c._brake };
         const HV = GT.CARS[c.type].hover;
         if (HV) o.y = gy + 3.2 + Math.sin(S.time * 4.2 + c.id) * 0.45;
         const dC = c.driver === 'player' ? heroD : solid; dC.k = c.driver === 'player' ? 1 : lodC(c.x, c.y); car(dC, c, o); dC.k = 1;
@@ -434,7 +434,7 @@ const ZP = R.zitplek[c.type];
             if (ZP.helm) lk = metHelm(lk);
             if (c.star === 'arnol') bord = 1;
             const cs0 = Math.cos(c.ang), sn0 = Math.sin(c.ang), wv = c.waveT > 0, wh = c.wh || 0, xl = ZP.x * Math.cos(wh * 0.75) - (ZP.helm ? wh * 1.6 : 0), v0 = c._v || {};
-            const so = { bord, x: c.x + cs0 * xl, y: o.y + ZP.y - (ZP.helm ? 1.5 : 2.6) + wh * 1.2, z: c.y + sn0 * xl, ang: c.ang, swing: 0, flash: o.flash, dead: 0, gun: null, arms: { r: 0.9, l: 0.9 }, angry: 0, scared: 0, sit: 1, legK: 1.35, bars: ZP.bars, id: c.id, lean: ZP.helm ? -0.22 + wh * 0.5 : cl1(-(v0.pit || 0) * 2), rol: ZP.helm ? (v0.roll || 0) * 3.2 : 0 };
+            const so = { bord, x: c.x + cs0 * xl, y: o.y + ZP.y - (ZP.helm ? 1.5 : 2.6) + wh * 1.2 + Math.sin(gr.nk) * xl, grond: gy, z: c.y + sn0 * xl, ang: c.ang, swing: 0, flash: o.flash, dead: 0, gun: null, arms: { r: 0.9, l: 0.9 }, angry: 0, scared: 0, sit: 1, legK: 1.35, bars: ZP.bars, id: c.id, lean: ZP.helm ? -0.22 + wh * 0.5 : cl1(-(v0.pit || 0) * 2), rol: ZP.helm ? (v0.roll || 0) * 3.2 : 0 };
             if (c.star === 'hennie' || c.hasGrijper) so.gun = 'grijper';
             if (wv) { so.wave = 1; so.arms = { r: so.arms.r, l: 2.75 + Math.sin(S.time * 10 + c.id) * 0.4 }; }
             if (c.driver === 'player' && S.p.atkT > 0) so.angry = 1;

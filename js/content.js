@@ -5,7 +5,7 @@
 
   /* ---------- cast (allemaal verzonnen personages) ---------- */
   const C = (GT.CAST = {
-    ketser: { name: 'Ketser', look: { skin: '#d2a27c', hair: '#3e2618', style: 'hood', shirt: '#1c1c24', pants: '#1a1a20', shoes: '#f0f0f0', acc: [] }, port: { skin: '#d2a27c', hair: '#3e2618', style: 'hood', shirt: '#1c1c24', acc: [], bg: '#7aa0b8', brows: 'flat', mouth: 'flat' } },
+    ketser: { name: 'Ketser', look: { skin: '#dcae8e', hair: '#806a52', style: 'hood', shirt: '#1c1c24', pants: '#1a1a20', shoes: '#f0f0f0', acc: ['stoppels'] }, port: { skin: '#dcae8e', hair: '#806a52', style: 'hood', shirt: '#1c1c24', acc: ['stoppels'], bg: '#7aa0b8', brows: 'flat', mouth: 'flat' } },
     mama: { name: 'Mama Ketser', look: { fem: true, skin: '#e8c4a0', hair: '#a8a8a8', style: 'bun', shirt: '#e87aa0', pants: '#6a5a8a', acc: ['glasses', 'apron'] }, port: { skin: '#e8c4a0', hair: '#a8a8a8', style: 'bun', shirt: '#e87aa0', acc: ['glasses', 'apron'], mouth: 'smile', bg: '#e8c8a8', brows: 'happy' } },
     dolf: { name: 'Gekke Ahmet', look: { skin: '#d8a880', hair: '#0c0c10', style: 'short', shirt: '#f4f0e8', pants: '#3a3a44', fat: 2, acc: ['stache', 'apron'] }, port: { skin: '#d8a880', hair: '#0c0c10', style: 'short', shirt: '#f4f0e8', fat: 1, acc: ['stache'], mouth: 'grin', bg: '#e8d078', brows: 'happy' } },
     gerrie: { name: 'Gerrie Gordijn', look: { skin: '#e8c4a8', hair: '#8a8a8a', style: 'comb', shirt: '#8a7a5a', pants: '#5a5a4a', acc: ['glasses'] }, port: { skin: '#e8c4a8', hair: '#8a8a8a', style: 'comb', shirt: '#8a7a5a', acc: ['glasses'], mouth: 'frown', brows: 'angry', bg: '#b8c8a8' } },
@@ -67,7 +67,7 @@
     starJack: ['Mijn scootmobiel! Hij is net opgeladen!', 'Hé! Dat is mijn zitplek!', 'Dief! Ik rij alleen om de bocht!', 'Niet mijn accu!'],
     arnolPreek: ['BEKEER U! OF BETAAL BIJ!', 'De Heer ziet alles. Ook dit.', 'Wie zonder zonde is, parkeert eerst.', 'Het einde is nabij. De AH ook.', 'Heb uw naaste lief. Behalve Jan.', 'Een zondag is geen suggestie.', 'Zalig zijn de zachtmoedigen!', 'De hel is warm, maar er is parkeerplek.', 'Wees niet bang. Ik heb tassen.', 'Bid dat de accu het houdt.', 'Gij zult niet toeteren. Behalve ik.', 'Amen! Nee, ik zeg amen. Niet jij.', 'Geef en u zal gegeven worden. Statiegeld ook.', 'Berouw! Berouw! En een tasje?'],
     janBeg: ['Halven euro!', 'Halven euro?', 'HALVEN EURO!', 'Halven euro...', 'Heb je een halven euro?', 'Halven euro, alsjeblieft!'],
-    keesShout: ['Koud, man. Echt koud. Wie heeft de zon afgezet?', 'Kratten sorteren. Elke dag. Het went nooit.', 'Ik rij altijd om. Dat vind ik eigenlijk fijn.', 'Die bakker is nu op vakantie. Hoe dan?!', 'Ik dacht: ik neem de scooter. Is dat slim?', 'Man, wat een weer. Beter dan gisteren.', 'Doe maar gewoon. Dan doe je al raar genoeg.', 'Mijn helm zit goed. Mijn leven niet.', 'Ik heb geen haast. Ik ben alleen te laat.', 'Kratten zijn ook maar mensen. Ze liggen alleen stiller.'],
+    keesShout: ['Stervende hoere kk kachel', 'Ik dacht wat is het koud in die douche man, kut kachel man', 'Pallets sorteren', 'Ik ga meestal naar een Spaanse, maar die is nu op vakantie', 'Lang geleden dat ik zo fijn heb genaaid zeg', 'Die Spaanse, echt een lekkerding he', 'Ik doe meestal 50 euro en dat vind ik eigenlijk zat he', 'Oh man, ze was wel goed nat, zeg. Echt gruwelijk nat.', 'Ik dacht dan maar anders proberen, dan maar achter in die kont'],
     /* [NIEUW] de tokkie die in alle drie de steden rondloopt; kan verder niks zeggen */
     denkte: ['WA DENKTE', 'WA DENKTEE', 'WA DENKTEEEE'], denkteZeldzaam: 'WA DENKTEEEEEEEEE',
     /* Café Smitje: de twee mannen voor de deur, en de gevolgen van een vaasje */
@@ -103,7 +103,7 @@
     bios: { title: 'BIOSCOOP', who: 'loket', hello: 'Welkom bij de bioscoop. Wij draaien alleen films die al een jaar oud zijn. Dan weet je zeker dat ze niet meer kunnen tegenvallen. Ze zijn al tegengevallen.' },
     station: { title: 'NS-STATION', who: 'conducteur', hello: 'De trein vertrekt altijd op tijd. Dat zeggen we elk jaar. Dan lachen we. Dan huilen we.' },
   };
-  GT.HAIRCOLS = ['#1a1410', '#4a3a2a', '#a8a8a8', '#d8b868', '#d03080', '#2a8ad0', '#8a3a2a', '#eee'];
+  GT.HAIRCOLS = ['#1a1410', '#4a3a2a', '#a8a8a8', '#d8b868', '#d03080', '#2a8ad0', '#8a3a2a', '#eee', '#806a52'];
   GT.OUTFITS = [
     { n: 'Zwarte hoodie', shirt: '#1c1c24', pants: '#1a1a20', price: 0, hoodie: true },
     { n: 'Oranje trainingspak', shirt: '#f08a2a', pants: '#f08a2a', price: 40 },

@@ -39,9 +39,21 @@
   }
   R.slab = slab; R.patch = patch;
 
+  /* ondergrond per wiel: elk wiel staat op zijn eigen stukje grond en de bak kantelt mee. Kijkt iets vooruit, zodat een wiel de stoeprand oprijdt en er nooit in staat */
+  let TW = 0, TLX = 1, TLZ = 1;
+  R.ondergrond = function (M, c) {
+    const D = GT.CARS[c.type], lx = D.l * 0.31, lz = Math.max(0.6, D.w / 2 - 1), co = Math.cos(c.ang), si = Math.sin(c.ang), sp = Math.abs(c.sp || 0), re = 2.6 + sp * 0.03, g = c._gr || (c._gr = { t: -9, h: null, x: c.x, y: c.y }), dt = cl(S.time - g.t, 0, 0.1);
+    const vers = !g.h || Math.hypot(c.x - g.x, c.y - g.y) > 40 || S.time - g.t > 0.5, h = g.h || (g.h = [0, 0, 0, 0]); g.t = S.time; g.x = c.x; g.y = c.y;
+    for (let i = 0; i < 4; i++) { const u = i < 2 ? lx : -lx, v = i % 2 ? lz : -lz; let m = 0;
+      for (const p of [[0, 0], [re, 0], [-re, 0], [0, 1.3], [0, -1.3], [1.6, 1], [1.6, -1], [-1.6, 1], [-1.6, -1]]) { const a = u + p[0], b = v + p[1], q = R.groundH(M, c.x + a * co - b * si, c.y + a * si + b * co); if (q > m) m = q; }
+      h[i] = vers ? m : h[i] + (m - h[i]) * Math.min(1, dt * (m > h[i] ? 45 : 14)); }
+    return { y: (h[0] + h[1] + h[2] + h[3]) / 4, nk: Math.atan((h[0] + h[1] - h[2] - h[3]) / (4 * lx)), kz: -Math.atan((h[1] + h[3] - h[0] - h[2]) / (4 * lz)), tw: (h[1] - h[0] - h[3] + h[2]) / 4, lx, lz };
+  };
+  function helling(o) { const g = o.gr; TW = 0; if (!g) return; TW = g.tw; TLX = g.lx; TLZ = g.lz; rotZ(rm, g.nk); mul(A, rm, A); rotX(rm, g.kz); mul(A, rm, A); }
+
   /* wiel met draaiende velg; miss = wieldop kwijt */
   function wheel(d, m, x, y, z, r, w, spin, steer, miss, velg) {
-    const s = Math.sign(z), K = R.toon.ink; tr(t, x, y, z); mul(m, t, W); if (steer) { rotY(rm, -steer); mul(W, rm, W); } rotX(rm, s * PI / 2); mul(W, rm, W); rotY(rm, s * spin); mul(W, rm, W);   // lokale +y = naar buiten
+    const s = Math.sign(z), K = R.toon.ink; tr(t, x, y + TW * cl(x / TLX, -1.2, 1.2) * cl(z / TLZ, -1.2, 1.2), z); mul(m, t, W); if (steer) { rotY(rm, -steer); mul(W, rm, W); } rotX(rm, s * PI / 2); mul(W, rm, W); rotY(rm, s * spin); mul(W, rm, W);   // lokale +y = naar buiten
     d.tube(W, 0, 0, -w, w * 0.72, r, r, r, r, K(hx('#16141a')), null, 16, false, true); d.tube(W, 0, 0, w * 0.72, w, r, r, r * 0.86, r * 0.86, K(hx('#16141a')), null, 16, true, false);
     d.ow = 0; const rc = hx(velg || (miss ? '#6b6470' : '#d3d6dc'));
     d.tube(W, 0, 0, w, w + 0.1, r * 0.64, r * 0.64, r * 0.6, r * 0.6, rc, null, 14, true, false);
@@ -63,7 +75,7 @@
     const K = R.toon.ink, fl = o.flash ? 0.6 : 0, F = (x) => { x = K(typeof x === 'string' ? hx(x) : x); return fl ? mixc(x, WHITE, fl) : x; };
     const col = F(c.wreck ? '#3a3436' : c.col), lo = F(mulc(hx(c.wreck ? '#3a3436' : c.col), 0.72)), prim = F(c.wreck ? '#2e2a2c' : '#8b8890'), blk = F('#201d26'), glass = F(c.wreck ? '#1c1a20' : '#35516e'), shine = F('#9fd6ea'), chrome = F('#d6d8dc');
     const v = motion(c, 22), hl = 11, hw = 6;
-    rotY(rm, -c.ang); tr(t, o.x, o.y, o.z); mul(t, rm, A);
+    rotY(rm, -c.ang); tr(t, o.x, o.y, o.z); mul(t, rm, A); helling(o);
     // wielen staan op de grond, de bak veert erboven
     const WX = 6.7, WR = 2.35, WZ = hw - 0.75;
     [[WX, -1], [WX, 1], [-WX + 0.1, -1], [-WX + 0.1, 1]].forEach((p) => wheel(d, A, p[0], WR, p[1] * WZ, WR, 0.95, v.spin, p[0] > 0 ? v.st : 0, p[0] < 0 && p[1] > 0));
@@ -126,7 +138,7 @@
     opt = opt || {}; const K = R.toon.ink, fl = o.flash ? 0.6 : 0, wr = !!c.wreck, F = (x) => { x = K(typeof x === 'string' ? hx(x) : x); return fl ? mixc(x, WHITE, fl) : x; };
     const TY = GT.CARS[c.type], L = TY.l, hl = L / 2, hw = TY.w / 2, v = motion(c, L), base = hx(wr ? '#3a3436' : c.col), hi = d.k > 0.62;
     const k = { d, c, o, F, wr, L, hl, hw, v, hi, A, col: F(base), lo: F(mulc(base, 0.72)), licht: F(mixc(base, WHITE, 0.22)), prim: F(wr ? '#2e2a2c' : '#8b8890'), blk: F('#201d26'), glas: F(wr ? '#1c1a20' : '#35516e'), glans: F('#9fd6ea'), chroom: F('#d6d8dc') };
-    rotY(rm, -c.ang); tr(t, o.x, o.y, o.z); mul(t, rm, A);
+    rotY(rm, -c.ang); tr(t, o.x, o.y, o.z); mul(t, rm, A); helling(o);
     k.nacht = GT.nightFactor() > 0.15 && c.driver && !wr; k.lamp = wr ? F('#4a4648') : k.nacht ? [1.5, 1.45, 1.1] : F('#fff3c4');
     k.wielen = (P, r, w, velg) => { P.forEach((q) => wheel(d, A, q[0], q[3] || r, q[1], q[3] || r, q[4] || w, v.spin * 2.45 / (q[3] || r), q[2] ? v.st : 0, false, velg)); };
     k.veer = (h, sterk) => { sterk = sterk || 1; tr(t, 0, h, 0); mul(A, t, A); rotX(rm, v.roll * sterk); mul(A, rm, A); rotZ(rm, v.pit * sterk + (opt.neus || 0)); mul(A, rm, A); tr(t, 0, -h - (wr ? 0.5 : 0) + Math.abs(Math.sin(S.time * 31 + c.id)) * (c.driver && !wr ? opt.tril || 0.05 : 0), 0); mul(A, t, A); };
