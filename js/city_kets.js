@@ -49,7 +49,7 @@
     if (id === 'smitje') {   // droge fontein recht tegenover Café Smitje, op een eigen pleintje
       const q = o.q.p, s = -o.s, fx = q[0] + q[2] * s * 76, fz = q[1] + q[3] * s * 76; M.pois.fountain = { x: fx, y: fz }; B.houVrij(fx, fz, 46);
       const c = []; for (let i = 0; i < 26; i++) { const a = i / 26 * 2 * PI; c.push([fx + Math.cos(a) * 42, fz + Math.sin(a) * 42]); } M.zones.push({ soort: 'plein', p: c, los: true }); M.vlakken.push({ soort: 'pleinpad', x: q[0], z: q[1], a: o.a, x0: -14, x1: 14, z0: 35, z1: 44 });
-      B.prop('fountain', fx, fz, o.a, 0); B.rond(fx, fz, 23, 1); for (const k of [0.9, 2.24]) { const a = o.a + k; B.prop('bench', fx + Math.cos(a) * 34, fz + Math.sin(a) * 34, a + PI / 2, 5); }
+      B.prop('fountain', fx, fz, o.a, 0); B.rond(fx, fz, 23, 1); B.rond(fx, fz, 11, 2); for (const k of [0.9, 2.24]) { const a = o.a + k; B.prop('bench', fx + Math.cos(a) * 34, fz + Math.sin(a) * 34, a + PI / 2, 5); }
     }
   };
   /* na de vaste plekken: de buurman van Gerrie en de plekken voor zijn auto's */
@@ -65,7 +65,7 @@
   D.naHuis = function (B, o, q) {
     const M = B.M, rnd = B.rnd, uit = o.uit - 36, pr = (k, dx, dz, a, r, e) => { const p = B.lok(o, dx, dz); if (r && (!B.kan(p[0], p[1], r + 1) || M.road(p[0], p[1]) < 1)) return null; return B.prop(k, p[0], p[1], o.a + (a || 0), r, e); };
     M.vlakken.push({ soort: 'pad', x: o.x, z: o.z, a: o.a, x0: o.dx - 5, x1: o.dx + 5, z0: 0, z1: uit + 1 });
-    pr('mailbox', o.dx + 11, uit - 3, 0, 2.4);
+    { const q = pr('mailbox', o.dx + 11, uit - 3, 0, 2.4); if (q) B.rond(q.x, q.y, 5, 1); }
     if (rnd() > 0.55) { const k = rnd() > 0.5 ? 1 : -1, x = k * (o.w / 2 + 15), p = B.lok(o, x, -4), v = B.lok(o, x, 14); if (B.vrij(p[0], p[1], 16) && M.road(p[0], p[1]) > 12 && !B.inGeb(p[0], p[1], 14) && !B.inGeb(v[0], v[1], 12) && !B.nat(p[0], p[1], 14) && !M.zoneOp(p[0], p[1])) { const z = oprit(B, o, k, 4); if (z) { B.houVrij(z.x, z.y, 24); if (rnd() > 0.3) { const c = B.pk(['hatch', 'sedan', 'hatch']); M.parked.push({ type: c, color: B.pk(GT.CARS[c].cols), x: z.x, y: z.y, ang: z.ang + (rnd() > 0.5 ? PI : 0) }); } } } }
     if (rnd() > 0.5) { const s = o.dx > 0 ? -1 : 1; const p = B.lok(o, s * 25, uit - 3); if (B.kan(p[0], p[1], 6)) { B.prop('fence', p[0], p[1], o.a, 0, { n: 6 }); B.blok(p[0], p[1], o.a, -12, -2, 12, 2, 1); } }
     if (rnd() > 0.45) pr('flowers', (o.dx > 0 ? -1 : 1) * (o.w / 2 - 14), 5, 0, 0); if (rnd() > 0.5) pr('bush', o.w / 2 - 6, 8, 0, 4, { s: 0.9 }); if (rnd() > 0.5) pr('bush', -o.w / 2 + 5, 8, 0, 4, { s: 0.8 }); if (rnd() > 0.9) pr('gnome', -20, 14, 0.2, 2);
@@ -96,7 +96,7 @@
     n = 0; for (let i = 0; i < 2600 && n < 120; i++) { const x = rr(20, W - 20), y = rr(20, H - 20), z = M.zoneOp(x, y); if (z) continue; if (B.boom(x, y, rr(0.8, 1.2), rnd() > 0.9 ? 2 : rnd() > 0.5 ? 1 : 0)) n++; }
     n = 0; for (let i = 0; i < 900 && n < 70; i++) { const x = rr(24, W - 24), y = rr(24, H - 24), z = M.zoneOp(x, y); if ((z && z !== 'park') || M.road(x, y) < 6 || !B.kan(x, y, 5) || B.inGeb(x, y, 5, 26)) continue; B.prop('bush', x, y, 0, 4.2, { s: rr(0.7, 1.2) }); n++; }
     // hooibalen op de akker
-    [[103, 14], [111, 12], [118, 19], [105, 25], [114, 29]].forEach((q) => P('baal', q[0], q[1], rr(0, 3), 6));
+    [[103, 14], [111, 12], [118, 19], [105, 25], [114, 29]].forEach((q) => P('baal', q[0], q[1], rr(0, 3), 9));
   };
   const bm = GT.buildMap;
   GT.buildMap = (id) => (GT.CITIES[id].roads ? GT.bouwStad(id, GT.CITIES[id]) : bm(id));

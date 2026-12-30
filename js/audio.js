@@ -135,7 +135,7 @@
     A.pack = Object.keys(idx); A.packReady = true;
   }
   function chunked(list, done) {
-    (function step() { const t0 = performance.now(); while (list.length && performance.now() - t0 < 14) { try { list.shift()(); } catch (e) { console.error(e); } } if (list.length) setTimeout(step, 6); else done && done(); })();
+    (function step() { const t0 = performance.now(); while (list.length && performance.now() - t0 < (GT.S && GT.S.state === 'play' ? 5 : 14)) { try { list.shift()(); } catch (e) { console.error(e); } } if (list.length) setTimeout(step, 6); else done && done(); })();
   }
   function runQ(sync) {
     if (sync) { while (Q.length) Q.shift()(); A.ready = true; qDone = true; applyPack(); return; }

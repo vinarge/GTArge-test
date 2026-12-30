@@ -157,7 +157,11 @@
       // koppelriem met portofoon
       d.ow = 0.6; for (let s = -1; s <= 1; s += 2) { tr(t, 0.7, 6.3, s * 3.1 * fk); mul(B, t, E); d.box(E, 0.7, 0.75, 0.3, dark); } d.ow = 1; }
     if (has('stripe')) { d.ow = 0; const w = K('#eef1f2'); d.loft(B, [10.0, 10.75].map((y) => [mix3(0.22, 0, 0.5) + belly * 0.35, y, 0, 0, 1, 0, frontX(y) + 0.02, rbAt(y) + 0.12]), 16, w, { sq: 2.2 }); d.ow = 1; }
-    if (q.logo && R.faces) { tr(t, xAt(11.0, 0.8) + 0.24, 10.95, 0); mul(B, t, E); d.ow = 0; d.box(E, 0.06, 0.95, 1.8, shirt, R.faces.logo, false, true); d.ow = 1; }
+    if (q.logo && R.faces) {   // opdruk: ligt als inkt op de stof en volgt de bolling van de borst (zelfde kleur en licht als het shirt, alleen de letters zijn zwart)
+      const G0 = R.faces.logo, F = [G0[0] + 0.012, G0[1] + 0.008, G0[2] - 0.012, G0[3] - 0.008], nu = hi ? 8 : 4, nv = hi ? 3 : 2, w = 1.72, y0 = 10.1, y1 = 11.9, V = (i, j) => { const z = w - 2 * w * i / nu, y = y0 + (y1 - y0) * j / nv, x = xAt(y, z) + 0.05, a = -(xAt(y + 0.15, z) - xAt(y - 0.15, z)) / 0.3, b = -(xAt(y, z + 0.15) - xAt(y, z - 0.15)) / 0.3, l = Math.hypot(1, a, b);
+        return [B[0] * x + B[1] * y + B[2] * z + B[3], B[4] * x + B[5] * y + B[6] * z + B[7], B[8] * x + B[9] * y + B[10] * z + B[11], (B[0] + B[1] * a + B[2] * b) / l, (B[4] + B[5] * a + B[6] * b) / l, (B[8] + B[9] * a + B[10] * b) / l, F[0] + (F[2] - F[0]) * i / nu, F[1] + (F[3] - F[1]) * j / nv]; };
+      const p = (v) => d.vert(v[0], v[1], v[2], v[3] / PS, v[4] / PS, v[5] / PS, shirt, 1, v[6], v[7]); d.ow = 0; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = V(i, j), b = V(i + 1, j), c = V(i + 1, j + 1), e = V(i, j + 1); p(a); p(b); p(c); p(a); p(c); p(e); } d.ow = 1;
+    }
     if (hood || q.hoodie) {
       const strg = K('#efe9dc'); d.ow = 0;
       if (hi) for (let s = -1; s <= 1; s += 2) { const sx = 0.12 * Math.sin(ph * 2 + s) * amp; d.loft(B, [[2.35, 14.0, s * 0.95, 0.1, -1, 0, 0.13, 0.13], [frontX(12.8) + 0.45, 12.9, s * 0.98, 0.2, -1, 0, 0.13, 0.13], [frontX(11.6) + 0.18 + sx, 11.7, s * 0.95, 0.1, -1, 0, 0.13, 0.13]], 6, strg, { c0: 0.05, c1: 0.05 }); d.sph(B, frontX(11.5) + 0.18 + sx, 11.45, s * 0.95, 0.2, 0.32, 0.2, '#b9b2c4', 6, 4); }

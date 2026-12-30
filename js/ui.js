@@ -180,16 +180,18 @@
   function drawShop(msg) {
     const id = shopId, info = GT.SHOPS[id] || { title: 'THUIS', who: 'mama' };
     $('shopTitle').textContent = id === 'frietkot' && S.city === 'tilly' ? 'DE NEEF VAN GEKKE AHMET' : info.title;
-    const pc = $('shopPort').getContext('2d'); pc.imageSmoothingEnabled = false; pc.clearRect(0, 0, 32, 32); pc.drawImage(GT.spr.portrait(GT.CAST[info.who].port), 0, 0);
-    $('shopMsg').textContent = msg;
+    $('shopPort').width = $('shopPort').height = 32; const pc = $('shopPort').getContext('2d'); pc.imageSmoothingEnabled = false; pc.clearRect(0, 0, 32, 32); pc.drawImage(GT.spr.portrait(GT.CAST[info.who].port), 0, 0);
+    $('shop').classList.toggle('arge', id === 'arge');
+    if (id === 'arge') GT.argeWinkel.balie($('shopPort')); $('shopMsg').textContent = msg;
     $('shopMoney').textContent = '$' + S.money;
     const box = $('shopItems'); box.innerHTML = '';
     const hc = $('shopHero'), showHero = id === 'kleren' || id === 'spray' || id === 'arge';
     hc.classList.toggle('hidden', !showHero);
     if (showHero) { const hx2 = hc.getContext('2d'); hx2.imageSmoothingEnabled = false; hx2.clearRect(0, 0, 32, 32); hx2.drawImage(GT.spr.portrait(GT.playerPort()), 0, 0); }
+    if (id === 'arge') { box.appendChild(GT.argeWinkel.etalage()); const q = GT.OUTFITS[S.outfit]; GT.argeWinkel.toon(q && q.shop === 'arge' ? q : GT.OUTFITS.find((o) => o.shop === 'arge')); }
     items(id).forEach((it) => {
       const ok = it.ok ? it.ok() : true;
-      const sw = it.sw ? '<i class="sw" style="background:' + it.sw + '"></i>' : '';
+      const sw = it.sw && id === 'arge' ? '' : it.sw ? '<i class="sw" style="background:' + it.sw + '"></i>' : '';
       const pr = it.nav || (it.price ? (it.cur || '$') + it.price : 'gratis');
       const inner = '<span class="n">' + sw + esc(it.t) + '</span><span class="d">' + esc(it.d || '') + '</span><span class="p">' + pr + '</span>';
       if (it.href) {   // echte link: opent in een nieuw tabblad
@@ -199,7 +201,7 @@
       }
       const b = document.createElement('button');
       b.className = 'item' + (ok ? '' : ' off');
-      b.innerHTML = inner;
+      b.innerHTML = inner; if (it.sw && id === 'arge') GT.argeWinkel.kaartje(b, it);
       b.onclick = () => {
         if (!ok) return;
         if (S.money < it.price) { A.sfx('bad'); return drawShop('Te weinig geld. Kom terug als je rijker bent. Of crimineler.'); }

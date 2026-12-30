@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const GT = window.GT, S = GT.S, T = 16, NF = 32;
-  let cv, ctx, mini, mctx;
+  let cv, ctx, mini, mctx, miniT = 0, nEl = null;
 
   GT.initRender = function (canvas, miniCanvas) {
     cv = canvas; ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
@@ -210,7 +210,7 @@
       ctx.fillRect(Math.round(q.x - cx), Math.round(q.y - cy), s, s);
     }
     ctx.globalAlpha = 1;
-    for (const f of S.floats) { ctx.globalAlpha = GT.clamp(1.4 - f.t, 0, 1); text(ctx, f.text, Math.round(f.x - cx - GT.font.width(f.text) / 2), Math.round(f.y - cy), f.col, 1); }
+    for (const f of S.floats) { ctx.globalAlpha = GT.clamp(1.4 - f.t, 0, 1); text(ctx, f.text, Math.round(f.x - cx - GT.font.width(f.text) / 2), Math.round(f.y - (f.h || 0) - cy), f.col, 1); }
     ctx.globalAlpha = 1;
 
     // dag/nacht
@@ -238,45 +238,42 @@
     if (GT.gfx3d) { GT.r3d.render(); drawMini(); } else GT.render2d();
   };
 
+  /* landkaart linksonder: vectortekening in een vak van 64 eenheden, op de echte schermresolutie */
+  const INKT = '#1c1424';
   function drawMini() {
-    const M = S.M, P = GT.ppos(); if (!M || !P) return;
-    const R = 16, tx = P.x / T, ty = P.y / T, sc = 64 / (R * 2);
+    const M = S.M, P = GT.ppos(); if (!M || !P || !M.mini) return;
+    if (!(miniT-- > 0)) { miniT = 60; const b = mini.clientWidth || 144, d = Math.max(128, Math.min(420, Math.round(b * Math.min(2, window.devicePixelRatio || 1)))); if (mini.width !== d) { mini.width = mini.height = d; } }
+    const R = 16, tx = P.x / T, ty = P.y / T, sc = 64 / (R * 2), Z = mini.width / 64;
     const phi = GT.camYaw || 0, cph = Math.cos(phi), sph = Math.sin(phi), k = (phi || (GT.gfx3d && GT.r3d && GT.r3d.camMode === 'derde')) ? 1.5 : 1;   // gedraaid beeld: kaart meedraaien zodat 'omhoog' = schermboven
-    mctx.fillStyle = '#10140e'; mctx.fillRect(0, 0, 64, 64);
-    mctx.save(); mctx.translate(32, 32); mctx.rotate(phi);
-    const F = M.mini.schaal || 1; mctx.imageSmoothingEnabled = F > 1; mctx.drawImage(M.mini, (tx - R * k) * F, (ty - R * k) * F, R * 2 * k * F, R * 2 * k * F, -32 * k, -32 * k, 64 * k, 64 * k);
-    mctx.restore();
-    // positie in minikaart-pixels (gedraaid), alleen binnen beeld
+    const g = mctx, knip = Math.floor(S.time * 6) % 2; g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium'; g.lineJoin = g.lineCap = 'round';
+    g.fillStyle = '#4c7f3a'; g.fillRect(0, 0, 64, 64);
+    g.save(); g.translate(32, 32); g.rotate(phi);
+    const F = M.mini.schaal || 1; g.drawImage(M.mini, (tx - R * k) * F, (ty - R * k) * F, R * 2 * k * F, R * 2 * k * F, -32 * k, -32 * k, 64 * k, 64 * k);
+    g.restore();
+    // positie op de kaart (gedraaid)
     const mp = (x, y) => { const dx = (x / T - tx) * sc, dy = (y / T - ty) * sc; return [32 + dx * cph - dy * sph, 32 + dx * sph + dy * cph]; };
-    const bl = (x, y, col, s) => {
-      const q = mp(x, y), mx = q[0], my = q[1];
-      if (mx < 1 || my < 1 || mx > 63 || my > 63) return false;
-      mctx.fillStyle = col; mctx.fillRect(Math.round(mx - s / 2), Math.round(my - s / 2), s, s); return true;
-    };
-    for (const e of S.peds) { if (e.dead) continue; if (e.kind === 'cop' || e.kind === 'me') bl(e.x, e.y, Math.floor(S.time * 6) % 2 ? '#ff4040' : '#4080ff', 3); else if (e.hostile && e.mission) bl(e.x, e.y, '#ff4040', 2); }
-    for (const k2 of S.pickups) if (k2.kind === 'tape') bl(k2.x, k2.y, Math.floor(S.time * 3) % 2 ? '#ff5aa8' : '#ffe13c', 3);
-    for (const c of S.cars) { if (c.ai && c.ai.mode === 'chase') bl(c.x, c.y, Math.floor(S.time * 6) % 2 ? '#ff4040' : '#4080ff', 3); }
-    const gbx = S.M.pois.garagebox;   // vast garage-teken op de minimap (blauw vierkantje met G), zodat je hem altijd terugvindt
+    const stip = (x, y, col, r) => { const q = mp(x, y); if (q[0] < 0 || q[1] < 0 || q[0] > 64 || q[1] > 64) return; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 0.9; g.strokeStyle = INKT; g.stroke(); };
+    for (const e of S.peds) { if (e.dead) continue; if (e.kind === 'cop' || e.kind === 'me') stip(e.x, e.y, knip ? '#ff4040' : '#4080ff', 1.8); else if (e.hostile && e.mission) stip(e.x, e.y, '#ff4040', 1.5); }
+    for (const k2 of S.pickups) if (k2.kind === 'tape') stip(k2.x, k2.y, Math.floor(S.time * 3) % 2 ? '#ff5aa8' : '#ffe13c', 1.7);
+    for (const c of S.cars) if (c.ai && c.ai.mode === 'chase') stip(c.x, c.y, knip ? '#ff4040' : '#4080ff', 2.3);
+    const gbx = S.M.pois.garagebox;   // vast garage-teken (blauw huisje met G), zodat je hem altijd terugvindt
     if (gbx) {
-      const q = mp(gbx.x, gbx.y), cx = GT.clamp(q[0], 5, 59), cy = GT.clamp(q[1], 5, 59);
-      mctx.fillStyle = '#14101c'; mctx.fillRect(Math.round(cx) - 4, Math.round(cy) - 4, 8, 8);
-      mctx.fillStyle = '#7fa8e8'; mctx.fillRect(Math.round(cx) - 3, Math.round(cy) - 3, 6, 6);
-      mctx.fillStyle = '#14101c'; mctx.fillRect(Math.round(cx) - 1, Math.round(cy) - 2, 3, 1); mctx.fillRect(Math.round(cx) - 2, Math.round(cy) - 2, 1, 4); mctx.fillRect(Math.round(cx) - 1, Math.round(cy) + 1, 3, 1); mctx.fillRect(Math.round(cx) + 1, Math.round(cy), 1, 2);
+      const q = mp(gbx.x, gbx.y), y = GT.clamp(q[1], 5.5, 58.5); let x = GT.clamp(q[0], 5.5, 58.5); const t0 = GT.missions.target();
+      if (t0) { const h = mp(t0.x, t0.y), hx = GT.clamp(h[0], 5, 59), hy = GT.clamp(h[1], 5, 59); if (Math.hypot(hx - x, hy - y) < 9) x = hx + (hx < 32 ? 9.5 : -9.5); }   // niet onder het opdrachtteken
+      g.beginPath(); g.moveTo(x - 3.6, y + 3.4); g.lineTo(x - 3.6, y - 1.6); g.lineTo(x, y - 4.4); g.lineTo(x + 3.6, y - 1.6); g.lineTo(x + 3.6, y + 3.4); g.closePath(); g.lineWidth = 1.9; g.strokeStyle = INKT; g.stroke(); g.fillStyle = '#7fb4ff'; g.fill();
+      g.beginPath(); g.arc(x, y + 0.5, 1.6, -0.75, 0.1, true); g.lineTo(x + 0.2, y + 0.6); g.lineWidth = 0.95; g.stroke();
     }
     const tg = GT.missions.target();
-    if (tg) {
-      const q = mp(tg.x, tg.y), mx = q[0], my = q[1];
-      const cl = (v) => GT.clamp(v, 3, 61);
-      mctx.fillStyle = '#1c1424'; mctx.fillRect(Math.round(cl(mx)) - 3, Math.round(cl(my)) - 3, 6, 6);
-      mctx.fillStyle = tg.kind === 'enemy' ? '#ff4040' : '#ffe13c'; mctx.fillRect(Math.round(cl(mx)) - 2, Math.round(cl(my)) - 2, 4, 4);
+    if (tg) {   // opdracht: ster met inktrand; buiten beeld een pijlpunt aan de rand
+      const q = mp(tg.x, tg.y), x = GT.clamp(q[0], 5, 59), y = GT.clamp(q[1], 5, 59), uit = x !== q[0] || y !== q[1], r = 4.2 + 0.5 * Math.sin(S.time * 5), a0 = uit ? Math.atan2(q[1] - y, q[0] - x) : -Math.PI / 2;
+      g.beginPath(); if (uit) { for (const p of [[0, 4.6], [2.4, 3.6], [-2.4, 3.6]]) g.lineTo(x + Math.cos(a0 + p[0]) * p[1], y + Math.sin(a0 + p[0]) * p[1]); } else for (let i = 0; i < 10; i++) { const a = a0 + i * Math.PI / 5, d = i % 2 ? r * 0.48 : r; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
+      g.closePath(); g.lineWidth = 2; g.strokeStyle = INKT; g.stroke(); g.fillStyle = tg.kind === 'enemy' ? '#ff4040' : '#ffe13c'; g.fill();
     }
     // speler als pijl
-    const px = 32, py = 32, a = (S.p.car ? S.p.car.ang : Math.atan2(S.p.fy, S.p.fx)) + phi;
-    mctx.save(); mctx.translate(px, py); mctx.rotate(a);
-    mctx.fillStyle = '#1c1424'; mctx.beginPath(); mctx.moveTo(6, 0); mctx.lineTo(-4, -4); mctx.lineTo(-2, 0); mctx.lineTo(-4, 4); mctx.closePath(); mctx.fill();
-    mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.moveTo(4, 0); mctx.lineTo(-3, -3); mctx.lineTo(-1, 0); mctx.lineTo(-3, 3); mctx.closePath(); mctx.fill();
-    mctx.restore();
-    // noorden-markering ('N') op de rand, meedraaiend
-    { const nx = 32 + 27 * sph, ny = 32 - 27 * cph; mctx.fillStyle = '#1c1424'; mctx.fillRect(Math.round(nx) - 4, Math.round(ny) - 5, 9, 11); mctx.fillStyle = '#ff5a5a'; text(mctx, 'N', Math.round(nx) - 2, Math.round(ny) - 3, '#ff5a5a', 1); }
+    g.save(); g.translate(32, 32); g.rotate((S.p.car ? S.p.car.ang : Math.atan2(S.p.fy, S.p.fx)) + phi);
+    g.beginPath(); g.moveTo(5, 0); g.lineTo(-3.4, -3.5); g.lineTo(-1.6, 0); g.lineTo(-3.4, 3.5); g.closePath(); g.lineWidth = 2.2; g.strokeStyle = INKT; g.stroke(); g.fillStyle = '#ffffff'; g.fill();
+    g.beginPath(); g.moveTo(5, 0); g.lineTo(-1.6, 0); g.lineTo(-3.4, 3.5); g.closePath(); g.fillStyle = '#c9c2dc'; g.fill(); g.restore();
+    // noorden op de rand, meedraaiend
+    const nl = nEl || (nEl = document.getElementById('nlabel')); if (nl) { nl.style.left = (50 + 43 * sph) + '%'; nl.style.top = (50 - 43 * cph) + '%'; }
   }
 })();

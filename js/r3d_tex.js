@@ -189,7 +189,10 @@
     // Arge.-logo (zwart op wit; wit x kleur van het shirt = shirtkleur, zwart blijft zwart)
     const LW = 40, LH = 21;
     px(x, '#ffffff', 0, 48, LW, LH);
-    if (GT.argeMask) GT.argeMask(LW, LH, 0.38).forEach((row, yy) => { for (let xx = 0; xx < LW; xx++) if (row[xx] === '#') px(x, '#0c0c10', xx, 48 + yy, 1, 1); });
+    if (GT.argeMask) {   // op volle scherpte uit het echte logo, met een randje wit eromheen
+      const L = GT.ARGE_LOGO, [m, g] = cvs(L.w * 2, L.h * 2); GT.argeMask(L.w, L.h, 0.38).forEach((row, yy) => { for (let xx = 0; xx < L.w; xx++) if (row[xx] === '#') { g.fillStyle = '#0c0c10'; g.fillRect(xx * 2, yy * 2, 2, 2); } });
+      x.save(); x.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in x) x.imageSmoothingQuality = 'high'; x.drawImage(m, 1, 48.8, LW - 2, LH - 1.6); x.restore();
+    }
     // bord van Arnol: met de hand geschilderd, twee regels ([NIEUW] tekst op verzoek)
     px(x, '#ffffff', 0, 72, 64, 28); x.fillStyle = '#17151d';
     { const G = { J: ['0011', '0001', '0001', '0001', '1001', '1001', '0110'], e: ['0000', '0000', '0110', '1001', '1111', '1000', '0111'], z: ['0000', '0000', '1111', '0001', '0110', '1000', '1111'], u: ['0000', '0000', '1001', '1001', '1001', '1001', '0111'], s: ['0000', '0000', '0111', '1000', '0110', '0001', '1110'], l: ['10', '10', '10', '10', '10', '10', '11'], f: ['011', '100', '110', '100', '100', '100', '100'], t: ['010', '010', '111', '010', '010', '010', '011'] };

@@ -1,0 +1,28 @@
+GTArge F3b-test: Tilly in 3D
+
+STARTEN
+Zet alle bestanden over de oude heen in de repository GTArge-test (assets/sfx blijft staan, dat zit niet in deze zip) en ververs met Ctrl+F5.
+In het tabblad van de browser hoort dan "GTArge F3b-test" te staan.
+
+NAAR TILLY ZONDER MISSIES
+Start een spel en klik bovenin op "Stad: De Kets". Met "Ga naar" spring je langs alle plekken.
+Die knop zet Tilly open in je testspel. In het echte spel gaat Tilly gewoon open via de missies.
+
+NIEUW
+Tilly heeft een ringweg, een gracht met kademuren en bruggen, rijen stadspanden, portiekflats, parkjes en een plein met een grote kruik.
+De Schouwburg, de oude fabriek met schoorstenen, de kade en alle winkels staan er in 3D.
+De verrookte hovercraft ligt achter Snip en Snap aan de gracht, de Droomkever en de bazooka staan bij de oude fabriek.
+
+VERBETERD
+Verkeer dat een stad uitrijdt blijft niet meer steken aan de rand van de kaart.
+Parasols geven nu een volle schaduw in plaats van een boogje.
+
+ONGEWIJZIGD
+Geluiden en alle teksten. Eindje staat nog op zijn oude plattegrond (F3c).
+
+NIEUW OF GEWIJZIGD
+Nieuw: js/city_tilly.js, js/r3d_tilly.js
+Gewijzigd: index.html, js/f3_test.js, game.js, r3d_stad.js, r3d_world.js, roads.js
+
+NIEUWE TEKSTEN
+In het spel: geen. Alleen in de testbalk: "Stad".

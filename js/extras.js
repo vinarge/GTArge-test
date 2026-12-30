@@ -86,7 +86,7 @@
       if (k !== 'edible') {
         A.sfx('exhale');
         for (let i = 0; i < 9; i++) S.parts.push({ x: p.x + p.fx * 5, y: p.y - 6 + p.fy * 5, vx: p.fx * (10 + Math.random() * 22) + (Math.random() - 0.5) * 14, vy: p.fy * (6 + Math.random() * 12) - 8 - Math.random() * 10, life: 1.3, max: 1.5, col: pick(['#e8e8f0', '#cfd4dc', '#d8ead0']), size: 1.2, g: 1 });
-        if (Math.random() < it.cough) { A.sfx('cough'); GT.floatText(p.x, p.y - 24, 'KUCH KUCH', '#fff'); }
+        if (Math.random() < it.cough) { A.sfx('cough'); GT.floatText(p.x, p.y, 'KUCH KUCH', '#fff', 24); }
       }
       startTrip(k);
     }
@@ -108,9 +108,12 @@
       }
       if (p.z > fl + 0.02 || p.vz > 0) {
         p.vz -= 500 * dt; p.z += p.vz * dt;
+        const pl = GT.plafond(p.x, p.y) - 18.4;   // hoofd tegen een luifel, afdak of boomkruin: niet hoger. Van opzij erin zweven kan ook niet.
+        if (p.z > Math.max(fl, pl)) { if (p.z - Math.max(fl, pl) > 3.5 && p._vx != null && GT.plafond(p._vx, p._vy) - 18.4 > p.z) { p.x = p._vx; p.y = p._vy; } else { p.z = Math.max(fl, pl); p.vz = Math.min(0, p.vz); } }
+        p._vx = p.x; p._vy = p.y;
         if (p.z <= fl && p.vz <= 0) {
           p.z = fl; p.vz = 0; A.sfx('land'); GT.puff(p.x, p.y - 2 + (fl ? -fl : 0), fl ? '#cfd6dc' : '#d8cfae', 4, 26, 0.35, 1);        }
-      } else { p.z = fl; p.vz = 0; }
+      } else { p.z = fl; p.vz = 0; p._vx = p.x; p._vy = p.y; }
       if (p.hand) { p.hand.t -= dt; if (p.hand.t <= 0 || p.crab || p.ear || (!p.hand.nep && !(S.inv[p.hand.k] > 0))) p.hand = null; else if (IN.hit('atk')) X.handGebruik(); }
       if (IN.hit('item')) { X.cycle(true); if (p.hand && !p.hand.nep) p.hand.k = S.item; }
       if (IN.hit('use')) X.use();
@@ -144,7 +147,7 @@
     A.sfx('hydrant', { x: h.x, y: h.y }); A.sfx('splash', { x: h.x, y: h.y, delay: 0.12 });
     GT.puff(h.x, h.y - 4, '#d22', 7, 70, 0.6, 1.3, 1); GT.puff(h.x, h.y - 4, '#e8e8e8', 5, 50, 0.5, 1.1, 1);
     if (!S.water) S.water = [];
-    for (let i = 0; i < 40; i++) S.water.push({ x: h.x + (Math.random() - 0.5) * 3, y: h.y + (Math.random() - 0.5) * 3, h: 3 + Math.random() * 3, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70, vh: 90 + Math.random() * 90, s: 1.2 + Math.random() * 1.2 });
+    for (let i = 0; i < 40; i++) S.water.push({ x: h.x + (Math.random() - 0.5) * 3, y: h.y + (Math.random() - 0.5) * 3, h: 3 + Math.random() * 3, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70, vh: 90 + Math.random() * 90, s: 0.6 + Math.random() * 0.8, w: 1 });
     if (c) {   // de auto merkt het ook: even afremmen en een tikje schade
       c.sp *= hard ? 0.7 : 0.82; c.hp -= 3; c.hitT = 0.2;
       if (S.p && S.p.car === c) S.shake = Math.max(S.shake || 0, 4);
@@ -174,16 +177,18 @@
       const h = sp[i], age = S.time - h.t0; if (age > SPRAY_LIFE || age < 0) { sp.splice(i, 1); continue; }
       const k = age < SPRAY_LIFE - 12 ? 1 : Math.max(0, (SPRAY_LIFE - age) / 12), d = Math.hypot(h.x - P.x, h.y - P.y);
       const lv = Math.pow(Math.max(0, 1 - d / 240), 1.5) * k; if (lv > best) { best = lv; bpan = Math.max(-0.8, Math.min(0.8, (h.x - P.x) / 160)); }
-      if (d > 300 || S.water.length > 520) continue;
-      h._em = (h._em || 0) + dt * 70 * k; while (h._em >= 1) { h._em -= 1; const a = Math.random() * 6.283, w = Math.random(); S.water.push({ x: h.x, y: h.y, h: 3.5, vx: Math.cos(a) * w * 16, vy: Math.sin(a) * w * 16, vh: (80 + Math.random() * 50) * (0.75 + 0.25 * k), s: 1 + Math.random() * 1.1 }); }
+      if (d > 300 || S.water.length > 900) continue;
+      h._em = (h._em || 0) + dt * 190 * k; while (h._em >= 1) { h._em -= 1; const a = Math.random() * 6.283, w = Math.random(); S.water.push({ x: h.x + Math.cos(a) * 0.5, y: h.y + Math.sin(a) * 0.5, h: 3, vx: Math.cos(a) * w * 13, vy: Math.sin(a) * w * 13, vh: (88 + Math.random() * 42) * (0.62 + 0.38 * k), s: 0.45 + Math.random() * 0.65, w }); }   // recht uit de stomp van de kraan; hoe schever, hoe verder van het midden
     }
     if (A.setSpray) A.setSpray(best, bpan);
     for (let i = S.water.length - 1; i >= 0; i--) {
-      const q = S.water[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.h += q.vh * dt; q.vh -= 190 * dt;
+      const q = S.water[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.h += q.vh * dt; q.vh -= 190 * dt; q.t = (q.t || 0) + dt;
       if (q.h <= 0) { if (Math.random() < 0.3) S.parts.push({ x: q.x, y: q.y, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 8, life: 0.22, max: 0.22, col: '#cfe8ff', size: 0.9, g: 0 }); S.water[i] = S.water[S.water.length - 1]; S.water.pop(); }
     }
   }
   X.hydrantTick = hydrantTick;
+  /* hoogte van het laagste ding boven je hoofd (999 = open lucht) */
+  GT.plafond = function (x, y) { const L = S.M && S.M.daken; let h = 999; if (L) for (const q of L) { const dx = x - q.x, dz = y - q.z; if (q.r) { if (q.h < h && dx * dx + dz * dz < (q.r + 3) * (q.r + 3)) h = q.h; } else if (q.h < h && Math.abs(dx) + Math.abs(dz) < 90) { const u = dx * q.c + dz * q.s, v = -dx * q.s + dz * q.c; if (u > q.x0 - 3 && u < q.x1 + 3 && v > -2 && v < q.z1 + 3) h = q.h; } } return h; };
 
   X.update = function (dt) {
     hydrantTick(dt);
@@ -194,7 +199,7 @@
     if (S.trip < 0.003 && goal === 0) S.trip = 0;
     if (S.trip > 0.45) { S.hallT = (S.hallT == null ? 6 : S.hallT) - dt; if (S.hallT <= 0) { S.hallT = 14 + Math.random() * 10; toast(pick(HALL), 3400); } }
     S.zT = (S.zT || 0) - dt;
-    if (S.zT <= 0) { S.zT = 1.1; for (const e of S.peds) if (e.sleeping && !e.dead) GT.floatText(e.x + 3, e.y - 22, 'Z', '#cfe8ff'); }
+    if (S.zT <= 0) { S.zT = 1.1; for (const e of S.peds) if (e.sleeping && !e.dead) GT.floatText(e.x + 3, e.y, 'Z', '#cfe8ff', 12); }
   };
   X.reset = function () { S.tripT = 0; S.tripGoal = 0; S.drunkK = false; X.timers.length = 0; if (S.p) { S.p.useT = 0; S.p.z = 0; S.p.vz = 0; } };
 
@@ -461,7 +466,7 @@
         q.hitT = 0.14;
         const d = Math.hypot(e.x - S.p.x, e.y - S.p.y); if (d < 260) { A.sfx(Math.random() < 0.5 ? 'clank' : 'ping', { x: e.x, y: e.y, v: 0.5 }); }
         GT.puff((e.x + q.x) / 2, (e.y + q.y) / 2 - 10, '#e8e0d0', 3, 26, 0.35, 1);
-        if (Math.random() < 0.3) GT.floatText((e.x + q.x) / 2, (e.y + q.y) / 2 - 24, pick(['POW', 'BAM', 'AU', 'KLAP']), '#ffe070');
+        if (Math.random() < 0.3) GT.floatText((e.x + q.x) / 2, (e.y + q.y) / 2, pick(['POW', 'BAM', 'AU', 'KLAP']), '#ffe070', 22);
       }
     }
     const d2 = Math.hypot(e.x - S.p.x, e.y - S.p.y);

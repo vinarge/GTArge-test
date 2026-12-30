@@ -106,7 +106,7 @@
   };
   /* automatisch afschalen: eerst de scherpte, dan de schaduw, dan de contour van kleine dingen. Eén stap per keer, met een pauze ertussen */
   const autoQ = { t: 0, n: 0, sum: 0, wait: 3 };
-  R.stats = () => ({ scherp: Math.round(100 * Math.min(1, PH / Math.max(1, CH * (window.devicePixelRatio || 1)))), fps: autoQ.fps || 0, stap: Q.step, px: PW + 'x' + PH, schaduw: Q.shadow });
+  R.stats = () => ({ scherp: Math.round(100 * Math.min(1, PH / Math.max(1, CH * (window.devicePixelRatio || 1)))), fps: autoQ.fps || 0, stap: Q.step, traag: R.traag || 0, kaart: (R._gpu = R._gpu || (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)).replace(/^ANGLE \(|\)$/g, '').replace(/ Direct3D.*$/, '').replace(/ \(0x.*?\)/, '').slice(0, 60); } catch (x) { return '?'; } })()), px: PW + 'x' + PH, schaduw: Q.shadow });
   R.autoScale = true;
   function scale(rdt) {
     autoQ.n++; autoQ.sum += rdt; if (autoQ.sum < 1.5) return;
@@ -122,6 +122,8 @@
       if (Q.laag && Q.laag < 3) return;
       if (fps >= 55 && !Q.vast && Q.dpr < top) { Q.dpr = Math.min(top, Q.dpr + 0.75); autoQ.wait = 1; R.setRes(); return; }
     }
+    // komt het beeld niet mee, dan eerst het minst zichtbare: verre poppetjes en de schaduw om de paar beelden verversen. Loopt het weer ruim, dan gaat dat terug
+    if (R.autoScale && !document.hidden) { if (fps < 48 && fps > 1 && !R.traag) { R.traag = 1; autoQ.wait = 1; return; } if (fps > 58 && R.traag && Q.step === 0 && (Q.terug = (Q.terug || 0) + 1) > 12) { R.traag = 0; Q.terug = -40; } }
     if (!R.autoScale || document.hidden || fps > 42 || fps < 1 || Q.step >= 5) return;
     Q.step++; autoQ.wait = 2;
     if (Q.step <= 3) { Q.dpr = Math.max(0.75, Math.min(Q.dpr, window.devicePixelRatio || 1) * 0.82); R.setRes(); }
@@ -244,7 +246,7 @@
   };
   /* sprite-basis van de camera (rechts, omhoog, naar de kijker toe): billboards kijken zo naar elke camera */
   R.bb = [1, 0, 0, 0, Math.cos(PITCH), -Math.sin(PITCH), 0, Math.sin(PITCH), Math.cos(PITCH)];
-  const setBB = (cam) => { const e = cam.matrixWorld.elements; R.bb = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; };
+  const setBB = (cam) => { R.oog = cam; const e = cam.matrixWorld.elements; R.bb = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; };
   /* luchtkoepel voor de third-person-camera: twee egale kleurbanden met strakke tekenfilmwolken; de mist krijgt de kleur van de horizon */
   function skyCanvas() {
     const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const g = c.getContext('2d'), rnd = GT.seeded(23);
@@ -303,7 +305,8 @@
       // Is er te weinig ruimte (rug tegen een muur), dan schuift de camera niet in het lichaam maar omhoog: steeds meer van bovenaf (zoals de 'recht'-camera).
       const MG = 3, WT = GT.TL.WATER, sol = (x, z) => { if (M.hit) return M.hit(x, z, true); const tx = Math.floor(x / 16), ty = Math.floor(z / 16); if (tx < 0 || ty < 0 || tx >= M.w || ty >= M.h) return true; const i = ty * M.w + tx; return M.solid[i] === 1 && M.tiles[i] !== WT; };   // water is niet massief: boven een meer (hovercraft) kijkt de camera gewoon over het water
       const clear = (x, z) => !sol(x, z) && !sol(x + MG, z) && !sol(x - MG, z) && !sol(x, z + MG) && !sol(x, z - MG);
-      let d = D, muur = false; for (let t = 2; t <= D; t += 2) if (!clear(ax - fx * t, az - fz * t)) { d = t - 2; muur = true; for (let h = 1; h > 0.1; h /= 2) if (clear(ax - fx * (d + h), az - fz * (d + h))) d += h; break; }
+      let d = D, muur = false; const OV = M.hit ? 8 : 0;   // OV: ruimte voor dakranden en luifels, die steken over de muur heen
+      for (let t = 2; t <= D + OV; t += 2) if (!clear(ax - fx * t, az - fz * t)) { d = t - 2; for (let h = 1; h > 0.1; h /= 2) if (clear(ax - fx * (d + h), az - fz * (d + h))) d += h; d = Math.min(D, Math.max(Math.min(d, 6), d - OV)); muur = d < D; break; }
       // alleen een muur zet de camera meteen dichterbij; kortere afstand door snelheid verliezen gaat vloeiend (anders hapert het bij gas loslaten)
       if (TP.d < 0 || (muur && d < TP.d)) TP.d = d; else TP.d += (d - TP.d) * Math.min(1, rdt * 3);
       const lift = (D - TP.d) * (car ? 0.6 : 0.9), Lk = L * (0.45 + 0.55 * (TP.d / D));   // hoe meer de camera omhoog moet, hoe dichter het kijkpunt bij het personage (blijft in beeld)
@@ -353,6 +356,8 @@
     MT.sign.color.setScalar(0.86 + 0.14 * Math.min(1, night * 2));
 
     R.dyn && R.dyn.update(M, night);
+    // spaarstand: slagschaduw om het andere beeld verversen (kaart en matrix horen bij elkaar, dus niets verspringt)
+    R._sn = (R._sn || 0) + 1; renderer.shadowMap.autoUpdate = !R.traag; if (R.traag && R._sn % 2) renderer.shadowMap.needsUpdate = true;
     // nabewerking kost een extra beeld: alleen aan als je trip/dronken bent
     if ((S.trip || 0) > 0.01) { if (!post.on) makePost(); } if ((S.trip || 0) > 0.01 && post.on) renderPost(); else renderer.render(scene, camera);
     scale(rdt);

@@ -138,11 +138,11 @@
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = Math.random() * spd; S.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (g ? 20 : 0), life: life * (0.6 + Math.random() * 0.6), max: life, col, size: size || 1, g: g || 0 }); }
     if (S.parts.length > 400) S.parts.splice(0, 100);
   };
-  GT.floatText = function (x, y, text, col) { S.floats.push({ x, y, text, col: col || '#fff', t: 0 }); };
+  GT.floatText = function (x, y, text, col, h) { S.floats.push({ x, y, h: h || 0, text, col: col || '#fff', t: 0 }); };   // x, y = plek op de grond van wie of wat het zegt, h = hoogte erboven
   GT.bark = function (e, text, t) { if (e.star === 'denkte' && text !== 'ZZZ') text = GT.extras.denkte(); e.bark = { text, t: t || 2 }; };
   GT.addMoney = function (n, quiet) {
     S.money = Math.max(0, S.money + n);
-    if (!quiet && n > 0) { A.sfx('cash'); GT.floatText(S.p.x, S.p.y - 26, '+$' + n, '#8aff8a'); }
+    if (!quiet && n > 0) { A.sfx('cash'); GT.floatText(S.p.x, S.p.y, '+$' + n, '#8aff8a', 26); }
   };
   const toast = (t, ms) => GT.ui && GT.ui.toast(t, ms);
 
@@ -218,20 +218,12 @@
     pk.filter((c) => c.type !== 'droom' && c.type !== 'hover').forEach((c) => GT.spawnCar(c.type, c.color, c.x, c.y, c.ang, { parked: true, guard: true }));
     M.collect.forEach((c) => { if (!S.collected[id].includes(c.id)) S.pickups.push({ x: c.x, y: c.y, kind: 'gold', cid: c.id, t: Math.random() * 6 }); });
     if (id === 'tilly' && !S.rpgFound && GT.radio) {   // verstopt: achter de oude fabriek
-      const bp = GT.radio.spot(M, [5, 50]) || GT.radio.spot(M, [8, 52]);
+      const bp = GT.radio.spot(M, M.net ? [36, 64] : [5, 50]) || GT.radio.spot(M, M.net ? [30, 65] : [8, 52]);
       if (bp) S.pickups.push({ x: bp.x, y: bp.y, kind: 'wrpg', w: 'rpg', n: 3, t: Math.random() * 6, rpgSpot: true });
     }
     GT.radio && GT.radio.placeTapes(M, id);   // verborgen cassettes met onuitgebrachte tracks
     // minimap
-    if (M.net) M.mini = M.mini || GT.miniKaart(M); else {
-    const [mc, mx] = GT.spr.mk(M.w, M.h);
-    for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
-      const t = M.tiles[y * M.w + x];
-      mx.fillStyle = t === TL.ROAD ? '#58535f' : t === TL.WALK ? '#c9b99c' : t === TL.SAND ? '#e8d49b' : t === TL.WATER ? '#2f8f9f' : t === TL.BRICK ? '#b4684a' : t === TL.ASPH ? '#6a6672' : '#5f9a3a';
-      mx.fillRect(x, y, 1, 1);
-    }
-    M.blds.forEach((b) => { mx.fillStyle = b.poi === 'garagebox' ? '#7fa8e8' : b.poi && GT.SHOPS[b.poi] ? '#e8a23a' : '#b86a58'; mx.fillRect(b.bx, b.by, b.bw, b.bh); });
-    M.mini = mc; }
+    M.mini = M.mini || GT.miniKaart(M);
     let sx, sy;
     const poi = (k) => M.pois[k];
     if (how === 'start' || how === 'save') { const h = poi(M.C.home); sx = h.x; sy = h.y + 6; }
@@ -651,6 +643,7 @@
     return carFreeAt(D, x, y, ang, D.hover ? hoverSolid : (px, py) => GT.solidAt(S.M, px, py));
   }
   function carUnstick(c, D) {
+    if (S.M.net && isRail(c)) return false;   // verkeer volgt zijn rijstrook, ook voorbij de kaartrand (stadsuitgang)
     if (carProbesFree(D, c.x, c.y, c.ang)) return false;
     for (let r = 1; r <= 30; r += (r < 6 ? 1 : 3)) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; if (carProbesFree(D, x, y, c.ang)) { c.x = x; c.y = y; c.sp *= (r <= 2 ? 0.92 : 0.3); c.sl = 0; return true; } }
     for (const da of [0.25, -0.25, 0.5, -0.5, 1.0, -1.0, 1.57, -1.57]) if (carProbesFree(D, c.x, c.y, c.ang + da)) { c.ang += da; c.sp = 0; c.sl = 0; return true; }
@@ -1846,11 +1839,11 @@
       k.t = (k.t || 0) + dt; if (k.life && k.t > k.life) { k.rm = true; return; }
       if (dist(P.x, P.y, k.x, k.y) < (S.p.car ? 16 : 11)) {
         if (k.kind === 'cash') { GT.addMoney(k.val); k.rm = true; }
-        else if (k.kind === 'heart') { S.p.hp = Math.min(100, S.p.hp + 30); A.sfx('pickup'); GT.floatText(k.x, k.y - 10, '+30 HP', '#ff8a8a'); k.rm = true; }
-        else if (k.kind === 'armor') { S.p.armor = Math.min(100, S.p.armor + 50); A.sfx('pickup'); GT.floatText(k.x, k.y - 10, 'PANTSER', '#8ab8ff'); k.rm = true; }
+        else if (k.kind === 'heart') { S.p.hp = Math.min(100, S.p.hp + 30); A.sfx('pickup'); GT.floatText(k.x, k.y, '+30 HP', '#ff8a8a', 10); k.rm = true; }
+        else if (k.kind === 'armor') { S.p.armor = Math.min(100, S.p.armor + 50); A.sfx('pickup'); GT.floatText(k.x, k.y, 'PANTSER', '#8ab8ff', 10); k.rm = true; }
         else if (k.kind === 'gold') {
           S.collected[S.city].push(k.cid); k.rm = true; A.sfx('gold');
-          const n = S.collected[S.city].length; GT.addMoney(100 + n * 20, true); GT.floatText(k.x, k.y - 14, 'DÖNER ' + n + '/10', '#ffe070');
+          const n = S.collected[S.city].length; GT.addMoney(100 + n * 20, true); GT.floatText(k.x, k.y, 'DÖNER ' + n + '/10', '#ffe070', 14);
           toast('Vergeelde dürüm döner ' + n + '/10 in ' + S.M.name + ' opgepeuzeld. Hij was al weken oud. +$' + (100 + n * 20), 2600);
           if (n >= 10 && !S.bonus[S.city]) { S.bonus[S.city] = true; GT.addMoney(1000, true); toast('Alle vergeelde dürüm döners in ' + S.M.name + ' gevonden! Je maag is een kerkhof. +$1000 en eeuwige roem.', 5000); A.sfx('win');
             if (!S.wep.durum) { S.wep.durum = 1; S.cur = 'durum'; setTimeout(() => toast('NIEUW WAPEN: Vergeelde Dürüm Döner! Een bewaard exemplaar, keihard geworden. Zwaait als een knuppel. Niet te koop, alleen hiervoor. Wissel met de wapenknop.', 6500), 5200); } }
@@ -1859,7 +1852,7 @@
         else if (k.w) {   // een weapon die iemand liet vallen
           const wd = WEAPONS[k.w], had = !!S.wep[k.w];
           S.wep[k.w] = 1; S.ammo[k.w] = Math.min(wd.max || 99, (S.ammo[k.w] || 0) + (k.n || 5)); if (!had) S.cur = k.w;
-          k.rm = true; A.sfx('pickup'); GT.floatText(k.x, k.y - 12, wd.n.toUpperCase() + ' +' + (k.n || 5), '#bfe0ff');
+          k.rm = true; A.sfx('pickup'); GT.floatText(k.x, k.y, wd.n.toUpperCase() + ' +' + (k.n || 5), '#bfe0ff', 12);
           if (k.rpgSpot) { S.rpgFound = true; toast('Een BAZOOKA! Achter een fabriek in Tilly. Wie laat dat nou slingeren? Gebruik hem op auto\'s. Of op niks. Hij is vooral luid.', 5200); A.sfx('win'); GT.save && GT.save(); }
           else toast((had ? 'Extra munitie: ' : 'Je raapt op: ') + wd.n + ' (+' + (k.n || 5) + ')', 1800);
         }
@@ -1999,7 +1992,7 @@
     }
     S.parts.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.g * 40 * dt; q.life -= dt; });
     S.parts = S.parts.filter((q) => q.life > 0);
-    S.floats.forEach((f) => { f.t += dt; f.y -= 14 * dt; }); S.floats = S.floats.filter((f) => f.t < 1.4);
+    S.floats.forEach((f) => { f.t += dt; f.h += 14 * dt; }); S.floats = S.floats.filter((f) => f.t < 1.4);
     S.shake = Math.max(0, S.shake - dt * 20); S.flash = Math.max(0, S.flash - dt);
     if (GT.gfx3d && GT.r3d && GT.r3d.tpUpdate) GT.r3d.tpUpdate(dt);   // third-person: camerahoek (en daarmee de besturing) volgt je kijkrichting
     const P = pos(), tx = P.x - GT.view.w / 2 + (S.p.car ? Math.cos(S.p.car.ang) * S.p.car.sp * 0.25 : 0), ty = P.y - GT.view.h / 2 + (S.p.car ? Math.sin(S.p.car.ang) * S.p.car.sp * 0.25 : 0) - 6;

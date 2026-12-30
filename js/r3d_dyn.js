@@ -300,6 +300,31 @@
     }
   }
 
+  /* ---------- eigen vakje per poppetje en voertuig ----------
+     Tekenen (alle vlakjes uitrekenen en naar de videokaart sturen) kost veel meer dan verplaatsen. Daarom houdt iedereen zijn laatste vorm vast:
+     dichtbij wordt die elk beeld ververst, verder weg om de paar beelden, geparkeerd bijna nooit. Verplaatsen en draaien gaat wel elk beeld, via de matrix. */
+  const VAK = 16, vakken = new Map(), vrijVak = []; let klad = null, beeldNr = 0, vakN = 0, vakTeken = 0; const kijkF = new THREE.Frustum(), kijkM = new THREE.Matrix4(), kijkS = new THREE.Sphere(), m4a = new THREE.Matrix4(), m4b = new THREE.Matrix4();
+  class Vak {
+    constructor() { this.cap = 0; this.n = 0; this.geo = null; this.mesh = new THREE.Mesh(undefined, solid.mesh.material); this.lijn = new THREE.Mesh(undefined, solid.lijn.material); [this.mesh, this.lijn].forEach((m) => { m.matrixAutoUpdate = false; m.visible = false; R.scene().add(m); }); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.renderOrder = 1; this.lijn.renderOrder = 1.1; }
+    vul(d, r) {
+      const n = d.n; if (n > this.cap) { if (this.geo) this.geo.dispose(); this.cap = Math.ceil(n * 1.25 / 300) * 300; const b = (this.buf = new THREE.InterleavedBuffer(new Float32Array(this.cap * VAK), VAK)); b.setUsage(THREE.DynamicDrawUsage); const g = (this.geo = new THREE.BufferGeometry()); [['position', 3, 0], ['normal', 3, 3], ['color', 3, 6], ['uv', 2, 9], ['hn', 3, 11], ['aux', 2, 14]].forEach((q) => g.setAttribute(q[0], new THREE.InterleavedBufferAttribute(b, q[1], q[2]))); g.boundingSphere = new THREE.Sphere(); this.mesh.geometry = this.lijn.geometry = g; }
+      const a = this.buf.array, P = d.pos, N = d.nor, C = d.col, U = d.uv, H = d.hn, X = d.aux;
+      for (let i = 0, k = 0, p = 0, u = 0; i < n; i++, k += VAK, p += 3, u += 2) { a[k] = P[p]; a[k + 1] = P[p + 1]; a[k + 2] = P[p + 2]; a[k + 3] = N[p]; a[k + 4] = N[p + 1]; a[k + 5] = N[p + 2]; a[k + 6] = C[p]; a[k + 7] = C[p + 1]; a[k + 8] = C[p + 2]; a[k + 9] = U[u]; a[k + 10] = U[u + 1]; a[k + 11] = H[p]; a[k + 12] = H[p + 1]; a[k + 13] = H[p + 2]; a[k + 14] = X[u]; a[k + 15] = X[u + 1]; }
+      if (this.buf.clearUpdateRanges) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, n * VAK); } this.buf.needsUpdate = true; this.n = n; this.geo.setDrawRange(0, n); this.geo.boundingSphere.radius = r;
+    }
+  }
+  /* staat iets (met zijn schaduw) in beeld? */
+  const inBeeld = (x, y, z, r) => { kijkS.center.set(x, y, z); kijkS.radius = r; return kijkF.intersectsSphere(kijkS); };
+  /* teken e op x,y,z met hoek a; fn(d) tekent alles in d; om = om de hoeveel beelden de vorm ververst wordt */
+  function inVak(e, x, y, z, a, r, om, fn) {
+    if (!inBeeld(x, y + 8, z, r + 55)) return;
+    let v = vakken.get(e); if (!v) { v = vrijVak.pop() || new Vak(); v.nr = -99; vakken.set(e, v); }
+    if (beeldNr - v.nr >= om || v.gezien < beeldNr - 1) { klad.reset(); fn(klad); v.vul(klad, r); v.x = x; v.y = y; v.z = z; v.a = a; v.nr = beeldNr - (v.nr === -99 && om > 1 ? (vakken.size % om) : 0); v.geo.boundingSphere.center.set(x, y + 8, z); vakTeken += klad.n; }
+    v.gezien = beeldNr; vakN += v.n; m4a.makeRotationY(v.a - a); m4b.makeTranslation(-v.x, -v.y, -v.z); m4a.multiply(m4b); m4a.elements[12] += x; m4a.elements[13] += y; m4a.elements[14] += z;
+    v.mesh.matrix.copy(m4a); v.lijn.matrix.copy(m4a); v.mesh.matrixWorldNeedsUpdate = v.lijn.matrixWorldNeedsUpdate = true; v.mesh.visible = v.lijn.visible = v.n > 0;
+  }
+  function ruimVakken() { vakken.forEach((v, e) => { if (v.gezien === beeldNr) return; v.mesh.visible = v.lijn.visible = false; if (beeldNr - v.gezien > 90) { vakken.delete(e); vrijVak.push(v); } }); }
+
   /* ---------- opzet ---------- */
   let solid, silh, heroD, fxA, fxB, built = false, faces, fxt;
   function setup() {
@@ -311,7 +336,7 @@
     solid = new Dyn(210000, TN.mat({ map: faces.tex, trap: 'mens', glans: true }), false);
     solid.white = [(wc[0] + wc[2]) / 2, (wc[1] + wc[3]) / 2, (wc[0] + wc[2]) / 2 + 0.0001, (wc[1] + wc[3]) / 2 + 0.0001];
     solid.mesh.castShadow = true; solid.mesh.receiveShadow = true; solid.mesh.renderOrder = 1;
-    sc.add(solid.mesh); line(solid, 1.1);
+    sc.add(solid.mesh); solid.lijn = line(solid, 1.1); klad = new Dyn(60000, solid.mesh.material, false); klad.white = solid.white;
     /* de held en zijn voertuig staan in een eigen mesh die NA het silhouet wordt getekend: het gele silhouet (dezelfde vorm, gestreept) is alleen te zien waar hij achter iets staat */
     heroD = new Dyn(40000, TN.mat({ map: faces.tex, trap: 'mens', glans: true, transparent: true }), false);
     heroD.white = solid.white; heroD.mesh.castShadow = true; heroD.mesh.receiveShadow = true; heroD.mesh.renderOrder = 3.6; sc.add(heroD.mesh); line(heroD, 3.55);
@@ -322,7 +347,7 @@
     fxB.mesh.renderOrder = 4; sc.add(fxB.mesh);
     fxB.glow = null; R.dynFx = { fxB, FUV: (k) => fxt.uv(k) };
     R.CY = Math.cos(52 * PI / 180); R.SY = Math.sin(52 * PI / 180);
-    R.dynStats = () => ({ solid: solid.n, hero: heroD.n, fxA: fxA.n, fxB: fxB.n });
+    R.dynStats = () => ({ solid: solid.n, vak: vakN, getekend: vakTeken, vakken: vakken.size, hero: heroD.n, fxA: fxA.n, fxB: fxB.n });
   }
   const FUV = (k) => fxt.uv(k);
 
@@ -398,14 +423,17 @@
     update(M, night) {
       if (!built) setup();
       const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000 || 0.016); lastT = now;
-      solid.reset(); heroD.reset(); fxA.reset(); fxB.reset();
+      solidN = solid.n + vakN; solid.reset(); heroD.reset(); fxA.reset(); fxB.reset(); beeldNr++; vakN = vakTeken = 0;
+      { const k = R.oog || R.camera(); kijkM.multiplyMatrices(k.projectionMatrix, m4a.copy(k.matrixWorld).invert()); kijkF.setFromProjectionMatrix(kijkM); }
       const cam = R.cam, tpv = R.camTP, vx0 = cam.x - (tpv ? 340 : 280), vx1 = cam.x + (tpv ? 340 : 280), vz0 = cam.z - (tpv ? 340 : 230), vz1 = cam.z + (tpv ? 340 : 260);
       const inV = (x, z) => x > vx0 && x < vx1 && z > vz0 && z < vz1;
       /* detail per persoon en voertuig: dichtbij de camera vol, verder weg of in de drukte minder vlakjes */
       // het budget stuurt zichzelf: komt er te veel in beeld, dan zakt het detail in kleine stappen (telefoon eerder dan laptop)
-      { const doel = R.small ? (R.camMode === 'schuin' ? 36000 : 52000) : 105000, q = solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
+      { const doel = R.small ? (R.camMode === 'schuin' ? 36000 : 52000)  : 80000, q = beeldNr % 8 ? 0.7 : solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
       const ey = R.camera().position, lodP = (x, z) => { if (!tpv) return (R.camMode === 'schuin' ? 0.66 : 0.58) * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 60 ? 0.95 : a < 120 ? 0.62 : 0.45) * PLOD; };
       const lodC = (x, z) => { if (!tpv) return 0.72 * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 110 ? 1 : a < 200 ? 0.7 : 0.5) * PLOD; };
+      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !c.siren && !(c.fire > 0)) return 40; return (tpv ? (a < 90 ? 1 : a < 170 ? 2 : 4) : 2) + traag; };
+      const omP = (e) => { if (e.hitT > 0) return 1; const a = Math.hypot(e.x - ey.x, e.y - ey.z); return (tpv ? (a < 75 ? 1 : a < 140 ? 2 : 4) : e.atkT > 0 ? 1 : 2) + traag; };
       const pl = S.p, drawnPlayer = pl && !pl.car;
       R.pickEntities = []; // voor debug
       /* bandensporen (vlakke donkere streepjes op de grond; vervagen na ~24 s) */
@@ -426,7 +454,8 @@
         const gr = R.ondergrond(M, c), gy = gr.y, o = { gr, x: c.x, y: gy, z: c.y, flash: c.hitT > 0 && Math.floor(c.hitT * 40) % 2, brake: c._brake };
         const HV = GT.CARS[c.type].hover;
         if (HV) o.y = gy + 3.2 + Math.sin(S.time * 4.2 + c.id) * 0.45;
-        const dC = c.driver === 'player' ? heroD : solid; dC.k = c.driver === 'player' ? 1 : lodC(c.x, c.y); car(dC, c, o); dC.k = 1;
+        const zelf = c.driver === 'player', teken = []; const doe = (fn) => { if (zelf) fn(heroD); else teken.push(fn); };
+        doe((dC) => { dC.k = zelf ? 1 : lodC(c.x, c.y); car(dC, c, o); dC.k = 1; });
 const ZP = R.zitplek[c.type];
         if (ZP && !c.wreck && (c.driver || GT.CARS[c.type].scoot)) {   // open voertuig: de bestuurder zit zichtbaar op zijn plek (speler = de held zelf, AI = eigen personage)
           let lk = c.driver === 'player' ? playerLook() : c.rider || (GT.CARS[c.type].scoot ? null : RIJDER);
@@ -441,9 +470,10 @@ const ZP = R.zitplek[c.type];
             c._zw = Math.max(0, Math.min(1, (c._zw || 0) + (wv ? dt : -dt) * 4)); if (c._zw > 0) so.wave = c._zw;   // arm gaat vloeiend omhoog en weer terug naar het stuur
             if (c.driver === 'player' && S.p.atkT > 0) so.angry = 1;
             if (c.bark && c.bark.t > 0) so.praat = 1;
-            dC.k = c.driver === 'player' ? 1 : lodP(c.x, c.y); person(dC, prep(lk), so); dC.k = 1;
+            doe((dC) => { dC.k = zelf ? 1 : lodP(c.x, c.y); person(dC, prep(lk), so); dC.k = 1; });
           }
         }
+        if (!zelf) inVak(c, o.x, o.y, o.z, c.ang, GT.CARS[c.type].l / 2 + 16, omC(c), (d) => teken.forEach((f) => f(d)));
         if (c.tow) towBar(c.driver === 'player' ? heroD : solid, c, o.y);
         if (HV && !c.wreck) { // stofkussen/spray onder de hovercraft en rook uit de ramen van de verrookte variant
           const cs0 = Math.cos(c.ang), sn0 = Math.sin(c.ang), spd = Math.min(1, Math.abs(c.sp) / 150);
@@ -549,7 +579,7 @@ const ZP = R.zitplek[c.type];
         o.ph = e.anim * PI; o.amp = r.amp; o.rate = r.rate; o.turn = r.turn || 0; o.id = e.id || 0; o.air = isP && e.z - (e.gz || 0) > 0.6 ? 1 : 0;
 if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.max(0, Math.min(1, e.atkT / 0.12)); }
         if (e.bark && e.bark.t > 0 && !o.scared && !o.angry) o.praat = 1;
-        const D = isP ? heroD : solid; D.k = isP ? (R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1) : lodP(e.x, e.y); person(D, q, o); D.k = 1;
+        if (isP) { heroD.k = R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1; person(heroD, q, o); heroD.k = 1; } else inVak(e, o.x, o.y, o.z, o.ang, 26, omP(e), (d) => { d.k = lodP(e.x, e.y); person(d, q, o); d.k = 1; });
       };
       for (const e of S.peds) { if (!inV(e.x, e.y)) continue; drawPed(e, e.look, false, e.hitT > 0 && Math.floor(e.hitT * 40) % 2); }
       if (drawnPlayer) { const look = playerLook(); drawPed(pl, look, true, pl.hurtT > 0 && Math.floor(pl.hurtT * 30) % 2); }
@@ -642,31 +672,36 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
         const rise = q.g ? (1 - a) * 6 : 0;
         fxB.sprite(q.x, 7 + rise, q.y + 6, s, s, FUV('white'), cl, a);
       }
-      if (S.water && S.water.length) for (const q of S.water) { const f = GT.clamp(q.h / 14, 0.55, 1); fxB.sprite(q.x, q.h, q.y + 6, q.s * 1.5, q.s * 1.5, FUV('white'), [0.72, 0.89, 1], 0.55 + 0.4 * f); }
+      if (S.water && S.water.length) {   // straal uit de brandkraan: fijne blokjes, lichte kern met schuimkoppen, langgerekt zolang ze snel gaan
+        for (const q of S.water) {
+          const gy = gh(M, q.x, q.y), v = Math.min(1, Math.abs(q.vh) / 110), kern = 1 - (q.w == null ? 1 : q.w), c = kern > 0.6 ? [0.94, 0.99, 1] : q.vh < 12 && q.vh > -60 ? [0.86, 0.96, 1] : [0.5 + 0.2 * kern, 0.78 + 0.1 * kern, 0.98];
+          fxB.sprite(q.x, gy + q.h, q.y, q.s * (1.25 - 0.35 * v), q.s * (1.1 + 1.9 * v), FUV('white'), c, 0.92);
+        }
+        for (const h of (M._sprays || [])) { const gy = gh(M, h.x, h.y), a = Math.min(1, (S.time - h.t0) / 3), r = 10 + 14 * a; if (!inV(h.x, h.y)) continue; fxB.flat(h.x, gy + 0.24, h.y, 0.4, r * 2, r * 1.7, FUV('shadow'), [0.38, 0.66, 0.86], 0.6 * a); fxB.flat(h.x, gy + 0.27, h.y, 1.9, r * 1.3, r * 1.1, FUV('shadow'), [0.72, 0.9, 1], 0.45 * a); }
+      }
       if (R.scene3 && R.scene3.dyn) R.scene3.dyn(solid, fxB, M, night, inV);   // bewegende dingen die bij de omgeving horen (draaiend spit, rook)
-      solidN = solid.n; solid.commit(); heroD.commit(); fxA.commit(); fxB.commit();
+      ruimVakken(); solid.commit(); heroD.commit(); fxA.commit(); fxB.commit();
     },
     /* tekst-overlay op dezelfde lage resolutie */
     overlay(ctx) {
       const M = S.M, text = (str, x, y, col, sc) => { GT.font.draw(ctx, str, x + sc, y + sc, '#1c1424', sc); GT.font.draw(ctx, str, x, y, col, sc); };
-      const bubble = (e, str, x, y) => {
-        const sc = 2, w = GT.font.width(str, sc) + 10, bx = Math.round(x - w / 2), by = Math.round(y - 22);
-        ctx.fillStyle = '#1c1424'; ctx.fillRect(bx - 2, by - 2, w + 4, 18); ctx.fillStyle = '#fffbe8'; ctx.fillRect(bx, by, w, 14); ctx.fillRect(Math.round(x) - 2, by + 14, 4, 4);
-        GT.font.draw(ctx, str, bx + 5, by + 2, '#1c1424', sc);
-      };
-      for (const e of S.peds.concat(S.p && !S.p.car ? [S.p] : [])) {
-        if (!e.bark || e.dead) continue;
-        const p = R.project(e.x, gh(M, e.x, e.y) + 18, e.y); if (p[0] < -50 || p[0] > R.size().w + 50) continue;
-        bubble(e, e.bark.text, p[0], p[1]);
-      }
-      for (const c of S.cars) {   // tekstballon bij de bestuurder van een scooter/scootmobiel (bekende gezichten)
-        if (!c.bark || c.wreck) continue;
-        const p = R.project(c.x, gh(M, c.x, c.y) + 20, c.y); if (p[0] < -50 || p[0] > R.size().w + 50) continue;
-        bubble(c, c.bark.text, p[0], p[1]);
-      }
-      for (const f of S.floats) {
-        const p = R.project(f.x, 0, f.y); ctx.globalAlpha = GT.clamp(1.4 - f.t, 0, 1);
-        const w = GT.font.width(f.text, 2); text(f.text, Math.round(p[0] - w / 2), Math.round(p[1]), f.col, 2);
+      /* Een tekst hoort bij iemand die je ziet. Staat er een gebouw tussen, of is hij te ver weg, dan geen tekst. En nooit twee teksten over elkaar:
+         wie het dichtst bij de camera staat gaat voor, de rest schuift erboven of wacht even. */
+      const cam = R.camera().position, sz0 = R.size(), bezet = [], L = [], TT = GT.TL, vol = (x, z) => { if (M.hit) return M.hit(x, z, true); const a = Math.floor(x / T), b = Math.floor(z / T); return a >= 0 && b >= 0 && a < M.w && b < M.h && M.solid[b * M.w + a] === 1 && M.tiles[b * M.w + a] !== TT.WATER; };
+      const zicht = (x, y, z) => { const dx = cam.x - x, dy = cam.y - y, dz = cam.z - z, l = Math.hypot(dx, dz), n = Math.ceil(l / 5); for (let i = 1; i < n; i++) { const t = i / n, h = y + dy * t; if (h > 30) break; if (vol(x + dx * t, z + dz * t) && i > 1) return false; } return true; };
+      const zet = (k, x, y, z, str, col, al, ver) => { const d = Math.hypot(x - cam.x, z - cam.z); if (R.camTP && d > ver) return; const p = R.project(x, y, z); if (p[2] > 1 || p[0] < -20 || p[0] > sz0.w + 20 || p[1] < 0 || p[1] > sz0.h + 20) return; if (!zicht(x, y, z)) return; L.push({ k, x: p[0], y: p[1], str, col, al, d }); };
+      for (const e of S.peds.concat(S.p && !S.p.car ? [S.p] : [])) if (e.bark && !e.dead) zet('b', e.x, gh(M, e.x, e.y) + 18, e.y, e.bark.text, null, 1, 230);
+      for (const c of S.cars) if (c.bark && !c.wreck) zet('b', c.x, gh(M, c.x, c.y) + 20, c.y, c.bark.text, null, 1, 230);   // tekstballon bij de bestuurder van een scooter/scootmobiel (bekende gezichten)
+      for (const f of S.floats) zet('f', f.x, gh(M, f.x, f.y) + (f.h || 0), f.y, f.text, f.col, GT.clamp(1.4 - f.t, 0, 1), 200);
+      L.sort((a, b) => a.d - b.d);
+      for (const q of L) {
+        const w = GT.font.width(q.str, 2) + (q.k === 'b' ? 14 : 4), h = q.k === 'b' ? 22 : 14; let y = q.k === 'b' ? q.y - 24 : q.y - 2, ok = false;
+        for (let i = 0; i < 3 && !ok; i++) { const r = bezet.find((o) => Math.abs(o.x - q.x) < (o.w + w) / 2 && y < o.y + o.h && y + h > o.y); if (r) y = r.y - h - 1; else ok = true; }
+        if (!ok || y < 0) continue; bezet.push({ x: q.x, y, w, h }); ctx.globalAlpha = q.al;
+        if (q.k === 'f') { text(q.str, Math.round(q.x - w / 2 + 2), Math.round(y + 2), q.col, 2); continue; }
+        const bx = Math.round(q.x - w / 2 + 2), by = Math.round(y + 2), bw = w - 4;
+        ctx.fillStyle = '#1c1424'; ctx.fillRect(bx - 2, by - 2, bw + 4, 18); ctx.fillStyle = '#fffbe8'; ctx.fillRect(bx, by, bw, 14); if (y > q.y - 40) ctx.fillRect(Math.round(q.x) - 2, by + 14, 4, 4);
+        GT.font.draw(ctx, q.str, bx + 5, by + 2, '#1c1424', 2);
       }
       ctx.globalAlpha = 1;
       if (S.flash > 0) { const sz = R.size(); ctx.fillStyle = 'rgba(255,240,200,' + Math.min(0.5, S.flash * 2) + ')'; ctx.fillRect(0, 0, sz.w, sz.h); }

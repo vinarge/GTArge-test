@@ -99,9 +99,10 @@
     const px = (p) => spline(p.map((q) => [q[0] * T, q[1] * T]), true, 10).map((q) => [q[0], q[1]]);
     (D.zones || []).forEach((z) => M.zones.push({ soort: z.soort, p: z.recht ? z.p.map((q) => [q[0] * T, q[1] * T]) : px(z.p) }));
     (D.water || []).forEach((p) => M.water.push(px(p)));
-    const ZT = { park: TL.GRASS, zand: TL.SAND, plein: TL.BRICK, parkeer: TL.ASPH, akker: TL.GRASS };
+    const ZT = { park: TL.GRASS, zand: TL.SAND, plein: TL.BRICK, parkeer: TL.ASPH, akker: TL.GRASS, stad: TL.WALK, fabriek: TL.SAND, kade: TL.WALK };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) M.zones.forEach((z) => { if (GT.inVlak(x * T + 8, y * T + 8, z.p)) M.tiles[I(x, y)] = ZT[z.soort]; });
-    M.zoneOp = (x, z) => { let s = null; M.zones.forEach((q) => { if (GT.inVlak(x, z, q.p)) s = q.soort; }); return s; };
+    M.zoneOp = (x, z) => { let s = null; M.zones.forEach((q) => { if (q.soort !== 'stad' && GT.inVlak(x, z, q.p)) s = q.soort; }); return s; };
+    M.inStad = (x, z) => M.zones.some((q) => q.soort === 'stad' && GT.inVlak(x, z, q.p));   // bestraat stadsgebied: hier staan panden in plaats van vrijstaande huizen
     M.water.forEach((p) => { for (let j = 0; j < hh; j++) for (let i = 0; i < hw; i++) if (GT.inVlak(i * C4 + 2, j * C4 + 2, p) && M.veld(i * C4 + 2, j * C4 + 2) > RAND) hit[j * hw + i] = 4; });
 
     /* bezette plekken: hier komt niets meer bij */
@@ -116,7 +117,8 @@
       for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const p = B.lok(o, -o.w / 2 + o.w * i / nx, -o.d * j / nz); if (p[0] < 22 || p[1] < 22 || p[0] > W - 22 || p[1] > H - 22) return false; if (M.veld(p[0], p[1]) < (j === 0 ? 40 : 41) || nat(p[0], p[1], 10) || !B.vrij(p[0], p[1], 0) || inGeb(p[0], p[1], m)) return false; if (!zoneMag && M.zoneOp(p[0], p[1])) return false; }
       return !M.gebouwen.some((b) => { for (const c of [[-1, 0], [1, 0], [1, 1], [-1, 1], [0, 0.5]]) { const p = B.lok(b, c[0] * b.w / 2, -b.d * c[1]), dx = p[0] - o.x, dz = p[1] - o.z, u = dx * Math.cos(o.a) + dz * Math.sin(o.a), v = -dx * Math.sin(o.a) + dz * Math.cos(o.a); if (Math.abs(u) < o.w / 2 + m && v > -o.d - m && v < m) return true; } return false; });
     };
-    B.zet = function (o) { M.gebouwen.push(o); B.blok(o.x, o.z, o.a, -o.w / 2 - 1, -o.d - 1, o.w / 2 + 1, 1, 2); M.blds.push({ x: o.x, y: o.z, a: o.a, w: o.w, d: o.d, poi: o.id || null }); return o; };
+    B.zet = function (o) { M.gebouwen.push(o); if (o.soort === 'huis') B.blok(o.x, o.z, o.a, -o.w / 2 - 5, -o.d - 6, o.w / 2 + 5, 6, 1); else if (o.id === 'crackschuur') B.blok(o.x, o.z, o.a, -o.w / 2 - 2, -o.d - 2, o.w / 2 + 2, 4, 1);   /* ruimte onder de dakrand: geen hoofden door het dak */
+      B.blok(o.x, o.z, o.a, -o.w / 2 - 1, -o.d - 1, o.w / 2 + 1, 1, 2); M.blds.push({ x: o.x, y: o.z, a: o.a, w: o.w, d: o.d, poi: o.id || null }); return o; };
     /* plaats langs de weg: q = punt van een lijn, s = kant, uit = afstand gevel tot hart */
     B.gevel = (q, s, uit) => ({ x: q[0] + q[2] * s * uit, z: q[1] + q[3] * s * uit, a: Math.atan2(q[2] * s, -q[3] * s) });
     const kand = []; N.edges.forEach((e) => { const ta = e.a.ends.find((q) => q.e === e && q.start).trim, tb = e.b.ends.find((q) => q.e === e && !q.start).trim; e.pts.forEach((p, i) => { const s = p[4] - e.pts[0][4]; if (i % 2 || e.eind === e.a && s < 90 || e.eind === e.b && s > e.len - 90) return; kand.push({ p, e, s, vrij: s > ta * 0.8 && s < e.len - tb * 0.8 }); }); }); B.kand = kand;
@@ -145,11 +147,24 @@
     if (D.naPois) D.naPois(B);
 
     /* ---- woonhuizen langs alle wegen; aan de zuidkant lage bungalows zodat de straat zichtbaar blijft ---- */
+    /* ---- stadspanden (Tilly, Eindje): aaneengesloten rijen langs de stoep; aan de zuidkant laag zodat de straat zichtbaar blijft ---- */
+    const Pd = D.panden;
+    if (Pd) [0, 1].forEach((ronde) => N.edges.forEach((e) => [1, -1].forEach((s) => {   // tweede ronde vult de gaten met smalle panden
+      let last = -1e9, mt = 0; const maat = () => ronde ? [56, 56, 56] : [rr(108, 136), rr(80, 96), 56]; let mm = maat(); kand.filter((q) => q.e === e && q.vrij).forEach((q) => {
+        const zuid = q.p[3] * s > 0.45; if (last < -1e8) last = q.s - 30; while (mt < 2 && q.s - last > mm[mt] / 2 + 34) mt++;   // past de grote maat hier niet, dan een kleinere
+        if (!ronde && q.s - last < mm[mt] / 2 + 5) return;
+        for (const bw of [mm[mt]]) {
+          const o = Object.assign(B.gevel(q.p, s, 43), { w: bw, d: zuid ? 44 : rr(50, 58), soort: 'pand', laag: zuid }); if (!M.inStad(o.x, o.z) || !B.past(o, 3)) continue;
+          const u = []; for (let i = 0; i < 6; i++) u.push({ wall: pk(Pd.muur), roof: pk(Pd.dak), deur: pk(Pd.accent), v: (rnd() * 12) | 0, t: (rnd() * 4) | 0 });
+          o.key = { flat: rnd() > (Pd.rij == null ? 0.72 : Pd.rij), v: 2 + ((rnd() * 3) | 0), wall: pk(Pd.muur), roof: pk(Pd.dak), accent: pk(Pd.accent), u }; o.uit = 43; B.zet(o); last = q.s + bw * 0.5; mt = 0; mm = maat(); if (D.naPand) D.naPand(B, o); return;
+        }
+      });
+    })));
     const Hs = D.huizen;
     if (Hs) N.edges.forEach((e) => [1, -1].forEach((s) => {
       let last = -1e9; kand.filter((q) => q.e === e && q.vrij).forEach((q) => {
         if (q.s - last < 0) return; const zuid = q.p[3] * s > 0.45, bw = zuid ? rr(66, 88) : rr(62, 82), bd = zuid ? rr(36, 42) : rr(44, 52), uit = (zuid ? 64 : 60) + rr(0, 12), o = Object.assign(B.gevel(q.p, s, uit), { w: bw, d: bd, soort: 'huis', laag: zuid, vrijst: true });
-        if (rnd() < (Hs.gat || 0.12)) { last = q.s + 50; return; }
+        if (M.inStad(o.x, o.z)) return; if (rnd() < (Hs.gat || 0.12)) { last = q.s + 50; return; }
         if (!B.past(o, 12)) return;
         o.key = { wall: pk(Hs.muur), roof: pk(Hs.dak), doorCol: pk(['#c8402a', '#2f6d9b', '#6a4a2a', '#3a7a5a', '#e0a030']), shutters: rnd() > 0.45 ? pk(['#3a7a5a', '#9a4a4a', '#3a5a9a', '#7a4a5a']) : null }; o.dx = Math.round(rr(-1, 1) * 9); o.uit = uit; B.zet(o); last = q.s + bw * 0.6;
         if (D.naHuis) D.naHuis(B, o, q);
@@ -163,10 +178,10 @@
     N.edges.forEach((e, ei) => {
       const ta = e.a.ends.find((q) => q.e === e && q.start).trim, tb = e.b.ends.find((q) => q.e === e && !q.start).trim, len = e.len; let last = null;
       const kPaal = N.op(e, len / 2)[3] < 0 ? 1 : -1;   // palen aan de noordkant
-      for (let s = ta + 10; s < len - tb - 6; s += 78) { const q = schuif(e, s, kPaal * 33.2, ta + 6, len - tb - 6); if (!q) continue; if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 26) continue; if (q[0] < 12 || q[1] < 12 || q[0] > W - 12 || q[1] > H - 12 || !B.vrij(q[0], q[1], -6) || Math.abs(M.road(q[0], q[1]) + 2.8) > 1.5) { last = null; continue; } const a = Math.atan2(q[2][2], -q[2][3]) + (kPaal > 0 ? 0 : PI); B.prop('pole', q[0], q[1], a, 2.2); if (last) M.draden.push([last, [q[0], q[1], a]]); last = [q[0], q[1], a]; }
-      for (let s = ta + 48, k = ei % 2; s < len - tb - 6; s += 118, k ^= 1) { const sd = k ? kPaal : -kPaal, q = schuif(e, s, sd * 32.4, ta + 6, len - tb - 6); if (!q || q[0] < 20 || q[1] < 20 || q[0] > W - 20 || q[1] > H - 20 || !B.vrij(q[0], q[1], -4) || Math.abs(M.road(q[0], q[1]) + 3.6) > 1.5 || !B.kan(q[0], q[1], 5) && !B.vrij(q[0], q[1], -20)) continue; if (M.hit(q[0], q[1])) continue; B.prop(D.lamp || 'light', q[0], q[1], Math.atan2(q[2][2] * sd, -q[2][3] * sd), 2.2); }
+      for (let s = ta + 10; s < len - tb - 6; s += 78) { const q = schuif(e, s, kPaal * 33.2, ta + 6, len - tb - 6); if (!q) continue; if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 26) continue; if (q[0] < 12 || q[1] < 12 || q[0] > W - 12 || q[1] > H - 12 || !B.vrij(q[0], q[1], -6) || Math.abs(M.road(q[0], q[1]) + 2.8) > 1.5) { last = null; continue; } const a = Math.atan2(q[2][2], -q[2][3]) + (kPaal > 0 ? 0 : PI); B.prop('pole', q[0], q[1], a, 3.4); if (last) M.draden.push([last, [q[0], q[1], a]]); last = [q[0], q[1], a]; }
+      for (let s = ta + 48, k = ei % 2; s < len - tb - 6; s += 118, k ^= 1) { const sd = k ? kPaal : -kPaal, q = schuif(e, s, sd * 32.4, ta + 6, len - tb - 6); if (!q || q[0] < 20 || q[1] < 20 || q[0] > W - 20 || q[1] > H - 20 || !B.vrij(q[0], q[1], -4) || Math.abs(M.road(q[0], q[1]) + 3.6) > 1.5 || !B.kan(q[0], q[1], 5) && !B.vrij(q[0], q[1], -20)) continue; if (M.hit(q[0], q[1])) continue; B.prop(D.lamp || 'light', q[0], q[1], Math.atan2(q[2][2] * sd, -q[2][3] * sd), 3.2); }
       if (len > 170 && ei % 2 === 0) { const q = langs(e, ta + 26, -kPaal * 32); if (q[0] > 20 && q[1] > 20 && !M.hit(q[0], q[1]) && !M.statics.some((h) => h.kind === 'hydrant' && Math.hypot(h.x - q[0], h.y - q[1]) < 90)) B.prop('hydrant', q[0], q[1], 0, 3); }
-      [[e.a, ta, 1], [e.b, len - tb, -1]].forEach((z) => { if (z[0].dood || (z[0].ends.length === 3 && ei % 2)) return; const q = langs(e, z[1] + z[2] * 2, z[2] * -32); if (!M.hit(q[0], q[1]) && !voorPui(q[0], q[1])) B.prop('stop', q[0], q[1], Math.atan2(-q[2][3] * -z[2], q[2][2] * -z[2]) + PI / 2, 2, { rx: q[2][3] * z[2], rz: -q[2][2] * z[2] }); });
+      [[e.a, ta, 1], [e.b, len - tb, -1]].forEach((z) => { if (z[0].dood || (z[0].ends.length === 3 && ei % 2)) return; const q = langs(e, z[1] + z[2] * 2, z[2] * -32); if (!M.hit(q[0], q[1]) && !voorPui(q[0], q[1])) B.prop('stop', q[0], q[1], Math.atan2(-q[2][3] * -z[2], q[2][2] * -z[2]) + PI / 2, 3.2, { rx: q[2][3] * z[2], rz: -q[2][2] * z[2] }); });
     });
     if (D.extra) D.extra(B);
 
@@ -192,14 +207,41 @@
   /* dichtstbijzijnde plek waar je kunt staan: geen weg, geen muur, geen water */
   GT.vrijePlek = function (M, x, y, r0) { for (let r = 0; r < 160; r += 6) for (let k = 0; k < (r ? 14 : 1); k++) { const a = k / 14 * 6.283, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; let ok = X > 20 && Y > 20 && X < M.pw - 20 && Y < M.ph - 20 && M.road(X, Y) > 2; for (let q = 0; q < 8 && ok; q++) if (M.hit(X + Math.cos(q * 0.785) * (r0 || 9), Y + Math.sin(q * 0.785) * (r0 || 9))) ok = false; if (ok) return [X, Y]; } return [x, y]; };
 
-  /* minikaart uit het wegennet: 4 beeldpunten per tegel */
+  /* landkaart in dezelfde tekenstijl als de 3D-wereld: egale kleuren met een schaduwtint, inktlijnen, daken, boomkruinen en luifels. 12 beeldpunten per tegel. */
   GT.miniKaart = function (M) {
-    const F = 4, c = document.createElement('canvas'); c.width = M.w * F; c.height = M.h * F; const g = c.getContext('2d'), s = F / T; g.scale(s, s);
-    const vl = (p, k) => { g.fillStyle = k; g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); g.fill(); };
-    g.fillStyle = '#5f9a3a'; g.fillRect(0, 0, M.pw, M.ph); const ZK = { park: '#6fb04a', zand: '#e8d49b', plein: '#b4684a', parkeer: '#6a6672', akker: '#8aa84a' };
-    M.zones.forEach((z) => vl(z.p, ZK[z.soort])); M.water.forEach((p) => vl(p, '#2f8f9f'));
-    g.lineCap = g.lineJoin = 'round'; for (const [b, k] of [[RAND * 2, '#c9b99c'], [HALF * 2, '#58535f']]) { g.strokeStyle = k; g.lineWidth = b; M.net.lines.forEach((L) => { g.beginPath(); L.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }); }
-    M.blds.forEach((b) => { g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillStyle = b.poi === 'garagebox' ? '#7fa8e8' : b.poi && GT.SHOPS[b.poi] ? '#e8a23a' : '#b86a58'; g.fillRect(-b.w / 2, -b.d, b.w, b.d); g.restore(); });
+    const F = 12, INK = '#1c1424', c = document.createElement('canvas'); c.width = M.w * F; c.height = M.h * F; const g = c.getContext('2d'), s = F / T; g.scale(s, s);
+    const W = M.w * T, H = M.h * T, pad = (p) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); };
+    const vl = (p, k, r) => { pad(p); g.closePath(); if (r) { g.strokeStyle = INK; g.lineWidth = r; g.stroke(); } g.fillStyle = k; g.fill(); };
+    let zaad = 7; const rnd = () => { zaad = (zaad * 16807) % 2147483647; return zaad / 2147483647; };
+    g.lineCap = g.lineJoin = 'round'; g.fillStyle = '#7cc04c'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#6db043'; for (let n = 0; n < W * H / 9000; n++) { const x = rnd() * W, y = rnd() * H, r = 14 + rnd() * 30; g.beginPath(); g.ellipse(x, y, r, r * 0.55, rnd() * 3, 0, 7); g.fill(); }
+    const golf = (doe) => { g.save(); doe(); g.clip(); g.strokeStyle = '#8fe0e4'; g.lineWidth = 3; for (let n = 0; n < W * H / 5000; n++) { const x = rnd() * W, y = rnd() * H; g.beginPath(); g.arc(x, y, 9, 0.5, 2.6); g.stroke(); } g.restore(); };
+    if (M.net) {
+      const ZK = { stad: '#e2d5bd', fabriek: '#c9b08a', kade: '#cfc6b8', park: '#8ed05a', zand: '#f2dc9c', plein: '#d98a62', parkeer: '#75707f', akker: '#a9b850' };
+      M.zones.forEach((z) => vl(z.p, ZK[z.soort] || '#8ed05a', z.soort === 'park' ? 0 : 5));
+      M.water.forEach((p) => { if (!M.C.gracht) vl(p, '#e9d9a4', 20); vl(p, '#35a9b8', 5); golf(() => { pad(p); g.closePath(); }); });
+      const lijn = (b, k, st) => { g.strokeStyle = k; g.lineWidth = b; g.setLineDash(st || []); M.net.lines.forEach((L) => { pad(L); g.stroke(); }); g.setLineDash([]); };
+      lijn(RAND * 2 + 7, INK); lijn(RAND * 2, '#ead9b4'); lijn(HALF * 2 + 5, INK); lijn(HALF * 2, '#5d5768'); g.lineCap = 'butt'; lijn(3.4, '#ffe9a8', [14, 13]); g.lineCap = 'round';
+    } else {   // tussenversie voor steden die nog op tegels staan
+      const K = (t) => (t === TL.ROAD ? '#5d5768' : t === TL.WALK ? '#ead9b4' : t === TL.SAND ? '#f2dc9c' : t === TL.WATER ? '#35a9b8' : t === TL.BRICK ? '#d98a62' : t === TL.ASPH ? '#75707f' : null), tl = (x, y) => (x < 0 || y < 0 || x >= M.w || y >= M.h ? -1 : M.tiles[y * M.w + x]);
+      for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) { const k = K(tl(x, y)); if (k) { g.fillStyle = k; g.fillRect(x * T, y * T, T + 0.5, T + 0.5); } }
+      g.strokeStyle = INK; g.lineWidth = 3.5; g.beginPath(); for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) { const t = tl(x, y), r = tl(x + 1, y), o = tl(x, y + 1); if (r >= 0 && K(r) !== K(t)) { g.moveTo((x + 1) * T, y * T); g.lineTo((x + 1) * T, (y + 1) * T); } if (o >= 0 && K(o) !== K(t)) { g.moveTo(x * T, (y + 1) * T); g.lineTo((x + 1) * T, (y + 1) * T); } } g.stroke();
+      golf(() => { g.beginPath(); for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (tl(x, y) === TL.WATER) g.rect(x * T, y * T, T, T); });
+    }
+    /* bomen: kruin met schaduwkant */
+    const bm = []; M.statics.forEach((q) => { if (q.k === 't') bm.push([q.x, q.y, 11 + (q.x * 7 + q.y * 3) % 5]); });
+    [[2.5, 3.5, 2.6, INK], [0, 0, 0, '#3f8f3a'], [-2.4, -2.6, -3.6, '#62b844']].forEach((q) => { g.fillStyle = q[3]; g.beginPath(); bm.forEach((b) => { g.moveTo(b[0] + q[0] + b[2] + q[2], b[1] + q[1]); g.arc(b[0] + q[0], b[1] + q[1], b[2] + q[2], 0, 7); }); g.fill(); });
+    /* gebouwen: slagschaduw, dak in twee tinten, winkels met een gestreepte luifel aan de straatkant */
+    const lijst = M.net ? M.gebouwen.map((b) => ({ x: b.x, y: b.z != null ? b.z : b.y, a: b.a || 0, w: b.w, d: b.d, poi: b.id, dak: b.key && b.key.roof })) : M.blds.map((b) => ({ x: (b.bx + b.bw / 2) * T, y: (b.by + b.bh) * T, a: 0, w: b.bw * T, d: b.bh * T, poi: b.poi, dak: b.key && b.key.roof }));
+    const doos = (b, m, k) => { g.fillStyle = k; g.fillRect(-b.w / 2 - m, -b.d - m, b.w + m * 2, b.d + m * 2); };
+    const DAK = ['#c8553f', '#a8483c', '#d9784a', '#8a5a6a'];
+    lijst.forEach((b) => { g.save(); g.translate(b.x + 6, b.y + 8); g.rotate(b.a); doos(b, 2, 'rgba(28,20,36,.42)'); g.restore(); });
+    lijst.forEach((b, i) => {
+      g.save(); g.translate(b.x, b.y); g.rotate(b.a); const wk = b.poi && GT.SHOPS[b.poi], k = b.poi === 'garagebox' ? '#7fa8e8' : wk ? '#ffb23e' : typeof b.dak === 'string' && b.dak[0] === '#' ? b.dak : DAK[i % 4];
+      doos(b, 3, INK); doos(b, 0, k); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-b.w / 2, -b.d, b.w, b.d * 0.46); g.fillStyle = INK; g.fillRect(-b.w / 2, -b.d * 0.54 - 1.2, b.w, 2.4);
+      if (wk) { const n = Math.max(4, Math.round(b.w / 9)), q = b.w / n; g.fillStyle = INK; g.fillRect(-b.w / 2 - 3, -9, b.w + 6, 15); for (let z = 0; z < n; z++) { g.fillStyle = z % 2 ? '#fff6e0' : '#e8483a'; g.fillRect(-b.w / 2 + z * q, -6.5, q + 0.3, 10); } }
+      g.restore();
+    });
     c.schaal = F; return c;
   };
 })();

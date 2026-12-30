@@ -51,6 +51,7 @@
   };
 
   R.buildWorld = function (M) {
+    M.daken = [];   // luifels, afdaken, parasols en boomkruinen waar je onderdoor loopt
     const MT = R.materials(), group = new THREE.Group(), chunks = new Map(), signs = R.tex.signs(), signGeo = new Geo(), litGeo = new Geo(), lamps = [], hyd = [], rnd = GT.seeded(M.C.seed || 7);
     const G = (mat, x, z) => { const k = Math.floor(x / CHK) + ',' + Math.floor(z / CHK); let c = chunks.get(k); if (!c) { c = {}; chunks.set(k, c); } return c[mat] || (c[mat] = new Geo()); };
     const rr = (a, b) => a + rnd() * (b - a), pick = (a) => a[(rnd() * a.length) | 0];
@@ -92,7 +93,7 @@
 
     /* ===== eettent Gekke Ahmet ===== */
     function eettent(b) {
-      const k = b.key, xf = [b.x, 0, b.z, b.a], g = G('big', b.x, b.z), s = G('small', b.x, b.z), d = G('deco', b.x, b.z), W = 40, D = 58, H = 26;
+      const k = b.key, xf = [b.x, 0, b.z, b.a], g = G('big', b.x, b.z), s = G('small', b.x, b.z), d = G('deco', b.x, b.z), W = 40, D = 58, H = 30;
       const muur = hx(k.wall), dak = hx(k.roof), luif = hx(k.awning), geel = hx(k.signCol), saus = hx('#e2261a');
       // plein ervoor
       d.at(...xf); { const z0 = -4, z1 = 27; d.quad([-W - 8, 0.09, z1], [W + 8, 0.09, z1], [W + 8, 0.09, z0], [-W - 8, 0.09, z0], hx('#d98b5f')); for (let x = -W - 8; x < W + 8; x += 8) for (let z = z0; z < z1; z += 7.75) if ((Math.round((x + W + 8) / 8) + Math.round((z - z0) / 7.75)) % 2) d.quad([x, 0.11, z + 7.75], [x + 8, 0.11, z + 7.75], [x + 8, 0.11, z], [x, 0.11, z], hx('#cf7a4d')); }
@@ -104,7 +105,7 @@
       // teringhete saus loopt over de dakrand
       { const n = 17; d.at(...xf); for (let i = 0; i < n; i++) { const w = (2 * W + 1) / n, x = -W - 0.5 + i * w, l = [2.6, 6.2, 3.4, 4.6, 7.4, 2.9, 5.2][(i * 5) % 7], z = 2.95, r = w * 0.42, cx = x + w / 2; d.quad([cx - w / 2, H + 1.6, z], [cx + w / 2, H + 1.6, z], [cx + w / 2, H + 3, z], [cx - w / 2, H + 3, z], saus); d.quad([cx - r, H + 1.7 - l, z], [cx + r, H + 1.7 - l, z], [cx + r, H + 1.8, z], [cx - r, H + 1.8, z], saus); for (let q = 0; q < 6; q++) { const a0 = PI + q / 6 * PI, a1 = PI + (q + 1) / 6 * PI; d.tri([cx, H + 1.72 - l, z], [cx + Math.cos(a0) * r, H + 1.72 - l + Math.sin(a0) * r, z], [cx + Math.cos(a1) * r, H + 1.72 - l + Math.sin(a1) * r, z], saus); } d.quad([cx - r * 0.55, H + 1.8 - l, z + 0.06], [cx - r * 0.2, H + 1.8 - l, z + 0.06], [cx - r * 0.2, H + 1.2, z + 0.06], [cx - r * 0.55, H + 1.2, z + 0.06], hx('#ff8d74')); } }
       // luifel: golvende rand, dikke strepen
-      { const l = G('luif', b.x, b.z), n = 9, x0 = -W + 2, sw = (2 * W - 4) / n, yA = 20.6, yB = 15.6, zB = 13; for (let i = 0; i < n; i++) { const c = i % 2 ? hx('#fffaf0') : luif, a = x0 + i * sw, e = a + sw, m = (a + e) / 2; l.at(...xf);
+      { const l = G('luif', b.x, b.z), n = 9, x0 = (M.daken.push({ x: b.x, z: b.z, c: Math.cos(b.a), s: Math.sin(b.a), x0: -W + 2, x1: W - 2, z1: 13, h: 21.8 }), -W + 2), sw = (2 * W - 4) / n, yA = 28.2, yB = 24.8, zB = 13; for (let i = 0; i < n; i++) { const c = i % 2 ? hx('#fffaf0') : luif, a = x0 + i * sw, e = a + sw, m = (a + e) / 2; l.at(...xf);
         l.quad([a, yB, zB], [e, yB, zB], [e, yA, 0.4], [a, yA, 0.4], c); l.quad([a, yA - 0.8, 0.4], [e, yA - 0.8, 0.4], [e, yB - 0.8, zB], [a, yB - 0.8, zB], mulc(c, 0.8)); l.quad([a, yB - 0.8, zB], [e, yB - 0.8, zB], [e, yB, zB], [a, yB, zB], c);
         l.at(...xf); for (let q = 0; q < 8; q++) { const t0 = PI + q / 8 * PI, t1 = PI + (q + 1) / 8 * PI, P = (t) => [m + Math.cos(t) * sw / 2, yB - 0.7 + Math.sin(t) * 2.3, zB + 0.05]; l.tri([m, yB - 0.7, zB + 0.05], P(t0), P(t1), mulc(c, 0.94)); l.tri([m, yB - 0.7, zB + 0.05], P(t1), P(t0), mulc(c, 0.7)); } } }
       // uitgifteraam: warm verlicht, met wat erin staat
@@ -149,7 +150,7 @@
       s.at(...xf); s.box(W * 0.35, H + 4, -D * 0.62, W * 0.35 + 7, H + rise + 9, -D * 0.62 + 6, '#b0553f'); s.at(...xf); s.bevel(W * 0.35 - 1, H + rise + 9, -D * 0.62 - 1, W * 0.35 + 8, H + rise + 11, -D * 0.62 + 7, 0.4, '#d9cdb8'); d.at(...xf); d.quad([W * 0.35 + 1, H + rise + 11.1, -D * 0.62 + 5], [W * 0.35 + 6, H + rise + 11.1, -D * 0.62 + 5], [W * 0.35 + 6, H + rise + 11.1, -D * 0.62 + 1], [W * 0.35 + 1, H + rise + 11.1, -D * 0.62 + 1], hx(COL.inkt));
       const dx = b.dx || 0, dc = hx(k.doorCol || '#c8402a');
       s.at(...xf); s.box(dx - 5.6, 0, -0.3, dx + 5.6, dh, 0.9, FR); d.at(...xf); const q = (a, y0, c, y1, cc, z) => d.quad([a, y0, z], [c, y0, z], [c, y1, z], [a, y1, z], cc); q(dx - 4.4, 1, dx + 4.4, dh - 1.2, dc, 0.95); q(dx - 3, dh - 6, dx + 3, dh - 2.6, WIN, 1); q(dx - 3, 2.6, dx + 3, dh - 7.4, mulc(dc, 0.8), 1); q(dx + 2.8, 8, dx + 3.8, 9, hx(COL.geel), 1.05);
-      s.at(...xf); s.bevel(dx - 7, 0, 0.5, dx + 7, 1.2, 6, 0.3, '#cfc6b6'); s.at(...xf); if (!laag) s.gable(dx - 6.4, 0.4, dx + 6.4, 7.4, 18.6, 3, dak, { ovx: 1, ovz: 0.6, th: 1.2 });
+      s.at(...xf); s.bevel(dx - 7, 0, 0.5, dx + 7, 1.2, 6, 0.3, '#cfc6b6'); s.at(...xf); if (!laag) s.gable(dx - 6.4, 0.4, dx + 6.4, 7.4, 22.4, 3, dak, { ovx: 1, ovz: 0.6, th: 1.2 });
       const rs = [[-W + 5, dx - 9], [dx + 9, W - 5]]; rs.forEach((r) => { const m = (r[0] + r[1]) / 2, h = Math.min(7.5, (r[1] - r[0]) / 2 - 3.4); if (h < 3) return; raam(g, s, d, xf, m - h, r0, m + h, r1, 0, { gordijn: '#fff6e2' }); if (k.shutters && !laag) for (const q3 of [-1, 1]) { s.at(...xf); s.box(m + q3 * (h + 3) - 1.7, 7.6, 0, m + q3 * (h + 3) + 1.7, 19.6, 0.9, k.shutters); d.at(...xf); for (let i = 0; i < 5; i++) d.quad([m + q3 * (h + 3) - 1.1, 9 + i * 2.1, 0.95], [m + q3 * (h + 3) + 1.1, 9 + i * 2.1, 0.95], [m + q3 * (h + 3) + 1.1, 9.6 + i * 2.1, 0.95], [m + q3 * (h + 3) - 1.1, 9.6 + i * 2.1, 0.95], mulc(hx(k.shutters), 0.7)); } });
       for (const sd of [1, -1]) { const z = [b.x + sd * Math.cos(b.a) * W, 0, b.z + sd * Math.sin(b.a) * W, b.a - sd * PI / 2]; raam(g, s, d, z, sd * D / 2 - 5, r0, sd * D / 2 + 5, r1, 0, { gordijn: '#fff6e2' }); }
       const bk = [b.x + Math.sin(b.a) * D, 0, b.z - Math.cos(b.a) * D, b.a + PI]; raam(g, s, d, bk, -W * 0.62 - 6, r0, -W * 0.62 + 6, r1, 0, { gordijn: '#fff6e2' }); raam(g, s, d, bk, W * 0.5 - 6, r0, W * 0.5 + 6, r1, 0, { gordijn: '#fff6e2' }); s.at(...bk); s.box(-5, 0, -0.3, 5, dh - 1, 0.8, FR); d.at(...bk); d.quad([-4, 0.8, 0.86], [4, 0.8, 0.86], [4, dh - 2, 0.86], [-4, dh - 2, 0.86], mulc(dc, 0.85)); d.quad([-2.8, dh - 7, 0.92], [2.8, dh - 7, 0.92], [2.8, dh - 3.4, 0.92], [-2.8, dh - 3.4, 0.92], WIN);
@@ -164,9 +165,10 @@
     }
     function boom(q) {
       const x = q.x, z = q.y, s = q.s || 1, g = G('groen', x, z), t = G('small', x, z), se = (x * 7 + z * 13) % 97, c = q.c || 0, K = [['#5aa544', '#6fba4c', '#8ace58'], ['#4a9a52', '#5cb05a', '#7cc766'], ['#d8842e', '#eba03a', '#f6bc4e']][c];
-      t.at(x, 0, z, se); t.lathe(0, 0, [[3.6 * s, 0], [2.3 * s, 2.4 * s], [1.75 * s, 8 * s], [1.9 * s, 16 * s], [2.4 * s, 20 * s]], 8, COL.hout2);
+      const op = Math.max(0, 23 - 13 * s); M.daken.push({ x, z, r: 12 * s, h: 13 * s + op });   // kruin boven hoofdhoogte: je loopt eronderdoor
+      t.at(x, 0, z, se); t.lathe(0, 0, [[3.6 * s, 0], [2.3 * s, 2.4 * s], [1.75 * s, 8 * s], [1.9 * s, 16 * s + op * 0.8], [2.4 * s, 20 * s + op]], 8, COL.hout2);
       const B = [[0, 25, 0, 12.5, 10.5, 12, 0, 2], [8, 20, 4, 8, 7, 8, 0, 2], [-8, 21, 5, 8, 7, 7.5, 0, 2], [1, 21, -8, 9, 7.5, 7.5, 0, 2], [-4, 32, 2, 8.5, 7, 8, 1, 2], [5, 31, -2, 7.5, 6.5, 7, 1, 2], [0, 36.5, 0, 5.6, 4.4, 5.4, 2, 2]];
-      bollen(g, [x, 0, z, se * 1.3], B.map((b, i) => [b[0] * s, b[1] * s, b[2] * s, b[3] * s, b[4] * s, b[5] * s, K[b[6]], b[7], 0.055, se + i]));
+      bollen(g, [x, 0, z, se * 1.3], B.map((b, i) => [b[0] * s, b[1] * s + op, b[2] * s, b[3] * s, b[4] * s, b[5] * s, K[b[6]], b[7], 0.055, se + i]));
     }
     function struik(q) { const x = q.x, z = q.y, g = G('groen', x, z), s = q.s || 1, se = (x * 3 + z) % 31; [[0, 3.2, 0, 5.6, 4.4, 4.6, '#5aa544'], [4.6, 2.6, 0.8, 3.8, 3.3, 3.6, '#6fba4c'], [-4.4, 2.5, 1, 3.6, 3.1, 3.4, '#4f9a40']].forEach((b, i, A) => { if (!i) bollen(g, [x, 0, z, se], A.map((c, k) => [c[0] * s, c[1] * s, c[2] * s, c[3] * s, c[4] * s, c[5] * s, c[6], k ? 1 : 2, 0.06, se + k])); }); }
 
@@ -183,8 +185,8 @@
         case 'bench': for (let i = 0; i < 3; i++) B(-9, 3.6, -2.4 + i * 1.7, 9, 4.4, -1.1 + i * 1.7, COL.hout); for (let i = 0; i < 2; i++) B(-9, 5.6 + i * 2.1, -3.2, 9, 7.2 + i * 2.1, -2.5, COL.hout); for (const k of [-7, 7]) { B(k - 0.6, 0, -2.6, k + 0.6, 3.6, 2.2, '#4b4652'); B(k - 0.6, 3.6, -3.4, k + 0.6, 9.6, -3.1, '#4b4652'); } break;
         case 'bin': s.at(...xf); s.lathe(0, 0, [[2.5, 0], [3.1, 7.6]], 12, '#3f7d5a'); s.at(...xf); s.lathe(0, 0, [[3.5, 7.4], [3.5, 8.4], [2.4, 9.6], [0, 9.9]], 12, '#2f5f46'); d.at(...xf); d.box(-1.3, 5.2, 2.6, 1.3, 6.6, 3.3, COL.inkt); break;
         case 'mailbox': B(-0.7, 0, -0.7, 0.7, 7, 0.7, COL.hout2); s.at(...xf); s.bevel(-2.6, 7, -3.6, 2.6, 12, 3.6, 1.3, '#d8452f', { bottom: true }); break;
-        case 'picnic': for (let i = 0; i < 4; i++) B(-10, 7, -4.4 + i * 2.25, 10, 7.9, -2.5 + i * 2.25, COL.hout); for (const k of [-8, 8]) { B(-10, 3.8, k - 1.5, 10, 4.7, k + 1.5, COL.hout); } for (const k of [-6.5, 6.5]) { B(k - 0.7, 0, -8.6, k + 0.7, 3.8, 8.6, COL.hout2, { skip: 'b' }); B(k - 0.7, 3.8, -1, k + 0.7, 7, 1, COL.hout2); }
-          s.at(...xf); s.lathe(0, 0, [[0.5, 7.9], [0.5, 23]], 6, '#f6f1e4'); s.at(...xf); s.cone(0, 0, 14, 21, 28, 10, '#e2432f', { alt: '#fffaf0' }); s.at(...xf); for (let i = 0; i < 10; i++) { const a0 = i / 10 * PI2, a1 = (i + 1) / 10 * PI2; s.quad([Math.cos(a1) * 14, 19.6, Math.sin(a1) * 14], [Math.cos(a0) * 14, 19.6, Math.sin(a0) * 14], [Math.cos(a0) * 14, 21, Math.sin(a0) * 14], [Math.cos(a1) * 14, 21, Math.sin(a1) * 14], hx(i % 2 ? '#e8e0d0' : '#b93424')); }
+        case 'picnic': M.daken.push({ x: q.x, z: q.y, r: 14, h: 23 }); for (let i = 0; i < 4; i++) B(-10, 7, -4.4 + i * 2.25, 10, 7.9, -2.5 + i * 2.25, COL.hout); for (const k of [-8, 8]) { B(-10, 3.8, k - 1.5, 10, 4.7, k + 1.5, COL.hout); } for (const k of [-6.5, 6.5]) { B(k - 0.7, 0, -8.6, k + 0.7, 3.8, 8.6, COL.hout2, { skip: 'b' }); B(k - 0.7, 3.8, -1, k + 0.7, 7, 1, COL.hout2); }
+          s.at(...xf); s.lathe(0, 0, [[0.5, 7.9], [0.5, 26]], 6, '#f6f1e4'); s.at(...xf); s.cone(0, 0, 14, 24.4, 31.4, 10, '#e2432f', { alt: '#fffaf0' }); s.at(...xf); for (let i = 0; i < 10; i++) { const a0 = i / 10 * PI2, a1 = (i + 1) / 10 * PI2; s.tri([0, 24.4, 0], [Math.cos(a0) * 14, 24.4, Math.sin(a0) * 14], [Math.cos(a1) * 14, 24.4, Math.sin(a1) * 14], hx('#cfc4b4')); s.quad([Math.cos(a1) * 14, 23, Math.sin(a1) * 14], [Math.cos(a0) * 14, 23, Math.sin(a0) * 14], [Math.cos(a0) * 14, 24.4, Math.sin(a0) * 14], [Math.cos(a1) * 14, 24.4, Math.sin(a1) * 14], hx(i % 2 ? '#e8e0d0' : '#b93424')); }
           s.at(...xf); s.cyl(3.4, 0.8, 0.8, 7.9, 10.2, 8, '#e2261a'); s.at(...xf); s.bevel(-5, 7.9, -1.6, -1.6, 9, 1.2, 0.2, '#fffaf0'); break;
         case 'fence': { const n = q.n || 5; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 4; s.at(...xf); s.box(a - 1.3, 0, -0.5, a + 1.3, 7.4, 0.5, '#fffaf0'); s.obj(); s.tri([a - 1.3, 7.4, 0.5], [a + 1.3, 7.4, 0.5], [a, 9, 0.5], hx('#fffaf0')); s.tri([a + 1.3, 7.4, -0.5], [a - 1.3, 7.4, -0.5], [a, 9, -0.5], hx('#fffaf0')); } B(-n * 2, 2.4, -1.1, n * 2, 3.6, -0.5, '#e6dcc6'); B(-n * 2, 5.2, -1.1, n * 2, 6.4, -0.5, '#e6dcc6'); break; }
         case 'gnome': s.at(...xf); s.lathe(0, 0, [[1.7, 0, '#3a5fc8'], [1.5, 3.6, '#3a5fc8'], [1.0, 4.4, '#e8b890'], [1.3, 5.4, '#e8b890'], [1.1, 6.2, '#e2261a'], [1.7, 6.3, '#e2261a'], [0, 11, '#e2261a']], 10, '#3a5fc8'); s.at(...xf); s.cone(0, 1, 1.1, 2.6, 5.2, 8, '#fffaf0'); break;
@@ -194,7 +196,8 @@
 
     const scene3 = {};
     const stad = R.stadBouw({ M, G, rr, pick, rnd, signs, signGeo, litGeo, lamps, raam, bord, group, MT, COL }); if (M.net) { stad.zones(); stad.wegen(); } else stad.oud();
-    M.gebouwen.forEach((b) => (b.soort === 'eettent' ? eettent(b) : b.soort === 'huis' ? huis(b) : b.soort === 'winkel' ? stad.winkel(b) : stad.flat(b)));
+    M.gebouwen.forEach((b) => (b.soort === 'eettent' ? eettent(b) : b.soort === 'huis' ? huis(b) : b.soort === 'winkel' ? stad.winkel(b) : stad.tilly[b.soort] ? stad.tilly[b.soort](b) : stad.flat(b)));
+    if (M.net && M.C.gracht) stad.tilly.gracht();
     M.statics.forEach((q) => { if (q.k === 't') boom(q); else if (q.kind === 'bush') struik(q); else if (q.k === 'p') ding(q); });
 
     stad.verte();
