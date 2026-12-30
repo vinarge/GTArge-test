@@ -62,8 +62,8 @@
   /* ---------- opstarten zonder titelscherm ---------- */
   const TXT = { kop: 'F2-TEST', cam: 'Camera', tijd: 'Tijd', info: 'Meting', auto: 'Voertuig', volk: 'Volk', wapen: 'Wapen' };   // [NIEUW, alleen in de testversie]
   GT.startF1 = function () {
-    GT._demo = true; const lc = GT.loadCity; GT.loadCity = (id, how, k) => lc(id === 'kets' ? 'f1' : id, how, k); GT.fillPopulation = () => {}; GT.crime = () => {}; GT.missions.giver = () => null; GT.missions.target = () => null; GT.missions.objective = () => ''; if (GT.extras) { GT.extras.celebTick = null; GT.extras.junkPopulate = null; }
-    GT.newGame(); S.state = 'play'; S.t = 14;
+    GT._demo = true; const lc = GT.loadCity; GT.loadCity = (id, how, k) => lc(id === 'kets' ? 'f1' : id, how, k); GT.fillPopulation = () => {}; GT.crime = () => {}; GT.missions.giver = () => null; GT.missions.target = () => null; GT.missions.objective = () => ''; if (GT.extras) { { const X = GT.extras; X.celebTick = (dt) => S.peds.concat(S.cars).forEach((e) => { if (!e.star || e.dead) return; if (e.type && e.bark) { e.bark.t -= dt; if (e.bark.t <= 0) e.bark = null; } if (e.star === 'hennie') { e.waveT = Math.hypot(e.x - S.p.x, e.y - S.p.y) < 62 ? 1 : 0; return; } const L = { arnol: GT.TXT.arnolPreek, kees: GT.TXT.keesShout, jan: GT.TXT.janBeg, denkte: GT.TXT.denkte }[e.star]; e.celT = (e.celT == null ? 1 + Math.random() * 3 : e.celT) - dt; if (L && e.celT <= 0 && !e.bark) { GT.bark(e, GT.pick(L), 2.6); e.celT = 4 + Math.random() * 5; } }); } GT.extras.junkPopulate = null; }
+    GT.newGame(); S.state = 'play'; S.t = 14; S.inv = { wiet: 3, hasj: 3, edible: 3 }; S.item = 'wiet';
     const sh = S.M.shop, a = sh.a; S.p.x = sh.x + Math.cos(a) * 4 - Math.sin(a) * 34; S.p.y = sh.z + Math.sin(a) * 4 + Math.cos(a) * 34; S.p.fx = -0.6; S.p.fy = 0.8; S.p.dir = 'd'; S.cam.x = S.p.x - GT.view.w / 2; S.cam.y = S.p.y - GT.view.h / 2;
     GT.$('title').classList.add('hidden'); GT.$('hud').classList.remove('hidden'); document.body.classList.remove('t3d'); document.body.classList.add('ingame');
     paneel();
@@ -80,7 +80,7 @@
     S.peds.length = 0; S.cars = S.cars.filter((c) => !c.volk || c === S.p.car); if (i < 0) return; const p = S.p, C = GT.CAST, X = GT.extras; let L = [];
     if (i === 0) { for (let k = 0; k < 10; k++) L.push(['civ', GT.randomLook()]); L.push(['civ', X.junkLook()], ['civ', X.junkLook()]); }
     if (i === 1) L = Object.keys(C).filter((k) => k !== 'ketser' && C[k].look).map((k) => ['civ', C[k].look]);
-    if (i === 2) L = [['civ', X.STARS.tilly[0].look, 'jan']];
+    if (i === 2) L = [['civ', X.STARS.tilly[0].look, 'jan'], ['civ', X.STARS.tilly[1].look, 'denkte'], ['civ', C.smitje.look], ['civ', C.kfedwin.look]];
     if (i === 3) L = [['cop'], ['cop'], ['me'], ['me'], ['security'], ['thug']];
     L.forEach((l, k) => { const q = plek(p.x, p.y, 26 + (k % 5) * 12), e = GT.spawnPed(l[0], q[0] + (k % 3) * 5, q[1], { look: l[1] }); e.keep = true; if (l[2]) { e.star = l[2]; e.spd = 14; } });
     if (i === 2) [X.STARS.kets[0], X.STARS.eindje[0], X.STARS.eindje[1]].forEach((s) => { const q = plek(p.x, p.y, 40), c = GT.spawnCar(s.veh, s.col, q[0], q[1], 0.6, {}); c.driver = 'ai'; c.ai = null; c.star = s.id; c.rider = s.look || null; c.keep = c.volk = true; c.sp = 0; });
@@ -91,7 +91,7 @@
     const lab = () => { bt('cam').textContent = TXT.cam + ': ' + CAM.find((c) => c[0] === R.camMode)[1]; bt('tijd').textContent = TXT.tijd + ': ' + TD[ti][1]; bt('info').textContent = TXT.info; bt('auto').textContent = TXT.auto + ' ' + (ai + 1) + '/16'; bt('volk').textContent = TXT.volk + ': ' + (vi < 0 ? 'uit' : VK[vi]); bt('wapen').textContent = TXT.wapen; out.style.display = inf ? '' : 'none'; };
     el.addEventListener('click', (e) => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; e.target.blur(); if (k === 'cam') { const i = CAM.findIndex((c) => c[0] === R.camMode); R.setCam(CAM[(i + 1) % 3][0]); } if (k === 'auto') { ai = (ai + 1) % AT.length; zetAuto(AT[ai]); } if (k === 'volk') { vi = vi >= VK.length - 1 ? -1 : vi + 1; zetVolk(vi); } if (k === 'wapen') { const n = WP[(WP.indexOf(S.cur) + 1) % WP.length]; S.wep[n] = 1; if (GT.WEAPONS[n].max) S.ammo[n] = GT.WEAPONS[n].max; S.cur = n; GT.floatText(S.p.x, S.p.y - 26, GT.WEAPONS[n].n, '#ffe13c'); } if (k === 'tijd') { ti = (ti + 1) % 3; S.t = TD[ti][0]; } if (k === 'info') inf = !inf; lab(); });
     window.addEventListener('keydown', (e) => { if (e.code === 'KeyC') bt('cam').click(); if (e.code === 'KeyN') bt('tijd').click(); });
-    setInterval(() => { S.t = TD[ti][0]; lab(); if (inf) { const q = R.stats(), i = R.renderer().info.render; out.textContent = Math.round(q.fps) + ' fps | ' + i.calls + ' draw calls | ' + Math.round(i.triangles / 1000) + 'k driehoeken | ' + q.px + ' | afgeschaald: ' + q.stap; } }, 500); lab();
+    setInterval(() => { S.t = TD[ti][0]; lab(); if (inf) { const q = R.stats(), i = R.renderer().info.render; out.textContent = Math.round(q.fps) + ' fps | ' + i.calls + ' draw calls | ' + Math.round(i.triangles / 1000) + 'k driehoeken | ' + q.px + ' (' + q.scherp + '%) | afgeschaald: ' + q.stap; } }, 500); lab();
   }
   window.addEventListener('load', () => setTimeout(() => GT.startF1(), 0));
 })();

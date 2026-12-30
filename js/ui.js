@@ -128,6 +128,8 @@
       });
       add('Muffe popcorn', '+12 HP, +1 vet. De geur blijft in je kleren', 5, () => { heal(12); fat(1); return GT.pick(['Lotte: "Hij is niet muf. Hij is gerijpt."', 'De popcorn kraakt niet. Hij zucht. Net als de rest van de zaal.', 'Muf. Maar warm. Dat is meer dan de film.']); });
     } else if (id === 'kleren') {
+      if (S.ketting) add('Gouden ketting', S.ketting === 2 ? 'Afdoen' : 'Omdoen', 0, () => { S.ketting = S.ketting === 2 ? 1 : 2; return 'Kees: "Dat staat. Echt waar. Ik meen het."'; });   // [NIEUW] los te koop; hoort niet meer standaard bij de hoofdpersoon
+      else add('Gouden ketting', 'Nieuw', 150, () => { S.ketting = 2; return 'Kees: "Past als gegoten. Bijna."'; });
       GT.OUTFITS.forEach((o, i) => {
         if (o.shop) return;   // de Arge.-shirts zijn alleen bij Arge. te koop
         if (S.owned[i]) add(o.n, S.outfit === i && !S.sprayTop && !S.sprayPants ? 'Aan' : 'Aantrekken', 0, () => { wear(i); return 'Kees: "Dat staat. Echt waar. Ik meen het."'; }, () => S.outfit !== i || S.sprayTop || S.sprayPants);
@@ -201,13 +203,14 @@
       b.onclick = () => {
         if (!ok) return;
         if (S.money < it.price) { A.sfx('bad'); return drawShop('Te weinig geld. Kom terug als je rijker bent. Of crimineler.'); }
-        S.money -= it.price; const r = it.go(); A.sfx(it.price ? 'cash' : it.nav ? 'select' : 'ok');
+        S.money -= it.price; const r = it.go(); if (/^(Vaasje|Straaljager|Over de datum)/.test(it.t)) hap = 'bier'; else if (/^(Vergeelde d|Ondergezeken|Muffe pop|Mama's soep)/.test(it.t)) hap = 'eten'; A.sfx(it.price ? 'cash' : it.nav ? 'select' : 'ok');
         if (r !== null && S.state === 'shop') drawShop(r || 'Dank je wel!');
       };
       box.appendChild(b);
     });
   }
-  UI.closeShop = function (silent) { if (S.state !== 'shop') return; hide('shop'); S.state = 'play'; shopId = null; };
+  let hap = null;   // wat je net besteld hebt (bier of eten) neem je mee naar buiten
+  UI.closeShop = function (silent) { if (S.state !== 'shop') return; hide('shop'); S.state = 'play'; shopId = null; if (S.p && !S.p.car && hap && !silent) S.p.hand = { k: hap, t: 14, nep: true }; hap = null; };
 
   /* ---------- gokkast ---------- */
   const SYM = [['🍟', 30, 5], ['🍺', 25, 8], ['🥔', 20, 12], ['7️⃣', 15, 25], ['💰', 10, 60]];
@@ -402,7 +405,7 @@
         lab('atk', cr ? 'REM' : GT.atkLabel()); last.al = null; last.atkL = cr ? null : GT.atkLabel(); lab('jump', cr ? 'WHEELIE' : 'SPRING'); lab('wpn', cr ? '&#128293;<br>VUUR' : 'WAPEN');
       }
     }
-    if (!(S.p && S.p.car) && GT.atkLabel) { const l = GT.atkLabel(); if (l !== last.atkL) { last.atkL = l; const ab = document.querySelector('#btns [data-btn="atk"]'); if (ab) ab.textContent = l; } }   // Sla / Trap / Klem / Schiet ...
+    if (!(S.p && S.p.car) && GT.atkLabel) { const l = GT.atkLabel(); if (l !== last.atkL) { last.atkL = l; const ab = document.querySelector('#btns [data-btn="atk"]'); if (ab) { ab.textContent = l; ab.classList.toggle('lang', l.length > 7); } } }   // Sla / Trap / Klem / Schiet ...
     { const al = S.promptBtn || (S.p && S.p.car ? 'UIT' : 'ACTIE'); if (al !== last.al) { last.al = al; const eb = document.querySelector('#btns [data-btn="act"]'); if (eb) eb.innerHTML = al; } }
     set('prompt', 'pr', (touch() ? 't' : 'd') + (S.promptBtn || '') + '|' + S.prompt, (e, val) => {
       // '{K}' = de toets (E) op een computer of de naam van de actieknop op een telefoon: 'Druk op E om aan te koppelen'

@@ -11,14 +11,15 @@
   const SIN = Math.sin(PITCH), COS = Math.cos(PITCH);
   let YAW = 0, SY = 0, CY = 1; // camerahoek: 0 = recht van achteren, 38 = schuin; de wereld is YAW graden gedraaid t.o.v. het scherm
   const SKEW = 38 * Math.PI / 180;
+  const DICHT = 0.56, SPIT = 45 * Math.PI / 180, SC = { x: 0, z: 0, init: true };   // schuine camera: dichterbij en iets lager dan 'recht' (tussen recht en derde persoon in); SC = eigen kijkpunt
   R.camMode = 'recht';   // 'recht' | 'schuin' | 'derde' (third-person: achter het personage/voertuig, draait mee met de kijkrichting)
   const CAMKEY = (window.GT_OPSLAG || 'gtarge') + '.cam';
-  const FOV_TP = 62, TP = { h: -Math.PI / 2, init: true, d: -1, sky: null, bg0: null };
+  const FOV_TP = 62, TP = { h: -Math.PI / 2, init: true, d: -1, sky: null, bg0: null, off: 0, pit: 0, vrij: 0 };
   const applyLens = () => { if (!camera) return; const tp = R.camMode === 'derde'; camera.fov = tp ? FOV_TP : FOV; camera.near = tp ? 5 : 40; camera.far = tp ? 2600 : 1600; camera.updateProjectionMatrix(); };
   R.setCam = function (mode) {
     R.camMode = mode === 'schuin' ? 'schuin' : mode === 'derde' ? 'derde' : 'recht';
     if (R.camMode === 'derde') TP.init = true;
-    else { YAW = R.camMode === 'schuin' ? SKEW : 0; SY = Math.sin(YAW); CY = Math.cos(YAW); }
+    else { YAW = R.camMode === 'schuin' ? SKEW : 0; SY = Math.sin(YAW); CY = Math.cos(YAW); SC.init = true; }
     applyLens();
     try { localStorage.setItem(CAMKEY, R.camMode); } catch (e) { /* geen opslag: dan blijft het bij deze sessie */ }
     if (R.updView) R.updView();
@@ -91,7 +92,7 @@
     R.dist = RH * UPP / (2 * Math.tan(FOV * Math.PI / 360));
     camera.updateProjectionMatrix();
     // virtuele kijkgrootte voor het volgen van de camera (spel-logica rekent in wereldeenheden)
-    R.updView = () => { if (R.camMode === 'derde') { GT.view.w = GT.view.h = 400; return; } const w0 = RW * UPP, h0 = RH * UPP / SIN; GT.view.w = w0 * CY + h0 * SY; GT.view.h = w0 * SY + h0 * CY; }; // omhullende van het gedraaide beeld (spawn/cull-logica)
+    R.updView = () => { if (R.camMode === 'derde') { GT.view.w = GT.view.h = 400; return; } if (R.camMode === 'schuin') { GT.view.w = GT.view.h = Math.max(280, Math.hypot(RW * UPP, RH * UPP / Math.sin(SPIT)) * DICHT * 1.15); return; } const w0 = RW * UPP, h0 = RH * UPP / SIN; GT.view.w = w0 * CY + h0 * SY; GT.view.h = w0 * SY + h0 * CY; }; // omhullende van het gedraaide beeld (spawn/cull-logica)
     R.updView();
     octx.imageSmoothingEnabled = false;
   };
@@ -105,7 +106,7 @@
   };
   /* automatisch afschalen: eerst de scherpte, dan de schaduw, dan de contour van kleine dingen. Eén stap per keer, met een pauze ertussen */
   const autoQ = { t: 0, n: 0, sum: 0, wait: 3 };
-  R.stats = () => ({ fps: autoQ.fps || 0, stap: Q.step, px: PW + 'x' + PH, schaduw: Q.shadow });
+  R.stats = () => ({ scherp: Math.round(100 * Math.min(1, PH / Math.max(1, CH * (window.devicePixelRatio || 1)))), fps: autoQ.fps || 0, stap: Q.step, px: PW + 'x' + PH, schaduw: Q.shadow });
   R.autoScale = true;
   function scale(rdt) {
     autoQ.n++; autoQ.sum += rdt; if (autoQ.sum < 1.5) return;
@@ -114,7 +115,11 @@
     // telefoon: begint op halve scherpte en klimt naar de echte schermpixels zolang het beeld soepel blijft; zakt het in, dan een stap terug en daar blijven
     if (R.small && R.autoScale && !document.hidden && Q.step === 0) {
       const top = Math.min(window.devicePixelRatio || 1, Q.max);
-      if (fps < 50 && Q.dpr > 1.5) { Q.dpr = Math.max(1.5, Q.dpr - 0.75); Q.vast = true; autoQ.wait = 1; R.setRes(); return; }
+      // pas zakken als het drie metingen achter elkaar (ruim vier seconden) hapert; een losse hapering telt niet. Na een halve minuut soepel mag hij het nog twee keer proberen
+      Q.laag = fps < 50 ? (Q.laag || 0) + 1 : 0; Q.goed = fps >= 55 ? (Q.goed || 0) + 1 : 0;
+      if (Q.vast && Q.goed >= 20 && (Q.keer || 0) < 3) Q.vast = false;
+      if (Q.laag >= 3 && Q.dpr > 1.5) { Q.dpr = Math.max(1.5, Q.dpr - 0.75); Q.vast = true; Q.keer = (Q.keer || 0) + 1; Q.laag = Q.goed = 0; autoQ.wait = 1; R.setRes(); return; }
+      if (Q.laag && Q.laag < 3) return;
       if (fps >= 55 && !Q.vast && Q.dpr < top) { Q.dpr = Math.min(top, Q.dpr + 0.75); autoQ.wait = 1; R.setRes(); return; }
     }
     if (!R.autoScale || document.hidden || fps > 42 || fps < 1 || Q.step >= 5) return;
@@ -205,19 +210,37 @@
 
   /* third-person: de camerahoek volgt de kijkrichting. Auto: de neus (met wat vertraging, dan zie je hem driften).
      Te voet: alleen als je beweegt draait de camera mee in de richting waarin je loopt; achteruit lopen (naar de camera toe) draait niet. */
+  const normH = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  R.tpKijk = () => ({ h: TP.h, off: TP.off, pit: TP.pit });
   R.tpUpdate = function (dt) {
+    if (R.camMode === 'schuin' && ok && S.p) {   // volgt de speler vloeiend; slepen draait hem rond en hij blijft staan zoals je hem zet
+      const c = S.p.car, P0 = GT.ppos(), M = S.M, x = P0.x + (c ? Math.cos(c.ang) * c.sp * 0.16 : 0), z = P0.y + (c ? Math.sin(c.ang) * c.sp * 0.16 : 0) - 4, K0 = GT.kijk;
+      if (SC.init || Math.hypot(x - SC.x, z - SC.z) > 200) { SC.x = x; SC.z = z; SC.init = false; } else { const k = Math.min(1, dt * (c ? 4 : 6)); SC.x += (x - SC.x) * k; SC.z += (z - SC.z) * k; }
+      SC.x = GT.clamp(SC.x, 40, M.pw - 40); SC.z = GT.clamp(SC.z, 40, M.ph - 40);
+      if (K0 && (K0.dx || K0.dy)) { YAW = normH(YAW - K0.dx * 3.4 / Math.max(320, Math.min(innerWidth, 1100))); SY = Math.sin(YAW); CY = Math.cos(YAW); K0.dx = K0.dy = 0; }
+      return;
+    }
     if (R.camMode !== 'derde' || !ok || !S.p) return;
     const P = S.p, car = P.car;
     if (TP.init) {
-      TP.init = false;
+      TP.init = false; TP.off = TP.pit = 0;
       TP.h = car ? car.ang : (P.fx || P.fy ? Math.atan2(P.fy, P.fx) : -Math.PI / 2); TP.d = -1;
     } else if (car) {
       if (car.sp > -14) TP.h += GT.angDiff(TP.h, car.ang) * Math.min(1, dt * 3.2);
-    } else if (P.anim > 0) {
+    } else if (P.anim > 0 && !(TP.vrij > 0)) {
       const d = GT.angDiff(TP.h, Math.atan2(P.fy, P.fx));
       TP.h += GT.clamp(1.25 * Math.sin(d), -2, 2) * dt;
     }
-    SY = -Math.cos(TP.h); CY = -Math.sin(TP.h); YAW = Math.atan2(SY, CY);
+    // zelf rondkijken: slepen draait de camera. Te voet blijft hij zo staan (en loop je die kant op); in een voertuig draait hij tijdens het rijden vanzelf terug achter de auto
+    const K = GT.kijk;
+    if (K) {
+      if (K.dx || K.dy) { const g = 3.4 / Math.max(320, Math.min(innerWidth, 1100)); if (car) TP.off = normH(TP.off + K.dx * g); else TP.h += K.dx * g; TP.pit = GT.clamp(TP.pit + K.dy * g * 0.8, -0.45, 0.85); K.dx = K.dy = 0; }
+      if (K.id != null) TP.vrij = 0.9; else TP.vrij = Math.max(0, TP.vrij - dt);
+      const rijdt = car ? Math.abs(car.sp) > 25 : P.anim > 0;
+      if (!car && TP.off) { TP.h += TP.off; TP.off = 0; }
+      if (!TP.vrij && rijdt) { const t = Math.min(1, dt * 2.2); if (car) TP.off -= TP.off * t; TP.pit -= TP.pit * t; }
+    }
+    const hh = TP.h + TP.off; SY = -Math.cos(hh); CY = -Math.sin(hh); YAW = Math.atan2(SY, CY);
   };
   /* sprite-basis van de camera (rechts, omhoog, naar de kijker toe): billboards kijken zo naar elke camera */
   R.bb = [1, 0, 0, 0, Math.cos(PITCH), -Math.sin(PITCH), 0, Math.sin(PITCH), Math.cos(PITCH)];
@@ -286,8 +309,8 @@
       const lift = (D - TP.d) * (car ? 0.6 : 0.9), Lk = L * (0.45 + 0.55 * (TP.d / D));   // hoe meer de camera omhoog moet, hoe dichter het kijkpunt bij het personage (blijft in beeld)
       const sx = sh ? (Math.random() - 0.5) * sh * 0.6 : 0, sz = sh ? (Math.random() - 0.5) * sh * 0.6 : 0, sy = sh ? (Math.random() - 0.5) * sh * 0.4 : 0;
       const k = TP.d / D;
-      eye.set(ax - fx * TP.d + sx, gy + H * (0.6 + 0.4 * k) + lift + sy, az - fz * TP.d + sz);
-      look.set(ax + fx * Lk, gy + Ht, az + fz * Lk);
+      const pc = Math.cos(TP.pit), ps = Math.sin(TP.pit), td = TP.d * (0.35 + 0.65 * pc); eye.set(ax - fx * td + sx, gy + Math.max(4, H * (0.6 + 0.4 * k) + lift + TP.d * ps * 0.95) + sy, az - fz * td + sz);
+      look.set(ax + fx * Lk * pc, gy + Ht + Math.max(0, -ps) * 24, az + fz * Lk * pc);
       camera.position.copy(eye); camera.up.set(0, 1, 0); camera.lookAt(look); camera.updateMatrixWorld();
       R.cam = { x: ax + fx * 90, z: az + fz * 90 }; R.camTP = true;
       tgt.set(ax + fx * 95, 0, az + fz * 95);
@@ -296,8 +319,10 @@
     R.camTP = false; if (TP.sky) TP.sky.visible = false; R.toon.shared.uFog.value.set(0, 0); if (scene.fog && !title.on) scene.fog = null; if (scene.background !== TP.bg0) scene.background = TP.bg0;
     // doelpunt van de camera (op volle scherpte hoeft er niets meer afgerond te worden: vloeiend)
     let cx = S.cam.x + GT.view.w / 2 + (sh ? (Math.random() - 0.5) * sh : 0), cz = S.cam.y + GT.view.h / 2 + (sh ? (Math.random() - 0.5) * sh : 0);
-    tgt.set(cx, 0, cz);
-    camera.position.set(cx + SY * R.dist * COS, R.dist * SIN, cz + CY * R.dist * COS);
+    const dichtbij = R.camMode === 'schuin' && !SC.init, cd = dichtbij ? R.dist * DICHT : R.dist, cC = dichtbij ? Math.cos(SPIT) : COS, cS = dichtbij ? Math.sin(SPIT) : SIN;
+    if (dichtbij) { cx = SC.x + (sh ? (Math.random() - 0.5) * sh * 0.6 : 0); cz = SC.z + (sh ? (Math.random() - 0.5) * sh * 0.6 : 0); }
+    tgt.set(cx, dichtbij ? 6 : 0, cz);
+    camera.position.set(cx + SY * cd * cC, tgt.y + cd * cS, cz + CY * cd * cC);
     camera.up.set(0, 1, 0); camera.lookAt(tgt);
     camera.updateMatrixWorld();
     R.cam = { x: cx, z: cz };

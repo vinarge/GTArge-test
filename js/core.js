@@ -102,6 +102,18 @@
     }
     zone.addEventListener('pointerup', end);
     zone.addEventListener('pointercancel', end);
+    /* rechterkant van het scherm (naast de knoppen): slepen draait de derdepersoonscamera en de schuine camera. Met de muis: slepen over het beeld */
+    const kijk = GT.kijk = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, stage = GT.$('stage'), vlak = ['stage', 'view', 'game', 'game3d', 'ov3d', 'touch', 'hud'];
+    stage.addEventListener('pointerdown', (e) => {
+      if (kijk.id != null || !(GT.camTP || (GT.gfx3d && GT.r3d.camMode === 'schuin')) || GT.S.state !== 'play' || vlak.indexOf(e.target.id) < 0) return;
+      kijk.id = e.pointerId; kijk.x = e.clientX; kijk.y = e.clientY; try { stage.setPointerCapture(e.pointerId); } catch (_) { /* */ }
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== kijk.id) return;
+      kijk.dx += e.clientX - kijk.x; kijk.dy += e.clientY - kijk.y; kijk.x = e.clientX; kijk.y = e.clientY;
+    });
+    const los = (e) => { if (e.pointerId === kijk.id) kijk.id = null; };
+    stage.addEventListener('pointerup', los); stage.addEventListener('pointercancel', los); window.addEventListener('blur', () => { kijk.id = null; });
     document.querySelectorAll('[data-btn]').forEach((b) => {
       const k = b.dataset.btn;
       b.addEventListener('pointerdown', (e) => { GT.audio.init(); press(k); b.classList.add('held'); e.preventDefault(); });

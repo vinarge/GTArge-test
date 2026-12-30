@@ -20,7 +20,8 @@
     return {
       city: 'kets', M: null, t: 17.3, day: 1, money: 500, wanted: 0, heat: 0, wantedT: 0, bust: 0,
       cur: 'fist', wep: { fist: 1 }, ammo: {}, stats: { fat: 22, muscle: 20, kills: 0, wasted: 0, busted: 0 },
-      outfit: 0, owned: { 0: 1 }, sprayTop: null, sprayPants: null, hood: true, hairStyle: 'short', hairCol: '#1a1410',
+      outfit: 0, owned: { 0: 1 }, sprayTop: null, sprayPants: null, hood: true, hairStyle: 'short', hairCol: '#3e2618', ketting: 0,   // ketting: 0 = niet gekocht, 1 = in bezit, 2 = om
+     
       mIdx: 0, mission: null, unlocked: { kets: true, tilly: false, eindje: false },
       collected: { kets: [], tilly: [], eindje: [] }, bonus: {}, tracks: {}, finished: false, garage: { kets: null, tilly: null, eindje: null }, garageHint: {},
       cars: [], peds: [], bullets: [], pickups: [], parts: [], floats: [], npcs: [],
@@ -122,14 +123,14 @@
   function look() {
     const base = GT.CAST.ketser.look, o = GT.OUTFITS[S.outfit];
     const f = S.stats.fat;
-    const l = { skin: base.skin, hair: S.hairCol, style: S.hood && !o.tee ? 'hood' : S.hairStyle, shirt: S.sprayTop || o.shirt, pants: S.sprayPants || o.pants, shoes: base.shoes, acc: base.acc, hoodie: !!o.hoodie, long: !o.tee, logo: !!o.logo && !S.sprayTop, fat: f < 35 ? 0 : f < 65 ? 1 : 2, mouth: 0 };
+    const l = { skin: base.skin, hair: S.hairCol, style: S.hood && !o.tee ? 'hood' : S.hairStyle, shirt: S.sprayTop || o.shirt, pants: S.sprayPants || o.pants, shoes: base.shoes, acc: S.ketting === 2 ? ['chain'] : base.acc, hoodie: !!o.hoodie, long: !o.tee, logo: !!o.logo && !S.sprayTop, fat: f < 35 ? 0 : f < 65 ? 1 : 2, mouth: 0 };
     return l;
   }
   GT.playerLook = look;
   /* gesprekportret van de held: volgt de kleding die hij nu echt draagt (kleur, hoodie/kap, kapsel, logo, dikte) */
   GT.playerPort = function () {
     const L = look(), b = GT.CAST.ketser.port;
-    return Object.assign({}, b, { shirt: L.shirt, hoodie: L.hoodie, logo: L.logo, hair: L.hair, style: L.style, fat: L.fat >= 1 ? 1 : 0 });
+    return Object.assign({}, b, { acc: L.acc, shirt: L.shirt, hoodie: L.hoodie, logo: L.logo, hair: L.hair, style: L.style, fat: L.fat >= 1 ? 1 : 0 });
   };
   S.look = look;
 
@@ -138,7 +139,7 @@
     if (S.parts.length > 400) S.parts.splice(0, 100);
   };
   GT.floatText = function (x, y, text, col) { S.floats.push({ x, y, text, col: col || '#fff', t: 0 }); };
-  GT.bark = function (e, text, t) { e.bark = { text, t: t || 2 }; };
+  GT.bark = function (e, text, t) { if (e.star === 'denkte' && text !== 'ZZZ') text = GT.extras.denkte(); e.bark = { text, t: t || 2 }; };
   GT.addMoney = function (n, quiet) {
     S.money = Math.max(0, S.money + n);
     if (!quiet && n > 0) { A.sfx('cash'); GT.floatText(S.p.x, S.p.y - 26, '+$' + n, '#8aff8a'); }
@@ -155,9 +156,9 @@
   };
   GT.save = function () {
     if (!S.p || GT._demo) return;   // demo-wereld van het titelscherm schrijft nooit over je opslag heen
-    const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint'];
+    const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint'];
     const o = {}; keep.forEach((k) => (o[k] = S[k]));
-    o.v = 2; GT.store.set('save', o);
+    o.v = 3; GT.store.set('save', o);
   };
   GT.hasSave = () => !!GT.store.get('save', null);
   GT.loadGame = function () {
@@ -167,6 +168,7 @@
     S.look = look;
     S.wep = S.wep || { fist: 1 }; if (Object.keys(S.bonus || {}).some((k) => S.bonus[k])) S.wep.durum = 1;   // wie alle dürüms van een stad had, heeft het dürüm-wapen
     if ((o.v || 1) < 2 && S.mIdx > 3) S.mIdx++;   // v2: extra missie 'Sleep Het Weg' op plek 4 (na IJsco-Run)
+    if ((o.v || 1) < 3 && S.hairCol === '#1a1410') S.hairCol = '#3e2618';   // v3: standaardhaar van de hoofdpersoon is donkerbruin
     GT.loadCity(S.city, 'save');
     S.tracks = S.tracks || {};
     toast('Spel geladen. Je bent terug in ' + S.M.name + '. Niemand heeft je gemist.', 3000);
@@ -1172,16 +1174,16 @@
     if (hit) { p.combo = n + 1; p.comboT = 1.05; } else { p.combo = 0; p.comboT = 0; }
   }
   /* opschrift van de aanraak-aanvalsknop: wat er bij de volgende druk gebeurt (kort, zodat het in de knop past) */
-  const ATK_LABEL = { durum: 'ZWAAI', pistol: 'SCHIET', uzi: 'SCHIET', shotgun: 'SCHIET', klapper: 'BLAAS', rpg: 'RAKET' };
+  const ATK_LABEL = { durum: 'SLA', pistol: 'SCHIET', uzi: 'SCHIET', shotgun: 'SCHIET', klapper: 'KLAPPERPOF', rpg: 'RAKET' }, HAND_LABEL = { bier: 'ZUIP', wiet: 'POF', hasj: 'HIJS', edible: 'KANEN', eten: 'KANEN' };
   GT.atkLabel = function () {
-    const p = S.p; if (!p) return 'SLA';
+    const p = S.p; if (!p) return 'SLAPS'; const hk = p.useT > 0 ? p.useK : p.hand && p.hand.k; if (hk && HAND_LABEL[hk]) return HAND_LABEL[hk];
     if (p.crab) return 'KLEM';
     if (S.cur === 'fist') {
       const n = p.combo | 0;
-      if (n >= COMBO.length) return crabTarget() ? 'KLEM' : 'SLA';
-      return COMBO[n].charAt(0) === 'k' ? 'TRAP' : 'SLA';
+      if (n >= COMBO.length) return crabTarget() ? 'KLEM' : 'SLAPS';
+      return COMBO[n].charAt(0) === 'k' ? 'TRAP' : 'SLAPS';
     }
-    return ATK_LABEL[S.cur] || 'SLA';
+    return ATK_LABEL[S.cur] || 'SLAPS';
   };
   function attack() {
     const p = S.p, wd = WEAPONS[S.cur];
@@ -1451,6 +1453,7 @@
     if (p.stand) { const lc = carLoc(p.stand, p.x, p.y); p.sl = lc[0]; p.sv = lc[1]; }   // plek op het dak, voor het meerijden
   }
   function cycleWeapon() {
+    if (S.p && S.p.hand) { S.p.hand = null; A.sfx('select'); return; }   // eerst wegstoppen wat je in je hand hebt
     const have = WORDER.filter((w) => S.wep[w]); if (have.length < 2) return;
     S.cur = have[(have.indexOf(S.cur) + 1) % have.length]; if (S.p) { S.p.combo = 0; S.p.comboT = 0; }
     A.sfx('select'); toast(WEAPONS[S.cur].n, 900);
@@ -1506,6 +1509,18 @@
   const PED_R = 3.6, PLR_R = 4.5;
   function pedSolid(e) { return !e.dead && !e.inCar && !e.rm; }
   function stepFree(e, nx, ny, r) { if (!blockedC(nx, ny, r)) { e.x = nx; e.y = ny; return true; } return false; }
+  /* wandelaar loopt tegen iemand op: niet blijven duwen, maar even wachten of een andere kant op (nx,ny = weg van de ander) */
+  function bots(e, nx, ny) {
+    if (e.state !== 'walk' || e.brawl || e.junk || e.hostile || e.botsT > S.time || !(e.vx * nx + e.vy * ny < 0)) return;
+    e.botsT = S.time + 0.9; e.sideT = 0;
+    const b0 = Math.atan2(ny, nx), s = Math.random() < 0.5 ? 1 : -1;
+    for (const k of [0.9, -0.9, 0.3, 1.5, -1.5]) {
+      const a = b0 + k * s, x = Math.cos(a), y = Math.sin(a), t = tileAt(e.x + x * 20, e.y + y * 20);
+      if (solidAt(e.x + x * 14, e.y + y * 14) || ((t === TL.ROAD || t === TL.WATER) && tileAt(e.x, e.y) !== TL.ROAD)) continue;
+      e.vx = x; e.vy = y; e.t = rand(1.6, 3.2); if (Math.random() < 0.35) { e.state = 'idle'; e.t = rand(0.6, 1.4); } return;
+    }
+    e.vx = e.vy = 0; e.state = 'idle'; e.t = rand(0.8, 1.6);
+  }
   function pedSeparate() {
     const P = S.p, ps = S.peds, onFoot = !P.car && GT.airZ(P) < 6;
     for (let i = 0; i < ps.length; i++) {
@@ -1518,7 +1533,7 @@
             const nx = dx / d, ny = dy / d, ov = mn - d;
             const aOK = stepFree(a, a.x + nx * ov * 0.3, a.y + ny * ov * 0.3, 3.6);
             stepFree(P, P.x - nx * ov * (aOK ? 0.7 : 1), P.y - ny * ov * (aOK ? 0.7 : 1), PLR_R) || stepFree(P, P.x - nx * ov * 0.5, P.y, PLR_R) || stepFree(P, P.x, P.y - ny * ov * 0.5, PLR_R);
-            a.ppT = 0.4;
+            a.ppT = 0.4; bots(a, nx, ny);
           }
         }
       }
@@ -1531,6 +1546,7 @@
         const bOK = stepFree(b, b.x + nx * ov, b.y + ny * ov, 3.6), aOK = stepFree(a, a.x - nx * ov, a.y - ny * ov, 3.6);
         if (!bOK && aOK) stepFree(a, a.x - nx * ov, a.y - ny * ov, 3.6); else if (!aOK && bOK) stepFree(b, b.x + nx * ov, b.y + ny * ov, 3.6);
         a.ppT = b.ppT = 0.4;
+        bots(a, -nx, -ny); bots(b, nx, ny);
       }
     }
   }
@@ -1552,7 +1568,7 @@
   function pedSteer(e, vx, vy, dt) {
     if (e.sideT > 0) e.sideT -= dt;
     const side = pedAhead(e, vx, vy);
-    if (side) { e.side = side; e.sideT = 0.7; }
+    if (side && !(e.sideT > 0)) { e.side = side; e.sideT = 0.8; }   // een gekozen kant blijft staan: anders wisselt hij elk beeld en gaat het poppetje trillen
     if (e.sideT > 0 && e.side) {
       const a = e.side * (e.stkLvl > 1 ? 1.45 : 0.95), c = Math.cos(a), sn = Math.sin(a);
       const nx = vx * c - vy * sn, ny = vx * sn + vy * c;
@@ -1656,7 +1672,7 @@
       const st = pedSteer(e, vx, vy, dt); vx = st[0]; vy = st[1];
       const ox = e.x, oy = e.y;
       const hit = moveEnt(e, vx * spd, vy * spd, dt, 4);
-      e.anim += dt * (spd > 50 ? 12 : 7); e.dir = dirOf(vx, vy);
+      e.anim += dt * (spd > 50 ? 12 : 7); e.dir = dirOf(vx, vy); e.ha = Math.atan2(vy, vx); e.haD = e.dir;   // ha = echte looprichting voor het 3D-model
       if (hit && e.state === 'walk') e.t = 0;
       // vast? (nauwelijks vooruitgekomen): na ~1 s om het obstakel heen sturen, na ~3 s een heel andere kant op
       const mv = Math.hypot(e.x - ox, e.y - oy);

@@ -149,7 +149,7 @@
   TX.FACE_CELL = FC;
   TX.faces = function () {
     if (TX._f) return TX._f;
-    const AW = 64, AH = 72, Z = 4;   // 4x4 gezichtscellen linksboven (48x48); daaronder (0,48) het Arge.-logo voor shirts (40x21)
+    const AW = 64, AH = 100, Z = 4;   // 4x4 gezichtscellen linksboven (48x48); daaronder (0,48) het Arge.-logo voor shirts (40x21)
     const [c, x] = cvs(AW * Z, AH * Z); x.scale(Z, Z);
     const cell = (i) => [(i % 4) * FC, ((i / 4) | 0) * FC];
     const dot = (i, a, b, w, h, col) => { const o = cell(i); px(x, col, o[0] + a, o[1] + b, w, h); };
@@ -190,8 +190,12 @@
     const LW = 40, LH = 21;
     px(x, '#ffffff', 0, 48, LW, LH);
     if (GT.argeMask) GT.argeMask(LW, LH, 0.38).forEach((row, yy) => { for (let xx = 0; xx < LW; xx++) if (row[xx] === '#') px(x, '#0c0c10', xx, 48 + yy, 1, 1); });
+    // bord van Arnol: met de hand geschilderd, twee regels ([NIEUW] tekst op verzoek)
+    px(x, '#ffffff', 0, 72, 64, 28); x.fillStyle = '#17151d';
+    { const G = { J: ['0011', '0001', '0001', '0001', '1001', '1001', '0110'], e: ['0000', '0000', '0110', '1001', '1111', '1000', '0111'], z: ['0000', '0000', '1111', '0001', '0110', '1000', '1111'], u: ['0000', '0000', '1001', '1001', '1001', '1001', '0111'], s: ['0000', '0000', '0111', '1000', '0110', '0001', '1110'], l: ['10', '10', '10', '10', '10', '10', '11'], f: ['011', '100', '110', '100', '100', '100', '100'], t: ['010', '010', '111', '010', '010', '010', '011'] };
+      [['Jezus', 75], ['leeft', 87]].forEach((r) => { const w = [...r[0]].reduce((n, q) => n + G[q][0].length + 1, -1) * 1.6; let X = 32 - w / 2; [...r[0]].forEach((q, i) => { G[q].forEach((row, yy) => [...row].forEach((b, xx) => { if (b === '1') x.fillRect(X + xx * 1.6, r[1] + yy * 1.45 + (i % 2) * 0.5, 1.75, 1.6); })); X += (G[q][0].length + 1) * 1.6; }); }); }
     const t = mkTex(c, { mip: true }); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    return (TX._f = { tex: t, canvas: c, cell: (i) => { const o = cell(i); return [o[0] / AW, 1 - (o[1] + FC) / AH, (o[0] + FC) / AW, 1 - o[1] / AH]; }, logo: [0, 1 - (48 + LH) / AH, LW / AW, 1 - 48 / AH] });
+    return (TX._f = { tex: t, canvas: c, cell: (i) => { const o = cell(i); return [o[0] / AW, 1 - (o[1] + FC) / AH, (o[0] + FC) / AW, 1 - o[1] / AH]; }, logo: [0, 1 - (48 + LH) / AH, LW / AW, 1 - 48 / AH], bord: [0, 0.002, 1, 1 - 72.2 / AH] });
   };
 
   /* ---------- sprite-atlas: pickups, markeringen, ringen, gloed en blobschaduw ---------- */

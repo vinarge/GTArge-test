@@ -12,9 +12,21 @@ TELEFOON (na de test op de OnePlus 11)
 Met de adresbalk in beeld vult het 3D-beeld de hele breedte en staan geld, sterren en wapen naast de pauzeknop.
 Schaduwranden zijn glad. De scherpte begint op de helft en klimt in een paar seconden naar de echte schermpixels zolang het beeld soepel blijft; Meting laat zien waar hij uitkomt.
 
-GEWIJZIGD SINDS F1
-js/r3d_people.js, r3d_cars.js, r3d_dyn.js, r3d_tex.js, f1_test.js, r3d.js (camera bij gas loslaten, scherpte, beeldbreedte), r3d_toon.js (schaduwranden), r3d_world.js (grasvlekken), index.html, style.css
-Rijeigenschappen, wapenwaarden, dialogen en teksten zijn niet veranderd.
+TWEEDE RONDE (na de feedback op F2)
+Poppetjes trillen niet meer als ze elkaar raken: ze wijken uit, wachten even of lopen een andere kant op.
+Kees, Hennie, Arnol, Jan en Smitje: haar, baard, bril, postuur en kleding zoals op de plaatjes, als eigen cartoonfiguren. Volk: vaste figuren zet ze neer, samen met de tokkie en Kentucky Fried Edwin.
+Derdepersoonscamera: sleep over de rechterkant van het scherm (of met de muis) om rond te kijken.
+Schuine camera: zelfde soort hoek, maar bijna twee keer zo dichtbij; ook deze draai je door te slepen.
+Hoofdpersoon: donkerbruin haar, geen ketting. Een gouden ketting is te koop bij Kleding Kees ([NIEUW] Gouden ketting, Omdoen, Afdoen).
+Sla-knop: SLAPS (vuisten), SLA (dürüm), ZUIP, POF, HIJS, KLAPPERPOF, KANEN. Op de telefoon neemt GEBRUIK iets in je hand, de Sla-knop gebruikt het. Bier en eten uit een winkel neem je mee naar buiten.
+Scherpte: een losse hapering zet de scherpte niet meer omlaag. Meting toont het percentage van je echte schermpixels.
 
-NIEUWE TEKSTEN (alleen in deze testversie)
-[NIEUW] F2-TEST, Voertuig, Volk, Wapen en de standen daarvan.
+GEWIJZIGD SINDS F1
+js/game.js, extras.js, content.js, ui.js, core.js, r3d_people.js, r3d_cars.js, r3d_dyn.js, r3d_tex.js, f1_test.js, r3d.js (camera bij gas loslaten, scherpte, beeldbreedte), r3d_toon.js (schaduwranden), r3d_world.js (grasvlekken), index.html, style.css
+Rijeigenschappen, wapenwaarden en bestaande dialogen zijn niet veranderd; alleen de gevraagde knopteksten.
+
+NIEUWE TEKSTEN
+[NIEUW, ook in het spel] knopteksten hierboven; op het bord van Arnol: Jezus leeft
+[NIEUW, ook in het spel] tokkie: WA DENKTE / WA DENKTEE / WA DENKTEEEE / WA DENKTEEEEEEEEE
+[NIEUW, ook in het spel] missie Rap Battle, slot van de intro. Kentucky Fried Edwin: "Kentucky Fried Edwin. Ik ben de jury. Berookte Edwin is mijn broer. Hij is gerookt, ik ben gefrituurd. Onze moeder is op."
+[NIEUW] F2-TEST, Voertuig, Volk, Wapen en de standen daarvan (alleen in deze testversie).

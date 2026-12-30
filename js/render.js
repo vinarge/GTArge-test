@@ -52,7 +52,7 @@
   function pl(look) { return GT.spr.person(look, 'd', 0); }
   let plKey = '', plLook = null;
   function playerLook() {
-    const f = S.stats.fat, k = S.outfit + '|' + S.hood + '|' + S.hairStyle + '|' + S.hairCol + '|' + (f < 35 ? 0 : f < 65 ? 1 : 2) + '|' + (S.sprayTop || '') + '|' + (S.sprayPants || '');
+    const f = S.stats.fat, k = S.outfit + '|' + S.hood + '|' + S.hairStyle + '|' + (S.ketting === 2) + '|' + S.hairCol + '|' + (f < 35 ? 0 : f < 65 ? 1 : 2) + '|' + (S.sprayTop || '') + '|' + (S.sprayPants || '');
     if (k !== plKey) { plKey = k; plLook = GT.playerLook(); }
     return plLook;
   }

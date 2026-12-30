@@ -285,7 +285,7 @@ body.m-car.m-moto #btns [data-btn="jump"] { width: 4.6rem; height: 4.6rem; font-
 body.m-car #btns [data-btn="wpn"] { right: .1rem; bottom: 9.2rem; }
 
 /* telefoon met de adresbalk in beeld (heel laag scherm): geld, sterren en wapen naast de pauzeknop, zodat de knoppen er niet overheen vallen */
-@media (max-height: 330px) {
+@media (max-height: 345px) {
   body.touch #hudR { top: .6rem; right: calc(1.3rem + 44px); width: 24rem; flex-flow: row wrap; justify-content: flex-end; align-items: center; gap: .3rem .7rem; }
   #hudR #stars { order: -3; font-size: 1.4rem; }
   #hudR #money { order: -2; font-size: 2rem; }
@@ -307,5 +307,7 @@ body.m-car #btns [data-btn="wpn"] { right: .1rem; bottom: 9.2rem; }
 #f1 button { font: inherit; color: #fff; background: #3a2a58; border: .14rem solid #f3ead2; border-radius: .2rem; padding: .3rem .6rem; cursor: pointer; }
 #f1 b { color: #ffe13c; }
 #objective { display: none; }
-@media (max-height: 330px) { #f1 { left: 11.5rem; right: calc(25.6rem + 44px); transform: none; max-width: none; justify-content: flex-start; font-size: .68rem; gap: .25rem; } #f1 button { padding: .2rem .4rem; } }
+@media (max-height: 345px) { #f1 { left: 11.5rem; right: calc(25.6rem + 44px); transform: none; max-width: none; justify-content: flex-start; font-size: .68rem; gap: .25rem; } #f1 button { padding: .2rem .4rem; } }
 body.touch #toasts { top: 5.8rem; }   /* alleen testversie: onder het testpaneel */
+#btns .tb.lang { font-size: .74rem; letter-spacing: 0; }
+body.m-car.hasitem #btns [data-btn="use"] { display: none; }   /* roken en eten kan alleen te voet */

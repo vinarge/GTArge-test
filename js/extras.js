@@ -45,9 +45,20 @@
 
   /* ---------- gebruiken (roken / eten) ---------- */
   const USE_T = 1.9;
-  X.use = function () {
+  /* wat je in je hand hebt nemen met de Sla-knop; bier en eten uit een winkel hebben hun werking al gehad bij het kopen, dit is het gebaar */
+  X.handGebruik = function () {
+    const p = S.p, h = p.hand; if (!h || p.useT > 0) return;
+    p.cd = USE_T + 0.15;
+    if (!h.nep) { X.use(true); return; }
+    p.hand = null; p.useT = USE_T; p.useK = h.k; p.useDone = true; A.sfx('eat');
+  };
+  X.use = function (nu) {
     const p = S.p; if (!p || p.car || p.useT > 0) return;
-    let k = S.item;
+    if (p.hand && p.hand.nep) { X.handGebruik(); return; }
+    if (!nu && !p.hand && document.body.classList.contains('touch') && X.avail().length) {   // telefoon: eerst in de hand nemen, dan heet de Sla-knop POF, HIJS of KANEN
+      if (!(S.inv[S.item] > 0)) S.item = X.avail()[0]; p.hand = { k: S.item, t: 20 }; A.sfx('select'); return;
+    }
+    p.hand = null; let k = S.item;
     if (!k || !(S.inv[k] > 0)) { const a = X.avail(); if (!a.length) { A.sfx('beep'); toast(pick(EMPTY), 2200); return; } k = S.item = a[0]; }
     if ((S.tripT || 0) > 120) { A.sfx('beep'); toast('Zo is het wel genoeg voor nu. Echt.', 2200); return; }
     S.inv[k]--; p.useT = USE_T; p.useK = k; p.useDone = false;
@@ -100,10 +111,11 @@
         if (p.z <= fl && p.vz <= 0) {
           p.z = fl; p.vz = 0; A.sfx('land'); GT.puff(p.x, p.y - 2 + (fl ? -fl : 0), fl ? '#cfd6dc' : '#d8cfae', 4, 26, 0.35, 1);        }
       } else { p.z = fl; p.vz = 0; }
-      if (IN.hit('item')) X.cycle(true);
+      if (p.hand) { p.hand.t -= dt; if (p.hand.t <= 0 || p.crab || p.ear || (!p.hand.nep && !(S.inv[p.hand.k] > 0))) p.hand = null; else if (IN.hit('atk')) X.handGebruik(); }
+      if (IN.hit('item')) { X.cycle(true); if (p.hand && !p.hand.nep) p.hand.k = S.item; }
       if (IN.hit('use')) X.use();
       if (p.useT > 0) useStep(p, dt);
-    } else { p.z = 0; p.vz = 0; p.gz = 0; p.stand = null; p.useT = 0; }
+    } else { p.z = 0; p.vz = 0; p.gz = 0; p.stand = null; p.useT = 0; p.hand = null; }
   };
   /* beweegsnelheid-factor: sprong geeft vaart, trip en roken remmen */
   X.speedMul = function () {
@@ -348,12 +360,16 @@
   /* ---------- bekende gezichten: in elke stad 1 (of 2) vaste personages die rondrijden/-lopen ----------
      Eigen personages met eigen gedrag. Hennie (De Kets) zwaait naar iedereen, Jan (Tilly) loopt met een hand vooruit en roept om
      een halven euro, Arnol (Eindje) preekt vanaf zijn scootmobiel en Kees (Eindje) scheurt op een scooter rond en roept. */
+  /* [NIEUW] eenzelfde tokkie in alle drie de steden: matje, snor, trainingspak, ketting */
+  const TOKKIE = { id: 'denkte', ped: true, look: { skin: '#e6b090', hair: '#d8b450', style: 'matje', shirt: '#1f9e96', pants: '#1f9e96', shoes: '#f2f2f2', acc: ['trainingspak', 'chain', 'stache'], stype: 'pencil', long: true, mouth: 1 } };
+  X.denkte = () => (Math.random() < 0.04 ? GT.TXT.denkteZeldzaam : pick(GT.TXT.denkte));
   const STARS = {
-    kets: [{ id: 'hennie', veh: 'scootT', col: '#27408a', look: { skin: '#e4bf9a', hair: '#7a6a5a', style: 'short', shirt: '#efe6cf', pants: '#1a1a20', shoes: '#262626', acc: ['cap'], cap: '#f0eada', long: true, fat: 0 } }],
-    tilly: [{ id: 'jan', ped: true, look: { skin: '#dcb592', hair: '#3a2a20', style: 'short', shirt: '#9a9a9c', pants: '#3a5f8f', shoes: '#33302c', acc: [], thin: true, long: true } }],
+    kets: [{ id: 'hennie', veh: 'scootT', col: '#27408a', look: { skin: '#d9a07c', hair: '#a3a19d', style: 'short', shirt: '#f4f0e4', pants: '#1a1a20', shoes: '#6a4a34', acc: ['kraag'], long: false, fat: 3, mouth: 5 } }, TOKKIE],
+    tilly: [{ id: 'jan', ped: true, look: { skin: '#e2ac90', hair: '#c4a868', style: 'sluik', shirt: '#a4a4aa', pants: '#3f6da6', shoes: '#33302c', acc: ['col'], thin: true, long: true, mouth: 3 } }, TOKKIE],
     eindje: [
-      { id: 'arnol', veh: 'scoot', col: '#c8201e', look: { skin: '#e0ac82', hair: '#5a4a3a', style: 'comb', shirt: '#f4f4f0', pants: '#3a3a44', shoes: '#2a2a2a', acc: ['glasses', 'chain'], long: false, fat: 1 } },
-      { id: 'kees', veh: 'bike', col: '#f0a000' },
+      { id: 'arnol', veh: 'scoot', col: '#c8201e', look: { skin: '#dfa07e', hair: '#d6d3cc', style: 'krans', shirt: '#f4f4f0', pants: '#4a5a78', shoes: '#2a2a2a', acc: ['glasses', 'langebaard', 'kraag'], long: false, fat: 1 } },
+      { id: 'kees', veh: 'bike', col: '#f0a000', look: { skin: '#dba184', hair: '#7a6048', style: 'short', shirt: '#39424e', pants: '#2a3a58', shoes: '#16161a', acc: ['bril', 'stache'], stype: 'thick', helm: 'open', thin: true, long: true, mouth: 3 } },
+      TOKKIE,
     ],
   };
   X.STARS = STARS;
@@ -409,6 +425,7 @@
       } else if (e.celT <= 0) {
         const TX = GT.TXT;
         if (df.id === 'arnol' && d < 150) { GT.bark(e, pick(TX.arnolPreek), 3.6); e.celT = 6 + Math.random() * 5; }
+        else if (df.id === 'denkte' && d < 150 && !e.bark) { GT.bark(e, X.denkte(), 2.2); e.celT = 4 + Math.random() * 5; }
         else if (df.id === 'kees' && d < 170) { GT.bark(e, pick(TX.keesShout), 3.4); e.celT = 4 + Math.random() * 3.5; }
         else if (df.id === 'jan' && d < 110 && (e.state === 'walk' || e.state === 'idle') && !e.bark) { GT.bark(e, pick(TX.janBeg), 2.4); e.celT = 9 + Math.random() * 6; }
         else e.celT = 1.5;
