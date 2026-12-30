@@ -51,7 +51,7 @@
     const small = Math.min(screen.width, screen.height) < 700 || /Android|iPhone|iPad/i.test(navigator.userAgent);
     qual = small ? 0 : 1;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = small ? THREE.BasicShadowMap : THREE.PCFShadowMap; // harde rand; op een laptop net gladgestreken
+    renderer.shadowMap.type = THREE.BasicShadowMap;   // de eigen filter uit r3d_toon.js maakt er een strakke, gladde rand van
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1c2a1a);
     camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 40, 1600);
@@ -60,7 +60,7 @@
     scene.add(amb);
     sun = new THREE.DirectionalLight(0xfff0d0, 1.0);
     sun.castShadow = true;
-    R.small = small; Q.dpr = small ? 1.5 : 2; Q.shadow = small ? 1024 : 3072;
+    R.small = small; Q.dpr = small ? 1.5 : 2; Q.max = small ? 3 : 2; Q.shadow = small ? 2048 : 3072;
     sun.shadow.mapSize.set(Q.shadow, Q.shadow);
     const sc = sun.shadow.camera; sc.left = -SHR; sc.right = SHR; sc.top = SHR; sc.bottom = -SHR; sc.near = 20; sc.far = 1200;
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.3;
@@ -82,7 +82,7 @@
     while (ph / k < 280 && k > 1) k--;
     let rw = Math.floor(pw / k), rh = Math.floor(ph / k);
     // beeldverhouding begrenzen (zwarte balken bij heel brede schermen)
-    rw = Math.min(rw, Math.round(rh * 2.3));
+    rw = Math.min(rw, Math.round(rh * 3.4));   // ook een liggende telefoon met adresbalk (circa 2,75 : 1) wordt helemaal gevuld
     RW = rw; RH = rh; ov.width = RW; ov.height = RH;
     CW = RW * k / dpr; CH = RH * k / dpr;
     wrap.style.width = CW + 'px'; wrap.style.height = CH + 'px';
@@ -111,6 +111,12 @@
     autoQ.n++; autoQ.sum += rdt; if (autoQ.sum < 1.5) return;
     const fps = autoQ.n / autoQ.sum; autoQ.n = 0; autoQ.sum = 0; autoQ.fps = fps;
     if (autoQ.wait > 0) { autoQ.wait--; return; }
+    // telefoon: begint op halve scherpte en klimt naar de echte schermpixels zolang het beeld soepel blijft; zakt het in, dan een stap terug en daar blijven
+    if (R.small && R.autoScale && !document.hidden && Q.step === 0) {
+      const top = Math.min(window.devicePixelRatio || 1, Q.max);
+      if (fps < 50 && Q.dpr > 1.5) { Q.dpr = Math.max(1.5, Q.dpr - 0.75); Q.vast = true; autoQ.wait = 1; R.setRes(); return; }
+      if (fps >= 55 && !Q.vast && Q.dpr < top) { Q.dpr = Math.min(top, Q.dpr + 0.75); autoQ.wait = 1; R.setRes(); return; }
+    }
     if (!R.autoScale || document.hidden || fps > 42 || fps < 1 || Q.step >= 5) return;
     Q.step++; autoQ.wait = 2;
     if (Q.step <= 3) { Q.dpr = Math.max(0.75, Math.min(Q.dpr, window.devicePixelRatio || 1) * 0.82); R.setRes(); }
@@ -274,8 +280,9 @@
       // Is er te weinig ruimte (rug tegen een muur), dan schuift de camera niet in het lichaam maar omhoog: steeds meer van bovenaf (zoals de 'recht'-camera).
       const MG = 3, WT = GT.TL.WATER, sol = (x, z) => { if (M.hit) return M.hit(x, z, true); const tx = Math.floor(x / 16), ty = Math.floor(z / 16); if (tx < 0 || ty < 0 || tx >= M.w || ty >= M.h) return true; const i = ty * M.w + tx; return M.solid[i] === 1 && M.tiles[i] !== WT; };   // water is niet massief: boven een meer (hovercraft) kijkt de camera gewoon over het water
       const clear = (x, z) => !sol(x, z) && !sol(x + MG, z) && !sol(x - MG, z) && !sol(x, z + MG) && !sol(x, z - MG);
-      let d = 0; for (let t = 2; t <= D; t += 2) { if (!clear(ax - fx * t, az - fz * t)) break; d = t; }
-      if (TP.d < 0 || d < TP.d) TP.d = d; else TP.d += (d - TP.d) * Math.min(1, rdt * 3);
+      let d = D, muur = false; for (let t = 2; t <= D; t += 2) if (!clear(ax - fx * t, az - fz * t)) { d = t - 2; muur = true; for (let h = 1; h > 0.1; h /= 2) if (clear(ax - fx * (d + h), az - fz * (d + h))) d += h; break; }
+      // alleen een muur zet de camera meteen dichterbij; kortere afstand door snelheid verliezen gaat vloeiend (anders hapert het bij gas loslaten)
+      if (TP.d < 0 || (muur && d < TP.d)) TP.d = d; else TP.d += (d - TP.d) * Math.min(1, rdt * 3);
       const lift = (D - TP.d) * (car ? 0.6 : 0.9), Lk = L * (0.45 + 0.55 * (TP.d / D));   // hoe meer de camera omhoog moet, hoe dichter het kijkpunt bij het personage (blijft in beeld)
       const sx = sh ? (Math.random() - 0.5) * sh * 0.6 : 0, sz = sh ? (Math.random() - 0.5) * sh * 0.6 : 0, sy = sh ? (Math.random() - 0.5) * sh * 0.4 : 0;
       const k = TP.d / D;

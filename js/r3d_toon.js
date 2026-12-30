@@ -10,8 +10,6 @@
   /* contourdikte in pixels bij een beeld van 1080 hoog; bak = zoveel eenheden wordt de contour naar achteren gezet (onderdrukt losse lijntjes binnen een vorm) */
   TOON.LINE = { hero: { px: 3.0, max: 0.62, bak: 0.5 }, big: { px: 2.5, max: 0.9, bak: 0.3 }, small: { px: 1.5, max: 0.45, bak: 0.3 } };
 
-  /* slagschaduw: de zachte rand van de schaduwkaart weer strak trekken tot een nette harde lijn */
-  { const k = 'lights_fragment_begin', C = THREE.ShaderChunk; C[k] = C[k].replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? )(getShadow\( directionalShadowMap[^;]*?\))( : 1\.0;)/, '$1smoothstep(0.32, 0.68, $2)$3'); if (C[k].indexOf('smoothstep(0.32') < 0 && window.console) console.warn('schaduwrand niet aangepast'); }
 
   const grads = {};
   /* lichttrap als strook van 256 stapjes: harde overgang, maar net zacht genoeg om niet te kartelen */
@@ -65,6 +63,17 @@
     '  gl_Position = p;',
     '}'].join('\n');
   const LF = 'uniform vec3 uInk, uFogC; uniform vec2 uFog; varying float vD; void main(){ float f = uFog.y > 0.0 ? smoothstep(uFog.x, uFog.y, vD) : 0.0; gl_FragColor = vec4(mix(uInk, uFogC, f), 1.0); }';
+  /* slagschaduw: weegt 3 x 3 punten uit de schaduwkaart vloeiend (B-spline) en maakt de rand daarna weer scherp. Zo blijft het een harde cartoonschaduw, zonder kartels */
+  (function () {
+    const oud = 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', C = THREE.ShaderChunk;
+    const nieuw = 'vec2 sp = shadowCoord.xy * shadowMapSize, si = floor( sp ) + 0.5, sf = sp - si, sw0 = 0.5 * ( 0.5 - sf ) * ( 0.5 - sf ), sw1 = 0.75 - sf * sf, sw2 = 0.5 * ( 0.5 + sf ) * ( 0.5 + sf ), st = 1.0 / shadowMapSize; si *= st; float sz = shadowCoord.z;\n' +
+      'shadow = sw0.y * ( sw0.x * texture2DCompare( shadowMap, si - st, sz ) + sw1.x * texture2DCompare( shadowMap, si + vec2( 0.0, - st.y ), sz ) + sw2.x * texture2DCompare( shadowMap, si + vec2( st.x, - st.y ), sz ) )\n' +
+      ' + sw1.y * ( sw0.x * texture2DCompare( shadowMap, si - vec2( st.x, 0.0 ), sz ) + sw1.x * texture2DCompare( shadowMap, si, sz ) + sw2.x * texture2DCompare( shadowMap, si + vec2( st.x, 0.0 ), sz ) )\n' +
+      ' + sw2.y * ( sw0.x * texture2DCompare( shadowMap, si + vec2( - st.x, st.y ), sz ) + sw1.x * texture2DCompare( shadowMap, si + vec2( 0.0, st.y ), sz ) + sw2.x * texture2DCompare( shadowMap, si + st, sz ) );\n' +
+      'shadow = smoothstep( 0.5 - sb, 0.5 + sb, shadow );';
+    // sb: randbreedte van ruim een schermpixel, dichtbij strak en in de verte net zacht genoeg
+    C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(oud, nieuw).replace('float shadow = 1.0;', 'float shadow = 1.0; vec2 sg = fwidth( shadowCoord.xy ) * shadowMapSize; float sb = clamp( 0.45 * max( sg.x, sg.y ), 0.12, 0.5 );');
+  })();
   const shared = { uRes: { value: new THREE.Vector2(1920, 1080) }, uFog: { value: new THREE.Vector2(0, 0) }, uFogC: { value: new THREE.Color(1, 1, 1) } };
   TOON.shared = shared;
   /* contourmateriaal; soort = hero | big | small, dyn = met dikte per hoekpunt */

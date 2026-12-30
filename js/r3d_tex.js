@@ -222,6 +222,8 @@
     ell(32, 96, 28, 28, 0.2); x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.beginPath(); x.arc(32, 96, 29.6, 0, 7); x.stroke();
     x.lineWidth = 1.2; x.beginPath(); x.arc(32, 96, 24.5, 0, 7); x.stroke();
     cells.ring = [0, 64, 64, 64];
+    // rookwolkje: rond, met één harde schaduwrand
+    x.fillStyle = '#b9bdc9'; x.beginPath(); x.arc(96, 96, 15, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(93.5, 93.5, 11.6, 0, 7); x.fill(); cells.rook = [80, 80, 32, 32];
     // wit vlakje voor deeltjes
     px(x, '#fff', 120, 8, 4, 4); cells.white = [120, 8, 4, 4];
     const t = mkTex(c, {}); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;

@@ -21,7 +21,7 @@
     if (MATS) return MATS;
     const TN = R.toon, B = (o) => new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true }, o));
     MATS = {
-      plain: TN.mat({}), gras: TN.mat({ polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 16 }), vlek: TN.mat({ polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 }), deco: TN.mat({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), rond: TN.mat({ trap: 'mens' }),
+      plain: TN.mat({}), gras: TN.mat({ polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 16 }), vlek: TN.mat({ depthTest: false, depthWrite: false }), deco: TN.mat({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), rond: TN.mat({ trap: 'mens' }),
       lijnG: TN.line('big', false), lijnK: TN.line('small', false),
       ver: B({}),
       lit: B({ transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
@@ -57,7 +57,7 @@
     const UP = [0, 1, 0], UP3 = [UP, UP, UP];
 
     /* ===== grond ===== */
-    { const g = new Geo(), X = 1500; const st = 250; for (let x = -X; x < M.pw + X; x += st) for (let z = -X; z < M.ph + X; z += st) g.quad([x, 0, z + st], [x + st, 0, z + st], [x + st, 0, z], [x, 0, z], hx(COL.gras)); const m = new THREE.Mesh(g.build(), MT.gras); m.receiveShadow = true; m.frustumCulled = false; group.add(m); }
+    { const g = new Geo(), X = 1500; const st = 250; for (let x = -X; x < M.pw + X; x += st) for (let z = -X; z < M.ph + X; z += st) g.quad([x, 0, z + st], [x + st, 0, z + st], [x + st, 0, z], [x, 0, z], hx(COL.gras)); const m = new THREE.Mesh(g.build(), MT.gras); m.renderOrder = -3; m.receiveShadow = true; m.frustumCulled = false; group.add(m); }
     // grote lichte en donkere vlekken in het gras en losse polletjes
     const vrij = (x, z, m) => !M.road || M.road(x, z) > m;
     for (let i = 0; i < 90; i++) { const x = rr(-60, M.pw + 60), z = rr(-60, M.ph + 60), r = rr(12, 42); G('vlek', x, z).obj().disc(x, z, r, r * rr(0.45, 0.8), 0.02 + (i % 7) * 0.002, 14, i % 2 ? COL.gras2 : COL.gras3, 0.16, rnd); }
@@ -234,8 +234,8 @@
     buildHyd();
 
     /* ===== bouwdozen naar meshes: big en small krijgen een contour, deco niet ===== */
-    scene3.lijnen = [];
-    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'small' || k === 'groen' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'deco' ? MT.deco : k === 'vlek' ? MT.vlek : MT.plain); m.castShadow = !!lijn; m.receiveShadow = true; group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
+    scene3.lijnen = []; let vlekN = 0;   // grasvlekken: vaste tekenvolgorde direct op het gras, dus nooit flikkeren waar ze elkaar overlappen
+    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'small' || k === 'groen' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'deco' ? MT.deco : k === 'vlek' ? MT.vlek : MT.plain); m.castShadow = !!lijn; m.receiveShadow = true; if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
     if (litGeo.count) { const m = new THREE.Mesh(litGeo.build(), MT.lit); m.renderOrder = 3; group.add(m); }
     { const t = R.tex.mk(signs.canvas, { mip: true, aniso: 4 }); t.minFilter = THREE.LinearMipmapLinearFilter; MT.sign.map = t; MT.sign.needsUpdate = true; if (signGeo.count) group.add(new THREE.Mesh(signGeo.build(), MT.sign)); }
 

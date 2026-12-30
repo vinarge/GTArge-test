@@ -1,0 +1,20 @@
+GTArge F2-test: personages, voertuigen, wapens en poses
+
+STARTEN
+Pak de zip uit en open index.html, of zet alle bestanden over de oude heen in de repository GTArge-test.
+Eigen opslagnaam (gtarge_test), geen offline-cache; je echte savegame blijft onaangeroerd.
+
+PANEEL BOVENIN
+Voertuig: volgende van de zestien (ook terwijl je rijdt). Volk: voorbijgangers, winkeliers, vaste figuren, politie, uit.
+Wapen: volgend wapen, met munitie. Camera (C), Tijd (N) en Meting zoals in F1.
+
+TELEFOON (na de test op de OnePlus 11)
+Met de adresbalk in beeld vult het 3D-beeld de hele breedte en staan geld, sterren en wapen naast de pauzeknop.
+Schaduwranden zijn glad. De scherpte begint op de helft en klimt in een paar seconden naar de echte schermpixels zolang het beeld soepel blijft; Meting laat zien waar hij uitkomt.
+
+GEWIJZIGD SINDS F1
+js/r3d_people.js, r3d_cars.js, r3d_dyn.js, r3d_tex.js, f1_test.js, r3d.js (camera bij gas loslaten, scherpte, beeldbreedte), r3d_toon.js (schaduwranden), r3d_world.js (grasvlekken), index.html, style.css
+Rijeigenschappen, wapenwaarden, dialogen en teksten zijn niet veranderd.
+
+NIEUWE TEKSTEN (alleen in deze testversie)
+[NIEUW] F2-TEST, Voertuig, Volk, Wapen en de standen daarvan.
