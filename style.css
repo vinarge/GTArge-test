@@ -303,13 +303,6 @@ body.m-car #btns [data-btn="wpn"] { right: .1rem; bottom: 9.2rem; }
 #lnkSpotify { border-color: #3fd36a; }
 #lnkYoutube { border-color: #ff4a4a; }
 
-/* F1-testpaneel (verdwijnt na de testfase) */
-#f1 { position: absolute; left: 50%; top: .5rem; transform: translateX(-50%); z-index: 20; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; justify-content: center; font-size: .8rem; max-width: 62vw; text-shadow: .1rem .1rem 0 #1c1424; }
-#f1 button { font: inherit; color: #fff; background: #3a2a58; border: .14rem solid #f3ead2; border-radius: .2rem; padding: .3rem .6rem; cursor: pointer; }
-#f1 b { color: #ffe13c; }
-#objective { display: none; }
-@media (max-height: 345px) { #f1 { left: 11.5rem; right: calc(25.6rem + 44px); transform: none; max-width: none; justify-content: flex-start; font-size: .68rem; gap: .25rem; } #f1 button { padding: .2rem .4rem; } }
-body.touch #toasts { top: 5.8rem; }   /* alleen testversie: onder het testpaneel */
 #btns .tb.lang { font-size: .74rem; letter-spacing: 0; }
 body.m-car.hasitem #btns [data-btn="use"] { display: none; }   /* roken en eten kan alleen te voet */
 

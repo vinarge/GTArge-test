@@ -327,6 +327,7 @@
 
   /* ---------- opzet ---------- */
   let solid, silh, heroD, fxA, fxB, fxC, built = false, faces, fxt;
+  let opT = 0, opR = null;
   function setup() {
     built = true;
     const sc = R.scene();
@@ -510,6 +511,13 @@ const ZP = R.zitplek[c.type];
         else if (k === 'pl') o.arms = { r: r.sw * 0.9, l: PI / 2 * 0.95 * ex };
         else o.arms = { r: PI / 2 * 0.95 * ex, l: r.sw * 0.9 };
       };
+      /* liggend: meet wat er echt getekend is en til het hele lijf op tot het laagste punt (hoofd, buik, hand, schoen) op de grond ligt */
+      const lijf = (d, q, o, e, M) => {
+        const n0 = d.n; person(d, q, o); if (!(o.dead > 0.3) || !e._lig) return;
+        const l = e._lig, P = d.pos;
+        if (!(e.dead && l.vast > 20)) { let m = 1e9; for (let i = n0; i < d.n; i += 2) { const y = P[i * 3 + 1]; if (y > o.y + 4) continue; const h = y - gh(M, P[i * 3], P[i * 3 + 2]); if (h < m) m = h; } l.d = m < 0.06 ? 0.06 - m : 0; l.vast = o.dead >= 1 ? (l.vast || 0) + 1 : 0; }
+        if (l.d > 0) for (let i = n0; i < d.n; i++) P[i * 3 + 1] += l.d;
+      };
       const drawPed = (e, look, isP, hurtBlink) => {
         const gyT = gh(M, e.x, e.y - 1), r = pedPose(e, dt, isP);
         r.gy = r.gy == null ? gyT : r.gy + (gyT - r.gy) * Math.min(1, dt * 14);
@@ -541,7 +549,7 @@ const ZP = R.zitplek[c.type];
                 const Q = R.people.K, vq = prep(v.look), f = Math.min(1, v._fall || 0), lift = R.people.liftOf(vq) * PS;
                 const a = -1.2 * f, fl = 1.2 * f, kA = (Q.HIP - Q.L1 * Math.cos(a)) * PS, kH = lift - Q.L1 * PS * Math.sin(a), t2 = a - fl;
                 const aA = kA - Q.L2 * PS * Math.cos(t2), aH = kH - Q.L2 * PS * Math.sin(t2), ca = Math.cos(vr.ang), sa = Math.sin(vr.ang);
-                o.reach = [v.x + ca * aA, vr.gy + aH, v.y + sa * aA];
+                o.reach = [v.x + ca * aA, vr.gy + aH + (v._lig ? v._lig.a + v._lig.b * aA + (v._lig.d || 0) : 0), v.y + sa * aA];
               }
             }
             else if (e.ear) { o.arms = { r: 1.95, l: r.sw * 0.9 }; }                                   // rechterhand omhoog naar het oor
@@ -585,11 +593,20 @@ const ZP = R.zitplek[c.type];
         if (!isP && e.towBy && !e.dead) { o.scared = 1; o.gun = null; o.sm = 0; const w = Math.sin(S.time * 14 + e.id) * 0.5; o.arms = { r: 2.7 + w, l: 2.5 - w }; }   // vastgebonden aan de tractor: ligt op zijn rug en zwaait wanhopig met zijn armen
         if (!isP && e.earBy) { o.gun = null; o.sm = 0; o.sit = 0; o.lean = 0; const w = Math.sin(S.time * 16 + e.id) * 0.25; o.arms = { r: 2.5 + w, l: 2.2 - w }; }   // aan zijn oor getrokken: armen in de lucht
         if (e.dead) { const a = e.t > 8 ? Math.max(0, 1 - (e.t - 8) / 4) : 1; if (a <= 0.02) return; }
+        /* liggend lijf: volgt de grond van voeten tot hoofd (stoeprand, talud), zodat er niets in de grond zakt of boven de weg zweeft */
+        if (o.dead > 0) {
+          const l = e._lig || (e._lig = { b: null, a: 0, da: e.crab || e.towBy ? 0 : GT.ligPlek(e.x, e.y, r.ang, true) }); o.ang = r.ang + l.da * o.dead;   // naast een muur draait hij onder het vallen weg
+          const ca = Math.cos(o.ang), sa = Math.sin(o.ang), N = 6, LEN = 16.5; let g0 = gh(M, e.x, e.y), b = 0, a = 0;
+          const h = []; for (let i = 0; i <= N; i++) h.push(gh(M, e.x + ca * LEN * i / N, e.y + sa * LEN * i / N) - g0);
+          b = h[N] / LEN; for (let i = 0; i <= N; i++) a = Math.max(a, h[i] - b * LEN * i / N);
+          a += g0 - gyT; const k = l.b == null ? 1 : Math.min(1, dt * 10); l.b = l.b == null ? b : l.b + (b - l.b) * k; l.a += (a - l.a) * k;
+          o.helling = Math.atan(l.b); o.y += l.a * o.dead; if (e.crab) o.nek = 0.75;
+        } else if (e._lig) e._lig = null;
         // bobbing bij lopen
         o.ph = e.anim * PI; o.amp = r.amp; o.rate = r.rate; o.turn = r.turn || 0; o.id = e.id || 0; o.air = isP && e.z - (e.gz || 0) > 0.6 ? 1 : 0;
 if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.max(0, Math.min(1, e.atkT / 0.12)); }
         if (e.bark && e.bark.t > 0 && !o.scared && !o.angry) o.praat = 1;
-        if (isP) { heroD.k = R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1; person(heroD, q, o); heroD.k = 1; } else inVak(e, o.x, o.y, o.z, o.ang, 26, omP(e), (d) => { d.k = lodP(e.x, e.y); person(d, q, o); d.k = 1; });
+        if (isP) { heroD.k = R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1; lijf(heroD, q, o, e, M); heroD.k = 1; } else inVak(e, o.x, o.y, o.z, o.ang, 26, omP(e), (d) => { d.k = lodP(e.x, e.y); lijf(d, q, o, e, M); d.k = 1; });
       };
       for (const e of S.peds) { if (!inV(e.x, e.y)) continue; drawPed(e, e.look, false, e.hitT > 0 && Math.floor(e.hitT * 40) % 2); }
       if (M.ramen) for (const e of M.ramen) if (inV(e.x, e.y) && Math.hypot(e.x - (S.p.car || S.p).x, e.y - (S.p.car || S.p).y) < 210) drawPed(e, e.look, false, false);   // [NIEUW] achter het glas op het Gordijnplein
@@ -710,6 +727,11 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       for (const c of S.cars) if (c.bark && !c.wreck) zet('b', c.x, gh(M, c.x, c.y) + 20, c.y, c.bark.text, null, 1, 230);   // tekstballon bij de bestuurder van een scooter/scootmobiel (bekende gezichten)
       for (const f of S.floats) zet('f', f.x, gh(M, f.x, f.y) + (f.h || 0), f.y, f.text, f.col, GT.clamp(1.4 - f.t, 0, 1), 200);
       L.sort((a, b) => a.d - b.d);
+      if (S.time > opT || S.time < opT - 1) {   // de opdrachtregel boven in beeld blijft vrij: twee keer per seconde opmeten
+        opT = S.time + 0.5; const e = document.getElementById('objective'), v = document.getElementById('view'), a = e && e.textContent ? e.getBoundingClientRect() : null, b = v && v.getBoundingClientRect(); opR = null;
+        if (a && a.width && b && b.width) { const f = sz0.w / b.width; opR = { x: (a.left + a.width / 2 - b.left) * f, y: 0, w: a.width * f + 8, h: (a.bottom - b.top) * f + 2 }; }
+      }
+      if (opR) bezet.push(opR);
       for (const q of L) {
         const w = GT.font.width(q.str, 2) + (q.k === 'b' ? 14 : 4), h = q.k === 'b' ? 22 : 14; let y = q.k === 'b' ? q.y - 24 : q.y - 2, ok = false;
         for (let i = 0; i < 3 && !ok; i++) { const r = bezet.find((o) => Math.abs(o.x - q.x) < (o.w + w) / 2 && y < o.y + o.h && y + h > o.y); if (r) y = r.y - h - 1; else ok = true; }

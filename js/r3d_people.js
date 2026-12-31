@@ -42,7 +42,7 @@
     const sway = Math.sin(ph) * amp;   // -1..1: welk been voor staat
     // basis: plaats, richting, schaal; liggen = om de voeten gekanteld, zitten = lager
     rotY(rm, -o.ang); tr(t, o.x, o.y + bob * PS, o.z); mul(t, rm, A);
-    if (o.dead) { rotZ(rm, -PI / 2 * o.dead); mul(A, rm, A); A[7] += liftOf(q) * o.dead * PS; }
+    if (o.dead) { rotZ(rm, (o.helling || 0) * o.dead - PI / 2 * o.dead); mul(A, rm, A); A[7] += liftOf(q) * o.dead * PS; }
     if (o.sit && !o.bars) A[7] -= 4.4 * PS; else if (o.bars) A[7] -= 3.2; if (o.rol) { rotX(rm, o.rol); mul(A, rm, A); } if (o.kip) { rotZ(rm, o.kip); mul(A, rm, A); }
     ident(rm); rm[0] = rm[5] = rm[10] = PS; mul(A, rm, A);
     if (o.turn && !still) { rotX(rm, -o.turn * 0.16 * amp); mul(A, rm, A); }
@@ -191,7 +191,7 @@
     }
 
     /* ---- hoofd: knikt mee en kijkt rechtuit ---- */
-    tr(t, 0, 14.2, 0); mul(B, t, C); rotY(rm, -tw * 0.8 - (still ? 0 : (o.turn || 0) * 0.25)); mul(C, rm, C); rotZ(rm, (o.dead ? 0.35 * o.dead : R.camTP ? 0 : 0.17) - lean * 0.75 + Math.sin(ph * 2) * 0.035 * amp + breathe * 0.012); mul(C, rm, C); tr(t, 0, -14.2, 0); mul(C, t, C);
+    tr(t, 0, 14.2, 0); mul(B, t, C); rotY(rm, -tw * 0.8 - (still ? 0 : (o.turn || 0) * 0.25)); mul(C, rm, C); rotZ(rm, (o.dead ? (o.nek || 0.35) * o.dead : R.camTP ? 0 : 0.17) - lean * 0.75 + Math.sin(ph * 2) * 0.035 * amp + breathe * 0.012); mul(C, rm, C); tr(t, 0, -14.2, 0); mul(C, t, C);
     const jw = v.kaak, helm = has('helm'), me = has('stripe') && has('cap');
     d.loft(C, ver ? [[0.4, 14.3, 0, 0, 1, 0, 2.0 * jw, 2.0 * jw], [0.4, 16.0, 0, 0, 1, 0, 2.6, 2.55], [0.1, 18.8, 0, 0, 1, 0, 2.3, 2.3]] : [[0.3, 14.15, 0, 0, 1, 0, 1.75 * jw, 1.75 * jw], [0.46, 14.9, 0, 0, 1, 0, 2.38 * mix3(1, jw, 0.6), 2.34 * jw], [0.4, 16.0, 0, 0, 1, 0, 2.55, 2.52 * mix3(1, jw, 0.5)], [0.3, 17.3, 0, 0, 1, 0, 2.6, 2.55], [0.15, 18.6, 0, 0, 1, 0, 2.35, 2.35], [0, 19.6, 0, 0, 1, 0, 1.6, 1.7]], 16, skinH, { c0: 0.75, c1: 0.5 });
     d.ow = 0.6; d.sph(C, 1.62, 14.7, 0, 1.15, 0.8 * v.kin, 1.3 * jw, has('beard') ? hair : skinH, 12, 7);

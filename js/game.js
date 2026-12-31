@@ -1203,9 +1203,19 @@
       else { v.state = 'flee'; v.t = 5; v.fx = S.p.x; v.fy = S.p.y; }
     } else if (v.kind === 'thug' || v.kind === 'security') v.state = 'fight';
   }
+  /* waar past een liggend lijf (17 eenheden, voeten op x,y)? geeft de draaiing t.o.v. a waarbij hoofd en romp niet in een muur steken */
+  GT.ligPlek = function (x, y, a, hoog) {
+    let best = 0, bs = 1e9;
+    for (let i = 0; i <= 16 && bs > 0; i++) {
+      const da = (i & 1 ? 1 : -1) * ((i + 1) >> 1) * Math.PI / 8, c = Math.cos(a + da), s = Math.sin(a + da); let n = 0;
+      for (let d = 5; d <= 21; d += 2) for (let w = -2.5; w <= 2.5; w += 2.5) if (S.M.hit(x + c * d - s * w, y + s * d + c * w, hoog)) n++;
+      if (n < bs) { bs = n; best = da; }
+    }
+    return best;
+  };
   function startCrab(v) {
-    const p = S.p, dx = v.x - p.x, dy = v.y - p.y, d = Math.hypot(dx, dy) || 1, fx = dx / d, fy = dy / d;
-    const cr = { v, t: 0, dur: 2.7, nt: 0.5, fx, fy, ang: Math.atan2(fy, fx), hp0: p.hp, n: 0 };
+    const p = S.p, dx = v.x - p.x, dy = v.y - p.y, ang = Math.atan2(dy, dx) + GT.ligPlek(v.x, v.y, Math.atan2(dy, dx)), fx = Math.cos(ang), fy = Math.sin(ang);
+    const cr = { v, t: 0, dur: 2.7, nt: 0.5, fx, fy, ang, hp0: p.hp, n: 0 };
     p.crab = cr; v.crab = cr; p.fx = fx; p.fy = fy; p.dir = dirOf(fx, fy); p.atkT = 0; p.cd = 99;
     A.impact('kick', v); GT.puff(v.x, v.y - 8, '#ffe060', 6, 60, 0.35, 1);
     if (v.kind === 'cop' || v.kind === 'me') GT.crime('copassault', v.x, v.y, v); else if (!v.hostile) GT.crime('assault', v.x, v.y, v);

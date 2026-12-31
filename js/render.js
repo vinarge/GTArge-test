@@ -119,6 +119,7 @@
     const sh = S.shake;
     const cx = Math.round(S.cam.x + (sh ? (Math.random() - 0.5) * sh : 0)), cy = Math.round(S.cam.y + (sh ? (Math.random() - 0.5) * sh : 0));
     ctx.fillStyle = '#1c2a1a'; ctx.fillRect(0, 0, W, H);
+    if (!M.ground) M.ground = GT.miniKaart(M, GT.T || 16);   // noodweergave (geen WebGL): de getekende landkaart dient als grond
     ctx.drawImage(M.ground, cx, cy, W, H, 0, 0, W, H);
     const night = GT.nightFactor();
 
@@ -145,11 +146,12 @@
     }
 
     // lijst met objecten
-    const list = [], glows = [];
+    const list = [], glows = [], paal = [];
     const vx0 = cx - 60, vx1 = cx + W + 60, vy0 = cy - 20, vy1 = cy + H + 130;
     for (const s of M.statics) {
       if (s.y < vy0 || s.y > vy1 + 40) continue;
       if (s.broken) continue;
+      if (!s.spr) { if (s.k !== 'b' && s.k !== 't' && s.x > vx0 && s.x < vx1) paal.push([Math.round(s.x - cx), Math.round(s.y - cy), /light|lamp/.test(s.kind || '')]); if (night > 0.25 && /light|lamp/.test(s.kind || '') && s.x > vx0 && s.x < vx1) glows.push([s.x, s.y - 14]); continue; }   // nieuwe steden: alleen een paaltje
       if (s.k === 'b') { if (s.fx + s.fw < cx - 4 || s.fx > cx + W + 4) continue; }
       else if (s.x < vx0 || s.x > vx1) continue;
       list.push({ y: s.y, s, t: 's' });
@@ -162,6 +164,7 @@
     const gv = GT.missions.giver();
     if (gv) list.push({ y: gv.y, g: gv, t: 'g' });
     list.sort((a, b) => a.y - b.y);
+    for (const q of paal) { ctx.fillStyle = '#1c1424'; ctx.fillRect(q[0] - 2, q[1] - 2, 5, 5); ctx.fillStyle = q[2] ? '#ffe9a8' : '#8d8798'; ctx.fillRect(q[0] - 1, q[1] - 1, 3, 3); }
 
     for (const it of list) {
       if (it.t === 's') {

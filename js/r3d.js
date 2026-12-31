@@ -109,6 +109,7 @@
   const autoQ = { t: 0, n: 0, sum: 0, wait: 3 };
   R.stats = () => ({ scherp: Math.round(100 * Math.min(1, PH / Math.max(1, CH * (window.devicePixelRatio || 1)))), fps: autoQ.fps || 0, stap: Q.step, traag: R.traag || 0, kaart: (R._gpu = R._gpu || (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)).replace(/^ANGLE \(|\)$/g, '').replace(/ Direct3D.*$/, '').replace(/ \(0x.*?\)/, '').slice(0, 60); } catch (x) { return '?'; } })()), px: PW + 'x' + PH, schaduw: Q.shadow });
   R.autoScale = true;
+  let resNodig = false;   // een andere scherpte maakt het doek leeg. Daarom pas aan het begin van het volgende beeld, vlak voor het tekenen; anders zie je een zwarte flits
   function scale(rdt) {
     autoQ.n++; autoQ.sum += rdt; if (autoQ.sum < 1.5) return;
     const fps = autoQ.n / autoQ.sum; autoQ.n = 0; autoQ.sum = 0; autoQ.fps = fps;
@@ -119,15 +120,15 @@
       // pas zakken als het drie metingen achter elkaar (ruim vier seconden) hapert; een losse hapering telt niet. Na een halve minuut soepel mag hij het nog twee keer proberen
       Q.laag = fps < 50 ? (Q.laag || 0) + 1 : 0; Q.goed = fps >= 55 ? (Q.goed || 0) + 1 : 0;
       if (Q.vast && Q.goed >= 20 && (Q.keer || 0) < 3) Q.vast = false;
-      if (Q.laag >= 3 && Q.dpr > 1.5) { Q.dpr = Math.max(1.5, Q.dpr - 0.75); Q.vast = true; Q.keer = (Q.keer || 0) + 1; Q.laag = Q.goed = 0; autoQ.wait = 1; R.setRes(); return; }
+      if (Q.laag >= 3 && Q.dpr > 1.5) { Q.dpr = Math.max(1.5, Q.dpr - 0.75); Q.vast = true; Q.keer = (Q.keer || 0) + 1; Q.laag = Q.goed = 0; autoQ.wait = 1; resNodig = true; return; }
       if (Q.laag && Q.laag < 3) return;
-      if (fps >= 55 && !Q.vast && Q.dpr < top) { Q.dpr = Math.min(top, Q.dpr + 0.75); autoQ.wait = 1; R.setRes(); return; }
+      if (fps >= 55 && !Q.vast && Q.dpr < top) { Q.dpr = Math.min(top, Q.dpr + 0.75); autoQ.wait = 1; resNodig = true; return; }
     }
     // komt het beeld niet mee, dan eerst het minst zichtbare: verre poppetjes om de paar beelden verversen en zonder slagschaduw. Loopt het weer ruim, dan gaat dat terug
     if (R.autoScale && !document.hidden) { if (fps < 48 && fps > 1 && !R.traag) { R.traag = 1; autoQ.wait = 1; return; } if (fps > 58 && R.traag && Q.step === 0 && (Q.terug = (Q.terug || 0) + 1) > 12) { R.traag = 0; Q.terug = -40; } }
     if (!R.autoScale || document.hidden || fps > 42 || fps < 1 || Q.step >= 5) return;
     Q.step++; autoQ.wait = 2;
-    if (Q.step <= 3) { Q.dpr = Math.max(0.75, Math.min(Q.dpr, window.devicePixelRatio || 1) * 0.82); R.setRes(); }
+    if (Q.step <= 3) { Q.dpr = Math.max(0.75, Math.min(Q.dpr, window.devicePixelRatio || 1) * 0.82); resNodig = true; }
     else if (Q.step === 4) { Q.shadow = Q.shadow / 2; sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } R.shadowTexel = 2 * SHR / Q.shadow; }
     else R.toon.setLines('groot');
   }
@@ -291,6 +292,7 @@
   R.render = function () {
     if (!ok) return;
     const M = S.M; if (!M) return;
+    if (resNodig) { resNodig = false; R.setRes(); }
     R.setCity(M);
     if (title.on) { title.on = false; scene.fog = null; scene.background = title.bg; }
     const sh = S.shake, FL = GT.feel, schud = (as) => (FL ? FL.schud(as) : Math.random() - 0.5);   // F4: vloeiend schudden, zie feel.js

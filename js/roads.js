@@ -209,8 +209,8 @@
   GT.vrijePlek = function (M, x, y, r0) { for (let r = 0; r < 160; r += 6) for (let k = 0; k < (r ? 14 : 1); k++) { const a = k / 14 * 6.283, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; let ok = X > 20 && Y > 20 && X < M.pw - 20 && Y < M.ph - 20 && M.road(X, Y) > 2; for (let q = 0; q < 8 && ok; q++) if (M.hit(X + Math.cos(q * 0.785) * (r0 || 9), Y + Math.sin(q * 0.785) * (r0 || 9))) ok = false; if (ok) return [X, Y]; } return [x, y]; };
 
   /* landkaart in dezelfde tekenstijl als de 3D-wereld: egale kleuren met een schaduwtint, inktlijnen, daken, boomkruinen en luifels. 12 beeldpunten per tegel. */
-  GT.miniKaart = function (M) {
-    const F = 12, INK = '#1c1424', c = document.createElement('canvas'); c.width = M.w * F; c.height = M.h * F; const g = c.getContext('2d'), s = F / T; g.scale(s, s);
+  GT.miniKaart = function (M, maat) {
+    const F = maat || 12, INK = '#1c1424', c = document.createElement('canvas'); c.width = M.w * F; c.height = M.h * F; const g = c.getContext('2d'), s = F / T; g.scale(s, s);
     const W = M.w * T, H = M.h * T, pad = (p) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); };
     const vl = (p, k, r) => { pad(p); g.closePath(); if (r) { g.strokeStyle = INK; g.lineWidth = r; g.stroke(); } g.fillStyle = k; g.fill(); };
     let zaad = 7; const rnd = () => { zaad = (zaad * 16807) % 2147483647; return zaad / 2147483647; };
