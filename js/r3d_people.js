@@ -43,7 +43,7 @@
     // basis: plaats, richting, schaal; liggen = om de voeten gekanteld, zitten = lager
     rotY(rm, -o.ang); tr(t, o.x, o.y + bob * PS, o.z); mul(t, rm, A);
     if (o.dead) { rotZ(rm, -PI / 2 * o.dead); mul(A, rm, A); A[7] += liftOf(q) * o.dead * PS; }
-    if (o.sit && !o.bars) A[7] -= 4.4 * PS; else if (o.bars) A[7] -= 3.2; if (o.rol) { rotX(rm, o.rol); mul(A, rm, A); }
+    if (o.sit && !o.bars) A[7] -= 4.4 * PS; else if (o.bars) A[7] -= 3.2; if (o.rol) { rotX(rm, o.rol); mul(A, rm, A); } if (o.kip) { rotZ(rm, o.kip); mul(A, rm, A); }
     ident(rm); rm[0] = rm[5] = rm[10] = PS; mul(A, rm, A);
     if (o.turn && !still) { rotX(rm, -o.turn * 0.16 * amp); mul(A, rm, A); }
 

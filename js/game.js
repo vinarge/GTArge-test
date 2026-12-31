@@ -896,13 +896,13 @@
       } else { thr = 0; st = 0; c._rev = false; }
     } else if (!kbd) c._rev = false;
     /* motor: wheelie (X / SPRING-knop) = voorwiel omhoog, sneller; te lang volhouden mag niet (afkoelen) */
-    if (D.moto) {
+    if (D.moto || D.fiets) {   // fiets kan het ook, op spierkracht
       c.whCd = Math.max(0, (c.whCd || 0) - dt);
       const want = IN.down.jump && c.sp > 28 && thr > 0.05 && !brake && c.whCd <= 0;
       c.whT = want ? (c.whT || 0) + dt : Math.max(0, (c.whT || 0) - dt * 0.6);
-      if (c.whT > 7) { c.whCd = 1.5; c.whT = 3; toast('Je motor zakt door zijn voorwiel. Even afkoelen.', 1600); }
+      if (c.whT > 7) { c.whCd = 1.5; c.whT = 3; toast(D.fiets ? GT.TXT.fiets.wheelie : 'Je motor zakt door zijn voorwiel. Even afkoelen.', 1600); }
       const prev = c.wh || 0; c.wh = prev + ((want ? 1 : 0) - prev) * Math.min(1, dt * (want ? 4.5 : 6));
-      if (want && prev < 0.5 && c.wh >= 0.5) { A.sfx('skid', { x: c.x, y: c.y }); GT.puff(c.x - Math.cos(c.ang) * 6, c.y - Math.sin(c.ang) * 6, '#d8d8d8', 5, 40, 0.5, 2, 1); }
+      if (want && prev < 0.5 && c.wh >= 0.5) { A.sfx(D.fiets ? 'jump' : 'skid', { x: c.x, y: c.y }); if (!D.fiets) GT.puff(c.x - Math.cos(c.ang) * 6, c.y - Math.sin(c.ang) * 6, '#d8d8d8', 5, 40, 0.5, 2, 1); }
     }
     const vmax = D.v * (1 + 0.38 * (c.wh || 0));
     if (thr > 0.05) { if (c.sp < 0) c.sp += D.a * 2.4 * thr * dt; else c.sp += D.a * thr * dt * (1 + 0.5 * (c.wh || 0)) * (1 - c.sp / (vmax * 1.15)); }

@@ -58,8 +58,9 @@
     '  float w = uPx * uRes.y / 1080.0; w = min(w, uMax * projectionMatrix[1][1] * uRes.y * 0.5 / max(1.0, -mv.z));',
     '#ifdef DYN', '  w *= aux.y;', '#endif',
     '  vec2 d = vec2(projectionMatrix[0][0] * n.x * uRes.x, projectionMatrix[1][1] * n.y * uRes.y); float l = length(d); d = l > 0.0001 ? d / l : vec2(0.0);',
-    '  vec4 q = projectionMatrix * (mv + vec4(0.0, 0.0, -uBak, 0.0));',
-    '  p.xy += d * w * 2.0 / uRes * p.w; p.z = q.z / q.w * p.w;',
+    /* diepte een vast stukje naar achteren. Punten vlak achter de camera krijgen een ondergrens: anders sloeg de diepte daar op hol en lag de zwarte contour ineens voor alles (grote zwarte vlakken) */
+    '  p.z += projectionMatrix[2][3] < 0.0 ? -projectionMatrix[3][2] * uBak / max(1.0, uBak - mv.z) : -projectionMatrix[2][2] * uBak;',
+    '  p.xy += d * w * 2.0 / uRes * p.w; ',
     '  gl_Position = p;',
     '}'].join('\n');
   const LF = 'uniform vec3 uInk, uFogC; uniform vec2 uFog; varying float vD; void main(){ float f = uFog.y > 0.0 ? smoothstep(uFog.x, uFog.y, vD) : 0.0; gl_FragColor = vec4(mix(uInk, uFogC, f), 1.0); }';
@@ -72,8 +73,10 @@
       ' + sw2.y * ( sw0.x * texture2DCompare( shadowMap, si + vec2( - st.x, st.y ), sz ) + sw1.x * texture2DCompare( shadowMap, si + vec2( 0.0, st.y ), sz ) + sw2.x * texture2DCompare( shadowMap, si + st, sz ) );\n' +
       'shadow = smoothstep( 0.5 - sb, 0.5 + sb, shadow );';
     // sb: randbreedte van ruim een schermpixel, dichtbij strak en in de verte net zacht genoeg
-    C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(oud, nieuw).replace('float shadow = 1.0;', 'float shadow = 1.0; vec2 sg = fwidth( shadowCoord.xy ) * shadowMapSize; float sb = clamp( 0.45 * max( sg.x, sg.y ), 0.12, 0.5 );');
+    C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(oud, nieuw).replace('float shadow = 1.0;', 'float shadow = 1.0; vec2 sg = fwidth( shadowCoord.xy ) * shadowMapSize; float sb = clamp( 0.45 * max( sg.x, sg.y ), 0.12, 0.5 );\n#ifdef TWEE\n if ( ! gl_FrontFacing ) return 0.0;\n#endif\n');   // TWEE: binnenkanten (alleen te zien als de camera er vlakbij hangt) liggen altijd in de schaduw
   })();
+  /* TWEE: achterkanten schuiven 0,12 naar achteren, zodat ze nooit vechten met een voorkant die precies in hetzelfde vlak ligt */
+  THREE.ShaderChunk.project_vertex += '\n#ifdef TWEE\n if ( dot( normalMatrix * normal, mvPosition.xyz ) > 0.0 ) gl_Position.z -= projectionMatrix[3][2] * 0.12 / max( 1.0, 0.12 - mvPosition.z );\n#endif';
   const shared = { uRes: { value: new THREE.Vector2(1920, 1080) }, uFog: { value: new THREE.Vector2(0, 0) }, uFogC: { value: new THREE.Color(1, 1, 1) }, uKijk: { value: new THREE.Vector4(0, 0, -1, 0) } };
   TOON.shared = shared;
   /* luifels: waar er een tussen de camera en jou hangt, valt er een rond gat in zodat je jezelf altijd ziet (uKijk = speler, gezien vanaf de camera; w = straal) */
@@ -91,7 +94,7 @@
   /* silhouet: dezelfde vorm, egaal, alleen waar hij achter iets anders staat (3 eenheden speling, dus niet door grassprietjes) */
   TOON.silh = function (col) {
     return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth, uniforms: { c: { value: new THREE.Color(col) } },
-      vertexShader: 'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec4 p = projectionMatrix * mv, q = projectionMatrix * (mv + vec4(0.0, 0.0, 5.0, 0.0)); p.z = q.z / q.w * p.w; gl_Position = p; }',
+      vertexShader: 'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec4 p = projectionMatrix * mv; p.z += projectionMatrix[2][3] < 0.0 ? projectionMatrix[3][2] * 5.0 / max(1.0, -mv.z - 5.0) : projectionMatrix[2][2] * 5.0; gl_Position = p; }',
       fragmentShader: 'uniform vec3 c; void main(){ if (mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 3.0) discard; gl_FragColor = vec4(c, 1.0); }' });
   };
 

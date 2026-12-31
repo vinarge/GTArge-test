@@ -334,6 +334,7 @@
     const wc = faces.cell(0);
     const TN = R.toon, line = (dyn, order) => { const m = new THREE.Mesh(dyn.geo, TN.line('hero', true, order > 2 ? { transparent: true } : null)); m.frustumCulled = false; m.renderOrder = order; sc.add(m); return m; };
     solid = new Dyn(210000, TN.mat({ map: faces.tex, trap: 'mens', glans: true }), false);
+    if (R.volDyn) R.volDyn.push(solid.mesh.material);
     solid.white = [(wc[0] + wc[2]) / 2, (wc[1] + wc[3]) / 2, (wc[0] + wc[2]) / 2 + 0.0001, (wc[1] + wc[3]) / 2 + 0.0001];
     solid.mesh.castShadow = true; solid.mesh.receiveShadow = true; solid.mesh.renderOrder = 1;
     sc.add(solid.mesh); solid.lijn = line(solid, 1.1); klad = new Dyn(60000, solid.mesh.material, false); klad.white = solid.white;
@@ -468,7 +469,7 @@ const ZP = R.zitplek[c.type];
             if (c.star === 'hennie' || c.hasGrijper) {   // eigen klokje per ronde van 5,2 s; tijdens het rijden houdt hij het blikje gewoon vast
               const D = 5.2; let u = c._grijp == null ? 0 : c._grijp; if (!(Math.abs(c.sp) > 5 && u >= 0.4 && u < 0.6)) u += dt / D; c._grijp = u % 1; so.gun = 'grijper'; so.grijp = c._grijp; so.grijpD = D;
             }
-            if (ZP.fiets) { c._trap = ((c._trap || 0) - (Math.abs(c.sp) > 3 ? c.sp * dt * 0.16 : 0)) % (2 * PI); so.trap = c._trap; so.y = o.y + ZP.y - 2.6; so.lean = 0.02; so.rol = (v0.roll || 0) * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0); }
+            if (ZP.fiets) { c._trap = ((c._trap || 0) - (Math.abs(c.sp) > 3 ? c.sp * dt * 0.16 : 0)) % (2 * PI); so.trap = c._trap; so.y = o.y + ZP.y - 2.6; so.lean = 0.02 - wh * 0.34; if (wh > 0.01) { const w = wh * 0.62, wc = Math.cos(w), ws = Math.sin(w), bx = -3.9 + (ZP.x + 3.9) * wc - (ZP.y - 5.5) * ws; so.kip = w; so.x = c.x + cs0 * bx; so.z = c.y + sn0 * bx; so.y = o.y + 2.9 + (ZP.x + 3.9) * ws + (ZP.y - 5.5) * wc; } so.rol = (v0.roll || 0) * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0); }
             c._zw = Math.max(0, Math.min(1, (c._zw || 0) + (wv ? dt : -dt) * 4)); if (c._zw > 0) so.wave = c._zw;   // arm gaat vloeiend omhoog en weer terug naar het stuur
             if (c.driver === 'player' && S.p.atkT > 0) so.angry = 1;
             if (c.bark && c.bark.t > 0) so.praat = 1;

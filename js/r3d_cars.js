@@ -366,7 +366,7 @@
   /* [NIEUW] Kreupele Omafiets: het rek-model, maar dan rijdend; de rijder wordt apart getekend en trapt mee */
   function fiets(d, c, o) {
     const k = begin(d, c, o, { tril: 0 }), { B, F, v } = k, om = c._om = (c._om || 0) + ((c.om || 0) - (c._om || 0)) * 0.3, los = !c.driver && !om ? 0.14 : 0;
-    rotX(rm, om * 1.38 + los + v.roll * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0)); mul(A, rm, A);
+    rotX(rm, om * 1.38 + los + v.roll * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0)); mul(A, rm, A); if (c.wh > 0.01) { tr(t, -3.9, 2.9, 0); mul(A, t, A); rotZ(rm, c.wh * 0.62); mul(A, rm, A); tr(t, 3.9, -2.9, 0); mul(A, t, A); }   // wheelie: draait om de achteras
     const wiel = (x, st) => { tr(t, x, 2.9, 0); mul(A, t, W); if (st) { rotY(rm, -st); mul(W, rm, W); } const P = [], a0 = -v.spin * 0.85; for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; P.push(Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0); } d.ow = 0.8; d.loop(W, P, 0.36, k.blk, 5); d.ow = 0; for (let i = 0; i < 3; i++) { rotZ(rm, a0 + i * PI / 3); mul(W, rm, E); d.box(E, 2.35, 0.08, 0.08, k.chroom); } };
     wiel(-3.9, 0); wiel(3.9, v.st); d.ow = 0.8; const b = (x0, y0, x1, y1, r, cc) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; d.loft(A, [[x0, y0, 0, dx / l, dy / l, 0, r, r], [x1, y1, 0, dx / l, dy / l, 0, r, r]], 7, cc, { c0: 0.1, c1: 0.1 }); };
     b(-3.9, 2.9, -1.7, 6.4, 0.24, k.col); b(-3.9, 2.9, -0.4, 2.5, 0.24, k.col); b(-0.4, 2.5, -2.0, 7.0, 0.32, k.col); b(-0.4, 2.5, 2.9, 5.2, 0.36, k.col); b(-1.5, 5.4, 2.8, 6.6, 0.3, k.col); b(3.9, 2.9, 2.7, 7.4, 0.28, k.col); b(2.7, 7.0, 2.4, 8.8, 0.2, k.chroom);

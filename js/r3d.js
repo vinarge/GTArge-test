@@ -319,9 +319,9 @@
       camera.position.copy(eye); camera.up.set(0, 1, 0); camera.lookAt(look); camera.updateMatrixWorld();
       R.cam = { x: ax + fx * 90, z: az + fz * 90 }; R.camTP = true;
       tgt.set(ax + fx * 95, 0, az + fz * 95);
-      tpSky(); TP.sky.visible = true; TP.sky.position.copy(eye); scene.fog = TP.fog; R.toon.shared.uFog.value.set(TP.fog.near, TP.fog.far); R.toon.shared.uFogC.value.copy(TP.fog.color);
+      R.vol(true); tpSky(); TP.sky.visible = true; TP.sky.position.copy(eye); scene.fog = TP.fog; R.toon.shared.uFog.value.set(TP.fog.near, TP.fog.far); R.toon.shared.uFogC.value.copy(TP.fog.color);
     } else {
-    R.camTP = false; if (TP.sky) TP.sky.visible = false; R.toon.shared.uFog.value.set(0, 0); if (scene.fog && !title.on) scene.fog = null; if (scene.background !== TP.bg0) scene.background = TP.bg0;
+    R.vol(false); R.camTP = false; if (TP.sky) TP.sky.visible = false; R.toon.shared.uFog.value.set(0, 0); if (scene.fog && !title.on) scene.fog = null; if (scene.background !== TP.bg0) scene.background = TP.bg0;
     // doelpunt van de camera (op volle scherpte hoeft er niets meer afgerond te worden: vloeiend)
     let cx = S.cam.x + GT.view.w / 2 + (sh ? schud(0) * sh : 0), cz = S.cam.y + GT.view.h / 2 + (sh ? schud(1) * sh : 0);
     const dichtbij = R.camMode === 'schuin' && !SC.init, cd = dichtbij ? R.dist * DICHT : R.dist, cC = dichtbij ? Math.cos(SPIT) : COS, cS = dichtbij ? Math.sin(SPIT) : SIN;
@@ -400,7 +400,7 @@
     const M = S.M; if (!M || !S.p) return false;
     R.setCity(M);
     if (!title.cam) { title.cam = new THREE.PerspectiveCamera(62, RW / RH, 3, 1500); title.sky = makeSky(); }
-    if (!title.on) { title.on = true; title.bg = scene.background; scene.background = title.sky; scene.fog = new THREE.Fog(0xffffff, 70, 520); scene.fog.color.setRGB(0.956, 0.698, 0.478); title.vl = vlucht(M); title.road = findRoad(M); title.t = 0; title.x0 = Math.min(M.pw - 100, Math.floor(S.p.x / T) * T + 560); }
+    R.vol(true); if (!title.on) { title.on = true; title.bg = scene.background; scene.background = title.sky; scene.fog = new THREE.Fog(0xffffff, 70, 520); scene.fog.color.setRGB(0.956, 0.698, 0.478); title.vl = vlucht(M); title.road = findRoad(M); title.t = 0; title.x0 = Math.min(M.pw - 100, Math.floor(S.p.x / T) * T + 560); }
     const cam = title.cam; cam.aspect = RW / RH; cam.updateProjectionMatrix();
     title.t += dt; const LEN = 22, t = title.t % LEN, loopT = title.t % LEN, x = title.x0 - 26 * t, rz = title.road;
     const fade = Math.min(1, loopT / 0.9, (LEN - loopT) / 0.9);
@@ -415,6 +415,7 @@
     if (title.vl) {   // De Kets: langs de winkels, met een lichte slinger
       const a = title.vl(26 * t + 10), a2 = title.vl(26 * t + 34), b = title.vl(26 * t + 140), l = Math.hypot(a2[0] - a[0], a2[1] - a[1]) || 1, nx = -(a2[1] - a[1]) / l, nz = (a2[0] - a[0]) / l, sw = sway * 0.8;
       cam.position.set(a[0] + nx * sw, 24 + bob, a[1] + nz * sw); cam.lookAt(b[0] + nx * sw * 0.3, 24, b[1] + nz * sw * 0.3); cam.updateMatrixWorld(); setBB(cam);
+      if (SHR !== 150) { SHR = 150; const c = sun.shadow.camera; c.left = c.bottom = -150; c.right = c.top = 150; c.updateProjectionMatrix(); R.shadowTexel = 300 / Q.shadow; }
       const m = title.vl(26 * t + 190), bk = [a[0] - nz * 60 + nx * 45, a[1] + nx * 60 + nz * 45]; S.p.x = bk[0]; S.p.y = bk[1]; S.cam.x = m[0] - GT.view.w / 2; S.cam.y = m[1] - GT.view.h / 2; R.cam = { x: m[0], z: m[1] }; tgt.set(b[0], 0, b[1]);
     }
     const toSun = lighting(); tmp.normalize();

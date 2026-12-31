@@ -3,7 +3,7 @@
   'use strict';
   const GT = window.GT, S = GT.S, R = GT.r3d;
   window.addEventListener('load', () => setTimeout(() => {
-    const TXT = { kop: 'F4C-TEST', cam: 'Camera', tijd: 'Tijd', plek: 'Ga naar', stad: 'Stad', info: 'Meting' };   // [NIEUW, alleen in de testversie]
+    const TXT = { kop: 'F4D-TEST', cam: 'Camera', tijd: 'Tijd', plek: 'Ga naar', stad: 'Stad', info: 'Meting' };   // [NIEUW, alleen in de testversie]
     const el = document.createElement('div'); el.id = 'f1'; el.innerHTML = '<b>' + TXT.kop + '</b><button data-k="cam"></button><button data-k="tijd"></button><button data-k="plek"></button><button data-k="stad"></button><button data-k="info"></button><span></span>'; document.getElementById('stage').appendChild(el);
     const CAM = [['recht', 'recht'], ['schuin', 'schuin'], ['derde', 'derde persoon']], TD = [[14, 'middag'], [18.6, 'avond'], [23, 'nacht'], [null, 'loopt']], bt = (k) => el.querySelector('[data-k=' + k + ']'), out = el.querySelector('span'); let ti = 3, inf = false, pi = -1;
     const PL = ['home', 'frietkot', 'smitje', 'bios', 'station', 'casino', 'arge', 'gym', 'police', 'park', 'zand', 'crackschuur', 'kleren', 'gerrie', 'theater', 'plein', 'kade', 'hover', 'kapper', 'fabriek', 'hospital', 'wapens', 'spray', 'garagebox', 'stadion', 'gemeentehuis', 'club', 'campus', 'coffeeshop', 'overgeefluik', 'stoeptegel', 'nattebroek', 'raam1', 'raam2', 'raam3'], STEDEN = ['kets', 'tilly', 'eindje'];

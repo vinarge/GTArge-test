@@ -31,6 +31,13 @@
     return MATS;
   };
 
+  /* camera laag bij de grond (titelscherm, derde persoon): voorwerpen ook van binnen en van onderen kleuren. Staat de camera er vlak tegenaan, dan zag je anders de zwarte binnenkant van de contour. */
+  let vol = false; R.volDyn = [];
+  R.vol = function (aan) {
+    if (aan === vol && R.vol.n === R.volDyn.length) return; R.vol.n = R.volDyn.length; vol = aan; const M = R.materials();
+    for (const m of [M.plain, M.luif, M.rond].concat(R.volDyn)) { m.side = aan ? THREE.DoubleSide : THREE.FrontSide; m.shadowSide = THREE.BackSide; m.defines = Object.assign({}, m.defines); if (aan) m.defines.TWEE = ''; else delete m.defines.TWEE; m.needsUpdate = true; }
+  };
+
   /* gesloten of open kromme door stuurpunten, op gelijke afstanden bemonsterd: [x, z, normaal-x, normaal-z, afstand] */
   R.spline = function (P, closed, step) {
     const n = P.length, raw = [], g = (i) => (closed ? P[(i + n) % n] : P[Math.max(0, Math.min(n - 1, i))]);
@@ -52,7 +59,7 @@
 
   R.buildWorld = function (M) {
     M.daken = [];   // luifels, afdaken, parasols en boomkruinen waar je onderdoor loopt
-    const MT = R.materials(), group = new THREE.Group(), chunks = new Map(), signs = R.tex.signs(), signGeo = new Geo(), litGeo = new Geo(), lamps = [], hyd = [], rnd = GT.seeded(M.C.seed || 7);
+    const MT = R.materials(), group = new THREE.Group(), chunks = new Map(), signs = R.tex.signs(), signGeo = new Geo(), litGeo = new Geo(), schGeo = (R.schGeo = new Geo()), lamps = [], hyd = [], rnd = GT.seeded(M.C.seed || 7);
     const G = (mat, x, z) => { const k = Math.floor(x / CHK) + ',' + Math.floor(z / CHK); let c = chunks.get(k); if (!c) { c = {}; chunks.set(k, c); } return c[mat] || (c[mat] = new Geo()); };
     const rr = (a, b) => a + rnd() * (b - a), pick = (a) => a[(rnd() * a.length) | 0];
     const UP = [0, 1, 0], UP3 = [UP, UP, UP];
@@ -105,6 +112,7 @@
       // teringhete saus loopt over de dakrand
       { const n = 17; d.at(...xf); for (let i = 0; i < n; i++) { const w = (2 * W + 1) / n, x = -W - 0.5 + i * w, l = [2.6, 6.2, 3.4, 4.6, 7.4, 2.9, 5.2][(i * 5) % 7], z = 2.95, r = w * 0.42, cx = x + w / 2; d.quad([cx - w / 2, H + 1.6, z], [cx + w / 2, H + 1.6, z], [cx + w / 2, H + 3, z], [cx - w / 2, H + 3, z], saus); d.quad([cx - r, H + 1.7 - l, z], [cx + r, H + 1.7 - l, z], [cx + r, H + 1.8, z], [cx - r, H + 1.8, z], saus); for (let q = 0; q < 6; q++) { const a0 = PI + q / 6 * PI, a1 = PI + (q + 1) / 6 * PI; d.tri([cx, H + 1.72 - l, z], [cx + Math.cos(a0) * r, H + 1.72 - l + Math.sin(a0) * r, z], [cx + Math.cos(a1) * r, H + 1.72 - l + Math.sin(a1) * r, z], saus); } d.quad([cx - r * 0.55, H + 1.8 - l, z + 0.06], [cx - r * 0.2, H + 1.8 - l, z + 0.06], [cx - r * 0.2, H + 1.2, z + 0.06], [cx - r * 0.55, H + 1.2, z + 0.06], hx('#ff8d74')); } }
       // luifel: golvende rand, dikke strepen
+      schGeo.at(...xf).quad([-W + 2, 20.9, 13.05], [W - 2, 20.9, 13.05], [W - 2, 25, 13.05], [-W + 2, 25, 13.05], [0, 0, 0]);
       { const l = G('luif', b.x, b.z), n = 9, x0 = (M.daken.push({ x: b.x, z: b.z, c: Math.cos(b.a), s: Math.sin(b.a), x0: -W + 2, x1: W - 2, z1: 13, h: 21.8 }), -W + 2), sw = (2 * W - 4) / n, yA = 28.2, yB = 24.8, zB = 13; for (let i = 0; i < n; i++) { const c = i % 2 ? hx('#fffaf0') : luif, a = x0 + i * sw, e = a + sw, m = (a + e) / 2; l.at(...xf);
         l.quad([a, yB, zB], [e, yB, zB], [e, yA, 0.4], [a, yA, 0.4], c); l.quad([a, yA - 0.8, 0.4], [e, yA - 0.8, 0.4], [e, yB - 0.8, zB], [a, yB - 0.8, zB], mulc(c, 0.8)); l.quad([a, yB - 0.8, zB], [e, yB - 0.8, zB], [e, yB, zB], [a, yB, zB], c);
         l.at(...xf); for (let q = 0; q < 8; q++) { const t0 = PI + q / 8 * PI, t1 = PI + (q + 1) / 8 * PI, P = (t) => [m + Math.cos(t) * sw / 2, yB - 0.7 + Math.sin(t) * 2.3, zB + 0.05]; l.tri([m, yB - 0.7, zB + 0.05], P(t0), P(t1), mulc(c, 0.94)); l.tri([m, yB - 0.7, zB + 0.05], P(t1), P(t0), mulc(c, 0.7)); } } }
@@ -229,6 +237,8 @@
     scene3.lijnen = []; scene3.fijn = []; let vlekN = 0;   // grasvlekken: vaste tekenvolgorde direct op het gras, dus nooit flikkeren waar ze elkaar overlappen
     chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'luif' ? MT.lijnL : k === 'small' || k === 'groen' || k === 'raam' ? MT.lijnK : null, geo = (c[k].geo = c[k].build(!!lijn)), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'luif' ? MT.luif : k === 'deco' ? MT.deco : k === 'vlek' || k === 'grond' ? MT.vlek : MT.plain); m.castShadow = !!lijn && k !== 'raam'; m.receiveShadow = true; if (k === 'deco' || k === 'raam' || k === 'small') { geo.computeBoundingSphere(); m.userData.bol = geo.boundingSphere; m.userData.k = k; scene3.fijn.push(m); } if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; if (k === 'grond') m.renderOrder = -1.6 + (vlekN++) * 0.001;   // zand, tegels en strepen op de grond: ook op volgorde in plaats van op hoogte, anders vechten gelijke hoogtes om de voorgrond
       group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
+    /* rechte onderrand voor de slagschaduw van luifels: onzichtbaar, werpt alleen schaduw. De boogjes van de luifel gaven een rafelige, druipende schaduw op etalages en deuren */
+    if (schGeo.count) { const m = new THREE.Mesh(schGeo.build(), MT.schim || (MT.schim = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }))); m.castShadow = true; group.add(m); }
     if (litGeo.count) { const m = new THREE.Mesh(litGeo.build(), MT.lit); m.renderOrder = 3; group.add(m); }
     { const t = R.tex.mk(signs.canvas, { mip: true, aniso: 4 }); t.minFilter = THREE.LinearMipmapLinearFilter; MT.sign.map = t; MT.sign.needsUpdate = true; if (signGeo.count) group.add(new THREE.Mesh(signGeo.build(), MT.sign)); }
 

@@ -1,0 +1,18 @@
+GTArge F4d-test (31-12-2026)
+
+Zet de inhoud van deze zip over je map GTArge-test heen (assets/sfx blijft staan zoals het is).
+
+NIEUW
+1. Zwarte vormen voor gebouwen: opgelost op het titelscherm en in het spel (zat ook in derde persoon).
+   Ook weg: rafelige donkere randen onder luifels en losse zwarte hoekjes bij vensterbanken.
+2. Wheelie op de fiets: X ingedrukt houden (telefoon: knop WHEELIE), net als op de motor.
+   Topsnelheid 98 wordt 135. Na 7 seconden moet je even gewoon trappen.
+3. Nieuw titellogo GRAND THEFT ARGE: assets/title-gtarge-nieuw.svg. Het arge.-logo in de hoek is niet aangeraakt.
+
+OUDE TITELLOGO TERUGZETTEN
+Het oude bestand assets/title-gtarge.png zit er nog in. Zoek in index.html naar "oude titellogo terug?" en zet de regel uit
+dat commentaar op de plek van de regel eronder.
+
+NIEUWE TEKSTEN [NIEUW]
+- Je bovenbenen dienen hun ontslag in. Even gewoon trappen.   (te lang op het achterwiel van de fiets)
+- Besturing: "(op de motor)" is "(op de motor en de fiets)" geworden, en "Alleen op de motor (wheelie)" "Alleen op de motor en de fiets (wheelie)".

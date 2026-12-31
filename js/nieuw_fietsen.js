@@ -4,6 +4,7 @@
   'use strict';
   const GT = window.GT, S = GT.S, A = GT.audio, X = GT.extras, pick = GT.pick, hyp = Math.hypot;
   const TX = (GT.TXT.fiets = {
+    wheelie: 'Je bovenbenen dienen hun ontslag in. Even gewoon trappen.',   // [NIEUW] te lang op het achterwiel
     prompt: 'Fiets jatten',
     knop: 'JAT',
     gejat: ['Het slot was van hoop.', 'Van wie was hij? Van jou.', 'De bel doet het nog. Verder niks.', 'Zo ben jij zelf ook aan je eerste fiets gekomen.'],

@@ -410,7 +410,7 @@
     S.objT = (S.objT || 0) - dt;
     if (S.objT <= 0) { S.objT = 0.2; set('objective', 'ob', GT.missions.objective(), (e, v) => { e.textContent = v; e.style.display = v ? '' : 'none'; }); }
     { /* aanraakknoppen: per situatie alleen wat nu zin heeft (lopen / rijden / motor / vlammenwerper-auto) */
-      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' ? ' moto' : cr.type === 'droom' ? ' flame' : '') : 'foot';
+      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' : cr.type === 'droom' ? ' flame' : '') : 'foot';
       if (mode !== last.mode) {
         last.mode = mode; const cl = document.body.classList; ['m-foot', 'm-car', 'm-moto', 'm-flame'].forEach((c) => cl.remove(c)); mode.split(' ').forEach((m) => cl.add('m-' + m));
         const lab = (b, t) => { const e = document.querySelector('#btns [data-btn="' + b + '"]'); if (e) e.innerHTML = t; };
