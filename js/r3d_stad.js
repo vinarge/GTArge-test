@@ -28,6 +28,7 @@
         if (z.soort === 'stad') { v(z.p, '#dccfb8'); }
         if (z.soort === 'fabriek') { v(uitz(z.p, 2), '#a8977a'); v(z.p, '#c9b592'); for (let i = 0; i < 70; i++) { const q = z.p[(rnd() * z.p.length) | 0], c = z.p[(rnd() * z.p.length) | 0], t = rnd(), x = q[0] + (c[0] - q[0]) * t, y = q[1] + (c[1] - q[1]) * t; if (GT.inVlak(x, y, z.p) && !M.hit(x, y)) G('grond', x, y).at().disc(x, y, rr(6, 20), rr(4, 10), 0.035, 10, ['#b9a47f', '#d6c4a2', '#a3a05a'][i % 3], 0.25, rnd); } }
         if (z.soort === 'kade') { v(uitz(z.p, 2.5), '#8f8678'); v(z.p, '#c9c0b2'); }
+        if (z.soort === 'veld') { v(uitz(z.p, 14), '#74b04a'); v(z.p, '#5aa844'); }
         if (z.soort === 'park') { v(uitz(z.p, 5), '#6fa344'); v(z.p, '#7fbb52'); }
         if (z.soort === 'akker') { v(uitz(z.p, 5), '#7a8f3c'); v(z.p, '#c2b454'); let y0 = 1e9, y1 = -1e9; z.p.forEach((q) => { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); for (let y = y0 + 8; y < y1; y += 13) { let a = null; for (let x = -20; x < M.pw + 40; x += 16) { const i = GT.inVlak(x, y, z.p); if (i && a == null) a = x; if (a != null && (!i || x - a >= 128)) { const g = G('grond', a, y).at(); g.quad([a, 0.04, y + 3], [x, 0.04, y + 3], [x, 0.04, y - 1], [a, 0.04, y - 1], hx('#a3993f')); a = i ? x : null; } } } }
         if (z.soort === 'zand') { v(uitz(z.p, 7), '#cdb878'); v(z.p, '#efd894'); for (let i = 0; i < 150; i++) { const q = z.p[(rnd() * z.p.length) | 0], c = z.p[(rnd() * z.p.length) | 0], t = rnd(), x = q[0] + (c[0] - q[0]) * t, y = q[1] + (c[1] - q[1]) * t; if (!GT.inVlak(x, y, z.p) || M.hit(x, y)) continue; const g = G('grond', x, y).at(); if (i % 3) { const w = rr(6, 13); for (let k = 0; k < 4; k++) { const a = x + (k - 2) * w / 2, b = a + w / 2, f = (u) => Math.sin(k * 1.57 + u) * 1.2; g.quad([a, 0.05, y + f(0) + 0.5], [b, 0.05, y + f(1.57) + 0.5], [b, 0.05, y + f(1.57) - 0.5], [a, 0.05, y + f(0) - 0.5], hx('#dcc27a')); } } else g.disc(x, y, rr(10, 26), rr(6, 13), 0.035, 12, i % 2 ? '#f6e4aa' : '#e6cc82', 0.15, rnd); } }
@@ -219,6 +220,7 @@
     const tilly = R.tillyBouw({ M, G, rr, pick, rnd, litGeo, lamps, bord, Q, deur, snij });
     if (M.C.modern) Object.assign(tilly, R.eindjeBouw({ M, G, rr, pick, rnd, litGeo, lamps, bord, Q, deur, snij, group, MT }));
     if (R.uitgaanBouw) Object.assign(tilly, R.uitgaanBouw({ M, G, litGeo, lamps, bord, Q, deur, snij, raam, eding: tilly.eding }));
+    if (R.voetbalBouw) Object.assign(tilly, R.voetbalBouw({ M, G, lamps, bord, Q, deur, snij, raam, eding: tilly.eding }));
     return { tilly, zones, wegen, winkel, flat, ding, verte, oud };
   };
 })();

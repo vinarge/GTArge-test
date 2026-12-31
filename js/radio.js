@@ -3,6 +3,7 @@
    De muziek loopt met een zachte overgang (crossfade) in elkaar over en valt stil zodra je uit de auto stapt of pauzeert. */
 (function () {
   const GT = window.GT, S = GT.S, A = GT.audio, T = 16, TL = GT.TL;
+  const inAuto = () => !!(S.p && S.p.car && !GT.CARS[S.p.car.type].fiets);   // een fiets heeft geen radio
   const R = (GT.radio = { on: GT.store.get('radio', true), cur: null, queue: [], qi: 0, sig: '', cue: null, active: false, slot: 0, els: [], gains: [], tw: [], timers: [], advancing: false, lastId: null });
   const lin = (db) => Math.pow(10, db / 20);
   const unlocked = (t) => !t.unlock || !!(S.tracks && S.tracks[t.id]);
@@ -88,7 +89,7 @@
 
   /* ---- aan/uit en bediening ---- */
   R.toggle = function () {
-    if (!(S.p && S.p.car)) return;   // de radio bedien je alleen vanuit een voertuig
+    if (!inAuto()) return;   // de radio bedien je alleen vanuit een voertuig
     if (inDroom()) { toast('De radio van de Droomkever is vastgelast. Het is een kunstwerk, geen auto.', 2800); return; }
     R.on = !R.on; GT.store.set('radio', R.on);
     toast(R.on ? 'Radio Arge. aan' : 'Radio Arge. uit', 1800); A.sfx('select');
@@ -96,7 +97,7 @@
   };
   /* R-toets / RADIO-knop */
   R.press = function () {
-    if (!(S.p && S.p.car)) { toast('Radio Arge. speelt in de auto. Stap in en druk op R voor het volgende nummer.', 2600); return; }
+    if (!inAuto()) { toast('Radio Arge. speelt in de auto. Stap in en druk op R voor het volgende nummer.', 2600); return; }
     if (inDroom()) { toast('Dit nummer draait alleen hier. Dat is het hele punt.', 2400); return; }
     A.init();
     if (!R.on) { R.on = true; GT.store.set('radio', true); return; }   // sync start het daarna zelf
@@ -113,12 +114,13 @@
     if (sl && +sl.value !== Math.round(A.radioVol * 100)) sl.value = Math.round(A.radioVol * 100); if (lb) lb.textContent = Math.round(A.radioVol * 100) + '%';
   };
   R.volStep = function (d) { A.init(); R.setVol(A.radioVol + d); };
-  R.hud = function () { if (R.volShow > 0 && S.p && S.p.car) { const n = Math.round(A.radioVol * 10); return '♪ Volume ' + '▮'.repeat(Math.min(10, n)) + '▯'.repeat(Math.max(0, 10 - n)) + (n > 10 ? '+' : '') + ' ' + Math.round(A.radioVol * 100) + '%'; } return S.p && S.p.car ? (R.on || inDroom() ? (R.cur ? '♪ ' + R.cur.title + ' - ' + R.cur.artist : '♪ Radio Arge.') : '♪ radio uit (T)') : ''; };
+  R.inAuto = inAuto;
+  R.hud = function () { if (R.volShow > 0 && inAuto()) { const n = Math.round(A.radioVol * 10); return '♪ Volume ' + '▮'.repeat(Math.min(10, n)) + '▯'.repeat(Math.max(0, 10 - n)) + (n > 10 ? '+' : '') + ' ' + Math.round(A.radioVol * 100) + '%'; } return inAuto() ? (R.on || inDroom() ? (R.cur ? '♪ ' + R.cur.title + ' - ' + R.cur.artist : '♪ Radio Arge.') : '♪ radio uit (T)') : ''; };
 
   /* ---- elk beeld: start/stop op basis van de situatie ---- */
   R.tick = function (dt) {
     if (R.volShow > 0) R.volShow -= dt;
-    const want = !!((R.on || inDroom()) && A.ctx && !A.muted && S.p && S.p.car && S.state === 'play');
+    const want = !!((R.on || inDroom()) && A.ctx && !A.muted && inAuto() && S.state === 'play');
     if (want && !R.active) { R.active = true; R.enter(); }
     else if (!want && R.active) { R.active = false; R.leave(); }
     for (let i = R.timers.length - 1; i >= 0; i--) { const o = R.timers[i]; o.t -= dt; if (o.t <= 0) { R.timers.splice(i, 1); o.f(); } }
@@ -164,7 +166,7 @@
   R.panel = function () {
     const box = document.getElementById('radioList'); if (!box) return;
     box.textContent = '';
-    const drive = !!(S.p && S.p.car);
+    const drive = inAuto();
     GT.TRACKS.forEach((t) => {
       const row = document.createElement('button'); row.className = 'trk ' + t.cat;
       if (unlocked(t)) {

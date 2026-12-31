@@ -368,7 +368,7 @@
       skin: hx(look.skin || '#e0ac82'), hair: hx(look.hair || '#222222'), shirt: hx(look.shirt || '#888888'), pants: hx(look.pants || '#2a4a8a'), shoes: hx(look.shoes || '#eeeeee'),
       cap: hx(look.cap || '#223a8a'), acc: look.acc || [], fat: look.thin ? -0.55 : look.fat | 0, style: look.style || 'short', long: look.long !== false, hoodie: !!look.hoodie, logo: !!look.logo,
     };
-    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held; q.vast = look.vast || null; q.kwast = look.kwast || '#ffce3a';
+    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held; q.vast = look.vast || null; q.kwast = look.kwast || '#ffce3a'; q.streep = look.streep ? hx(look.streep) : null; q.kous = look.kous ? hx(look.kous) : null;
     q.mouth = look.mouth != null ? look.mouth : (() => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.6 ? 2 : r < 0.8 ? 3 : r < 0.9 ? 4 : 5; })();
     // eigen trekken per uiterlijk: altijd dezelfde voor hetzelfde personage
     let h = 7; const ks = (look.skin || '') + (look.hair || '') + (look.shirt || '') + (look.pants || '') + (look.style || ''); for (let i = 0; i < ks.length; i++) h = (h * 31 + ks.charCodeAt(i)) >>> 0; const rn = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8 & 1023) / 1023; };
@@ -467,7 +467,8 @@ const ZP = R.zitplek[c.type];
             if (c.star === 'arnol') bord = 1;
             const cs0 = Math.cos(c.ang), sn0 = Math.sin(c.ang), wv = c.waveT > 0, wh = c.wh || 0, xl = ZP.x * Math.cos(wh * 0.75) - (ZP.helm ? wh * 1.6 : 0), v0 = c._v || {};
             const so = { bord, x: c.x + cs0 * xl, y: o.y + ZP.y - (ZP.helm ? 1.5 : 2.6) + wh * 1.2 + Math.sin(gr.nk) * xl, grond: gy, z: c.y + sn0 * xl, ang: c.ang, swing: 0, flash: o.flash, dead: 0, gun: null, arms: { r: 0.9, l: 0.9 }, angry: 0, scared: 0, sit: 1, legK: 1.35, bars: ZP.bars, id: c.id, lean: ZP.helm ? -0.22 + wh * 0.5 : cl1(-(v0.pit || 0) * 2), rol: ZP.helm ? (v0.roll || 0) * 3.2 : 0 };
-            if (c.star === 'hennie' || c.hasGrijper) {   // eigen klokje per ronde van 5,2 s; tijdens het rijden houdt hij het blikje gewoon vast
+            if (c.driver === 'player' && GT.CARS[c.type].scoot) { so.gun = 'grijper'; so.mep = c.mep == null ? -1 : c.mep; so.mepA = c.mepA || 0; if (so.mep >= 0) { so.angry = 1; so.lean = 0.12 - 0.4 * Math.sin(Math.min(1, so.mep * 1.6) * PI); } }   // de speler heeft de grijpstok van Hennie in zijn linkerhand
+            else if (c.star === 'hennie' || c.hasGrijper) {   // eigen klokje per ronde van 5,2 s; tijdens het rijden houdt hij het blikje gewoon vast
               const D = 5.2; let u = c._grijp == null ? 0 : c._grijp; if (!(Math.abs(c.sp) > 5 && u >= 0.4 && u < 0.6)) u += dt / D; c._grijp = u % 1; so.gun = 'grijper'; so.grijp = c._grijp; so.grijpD = D;
             }
             if (ZP.fiets) { c._trap = ((c._trap || 0) - (Math.abs(c.sp) > 3 ? c.sp * dt * 0.16 : 0)) % (2 * PI); so.trap = c._trap; so.y = o.y + ZP.y - 2.6; so.lean = 0.02 - wh * 0.34; if (wh > 0.01) { const w = wh * 0.62, wc = Math.cos(w), ws = Math.sin(w), bx = -3.9 + (ZP.x + 3.9) * wc - (ZP.y - 5.5) * ws; so.kip = w; so.x = c.x + cs0 * bx; so.z = c.y + sn0 * bx; so.y = o.y + 2.9 + (ZP.x + 3.9) * ws + (ZP.y - 5.5) * wc; } so.rol = (v0.roll || 0) * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0); }
@@ -507,6 +508,9 @@ const ZP = R.zitplek[c.type];
       /* personen */
       const meleePose = (e, o, r) => {   // stoot of trap: zelfde animatie voor de speler en voor poppetjes die terugslaan
         const k = e.atkK || 'pr', ph = Math.min(1, 1 - e.atkT / (e.atkDur || 0.32)), a = Math.sin(ph * PI), ex = Math.min(1, a * 1.8);
+        if (k === 'ks') {   // kopstoot: hoofd en romp naar achter, dan met het voorhoofd vooruit rammen; de handen houden hem vast
+          const u = ph < 0.3 ? 0.36 * Math.sin(ph / 0.3 * PI / 2) : ph < 0.48 ? 0.36 - 0.88 * (ph - 0.3) / 0.18 : -0.52 * (1 - (ph - 0.48) / 0.52); o.lean = u; o.knik = u * 0.75; o.arms = { r: 1.15 * ex, l: 1.15 * ex }; return;
+        }
         if (k === 'k1' || k === 'k2') { o.kick = a; o.kickA = k === 'k2' ? 1.85 : 1.55; o.arms = { r: -0.6 * a, l: 0.9 * a }; o.lean = 0.28 * a; }
         else if (k === 'pl') o.arms = { r: r.sw * 0.9, l: PI / 2 * 0.95 * ex };
         else o.arms = { r: PI / 2 * 0.95 * ex, l: r.sw * 0.9 };
@@ -573,6 +577,10 @@ const ZP = R.zitplek[c.type];
           if (!isP && e.star === 'jan' && !e.dead && !e.sleeping && e.state !== 'flee' && e.state !== 'fight' && !(e.atkT > 0)) {   // loopt met een uitgestoken hand (als een bedelaar), iets voorovergebogen
             o.lean = -0.12; o.swing *= 0.7; o.open = 1; o.arms = { r: 1.5 + Math.sin(S.time * 2.4 + e.id) * 0.06, l: -r.sw * 0.6 };
           }
+          if (e.post && e.opPost) { const l = e.lachT > 0 ? Math.min(1, e.lachT * 3) : 0, w = Math.sin(S.time * 17) * l; o.sm = 0.3 + 0.02 * w; o.smK = 'bier'; o.arms = { r: 0, l: 0.35 + 0.5 * l }; o.lean = 0.05 + 0.14 * l + 0.035 * w; o.knik = 0.16 * l; o.y += Math.max(0, w) * 0.18; }   // Jan Smit: pilsje in de hand, schudt van het lachen
+          if (e.vb === 'jaag' && e.state === 'walk') { const w = Math.sin(S.time * 13); o.arms = { r: 2.5 + w * 0.4, l: 1.5 }; o.angry = 1; }
+          if (e.vb === 'scheids' && e.state === 'walk') { const w = Math.sin(S.time * 15); o.arms = { r: 2.6 + w * 0.3, l: 2.6 - w * 0.3 }; o.scared = 1; }
+          if (e.vb === 'kaal' && e.state === 'walk') o.angry = 1;
           if (!isP && e.junk) {
             o.lean = e.state === 'sit' ? -0.3 : -0.2; o.swing *= 0.55;
             if (e.state === 'sit') { o.sit = 1; o.swing = 0; if (!(e.smk > 0)) o.arms = { r: 1.0, l: 1.0 }; }
@@ -606,7 +614,7 @@ const ZP = R.zitplek[c.type];
         o.ph = e.anim * PI; o.amp = r.amp; o.rate = r.rate; o.turn = r.turn || 0; o.id = e.id || 0; o.air = isP && e.z - (e.gz || 0) > 0.6 ? 1 : 0;
 if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.max(0, Math.min(1, e.atkT / 0.12)); }
         if (e.bark && e.bark.t > 0 && !o.scared && !o.angry) o.praat = 1;
-        if (isP) { heroD.k = R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1; lijf(heroD, q, o, e, M); heroD.k = 1; } else inVak(e, o.x, o.y, o.z, o.ang, 26, omP(e), (d) => { d.k = lodP(e.x, e.y); lijf(d, q, o, e, M); d.k = 1; });
+        if (isP) { heroD.k = R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1; lijf(heroD, q, o, e, M); heroD.k = 1; } else inVak(e, o.x, o.y, o.z, o.ang, 26, omP(e), (d) => { d.k = e.post ? Math.max(0.75, lodP(e.x, e.y)) : lodP(e.x, e.y); lijf(d, q, o, e, M); d.k = 1; });
       };
       for (const e of S.peds) { if (!inV(e.x, e.y)) continue; drawPed(e, e.look, false, e.hitT > 0 && Math.floor(e.hitT * 40) % 2); }
       if (M.ramen) for (const e of M.ramen) if (inV(e.x, e.y) && Math.hypot(e.x - (S.p.car || S.p).x, e.y - (S.p.car || S.p).y) < 210) drawPed(e, e.look, false, false);   // [NIEUW] achter het glas op het Gordijnplein
@@ -647,7 +655,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
           bx(hxp, y0 + 8, hyp, 0, 1.0, 8, 1.0, '#3a3d46');   // scharnierpaal
           for (let j = 0; j < 6; j++) for (const rh of [6.2, 11.2]) {   // twee liggers in rood/wit
             const t = (j + 0.5) * LEN / 6;
-            bx(hxp + dx * t, y0 + rh, hyp + dy * t, a, LEN / 12 + 0.05, 1.25, 0.8, (j + (rh > 8 ? 1 : 0)) % 2 ? '#e8e6e0' : '#d8372a');
+            bx(hxp + dx * t, y0 + rh, hyp + dy * t, a, LEN / 12 + 0.05, 1.25 - (j % 2) * 0.08, 0.8 - (j % 2) * 0.08, (j + (rh > 8 ? 1 : 0)) % 2 ? '#e8e6e0' : '#d8372a');
           }
           bx(hxp + dx * LEN * 0.5, y0 + 8.7, hyp + dy * LEN * 0.5, a, LEN / 2, 0.45, 0.45, '#8a8a92');   // schuine verbinding
           const on = Math.sin(S.time * 6 + side * 1.6) > 0;
@@ -673,6 +681,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       if (S.city === 'kets' && M.pois[M.C.home] && inV(M.pois[M.C.home].x, M.pois[M.C.home].y)) { const o = M.pois[M.C.home]; ring(o.x, o.y, [0.55, 0.86, 1], 9); }
       if (tg) ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12);
       /* raketten */
+      if (S.M.club && S.M.club.bal) R.balTeken(solid, S.M.club.bal);
       for (const r of S.rockets || []) {
         const sp = Math.hypot(r.vx, r.vy) || 1, ux = r.vx / sp, uy = r.vy / sp;
         fxB.sprite(r.x, 9, r.y + 2, 6, 6, FUV('glow'), [1, 0.7, 0.25], 0.7);

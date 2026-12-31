@@ -46,6 +46,45 @@
   X.rijderBij = function (px, py, r) {   // rijder binnen bereik van een klap (px, py = plek van vuist of voet op de grond)
     let b = null, md = r + 3; for (const c of S.cars) { if (!open(c)) continue; const z = zit(c), d = Math.min(hyp(z[0] - px, z[1] - py), GT.carEdgeDist(c, px, py) + 4); if (d < md) { md = d; b = c; } } return b;
   };
+  /* [NIEUW] wie zelf in een Zoemende Zorgkar rijdt heeft de grijpstok van Hennie in zijn linkerhand: de aanvalstoets haalt uit naar wie er links of vlak voor zit. c.mep = 0..1 (bezig) of -1 (rust), c.mepA = kant waar de klap landt */
+  X.grijpstok = function (c, dt) {
+    if (c.mep == null) c.mep = -1; const z = zit(c), DUUR = 0.46;
+    const loc = (x, y) => { const dx = x - z[0], dy = y - z[1]; return [hyp(dx, dy), GT.angDiff(c.ang, Math.atan2(dy, dx))]; }, kan = (q) => q[0] < 27 && q[1] < 0.55 && q[1] > -2.5;
+    if (c.mep < 0) {
+      if (!GT.input.hit('atk')) return; let bd = 27, a = -1.0; for (const e of S.peds) { if (e.dead || e.inCar || e.rm || e.crab) continue; const q = loc(e.x, e.y); if (kan(q) && q[0] < bd) { bd = q[0]; a = q[1]; } }
+      if (bd >= 27) for (const o of S.cars) if (o !== c && open(o)) { const w = zit(o), q = loc(w[0], w[1]); if (kan(q) && q[0] < bd) { bd = q[0]; a = q[1]; } }
+      c.mep = 0; c.mepA = a; c.mepOp = false; A.sfx('whoosh'); return;
+    }
+    c.mep += dt / DUUR;
+    if (!c.mepOp && c.mep >= 0.44) {
+      c.mepOp = true; const base = 9 * (1 + S.stats.muscle / 100 * 0.9), a = c.ang + c.mepA, ux = Math.cos(a), uy = Math.sin(a); let raak = false;
+      for (const e of S.peds) { if (e.dead || e.inCar || e.rm || e.crab) continue; const q = loc(e.x, e.y); if (!kan(q) || Math.abs(GT.angDiff(c.mepA, q[1])) > 0.6) continue; raak = true;
+        GT.hurtPed(e, base, 'p', ux * 90, uy * 90, 'slap'); GT.puff(e.x, e.y - 11, '#ffe060', 6, 55, 0.3, 1); if (!e.mission && !e.dead) e.stunT = 0.5; if (e.kind === 'cop' || e.kind === 'me') GT.crime('copassault', e.x, e.y, e); else if (!e.hostile) GT.crime('assault', e.x, e.y, e); }
+      if (!raak) for (const o of S.cars) if (o !== c && open(o)) { const w = zit(o), q = loc(w[0], w[1]); if (kan(q) && Math.abs(GT.angDiff(c.mepA, q[1])) < 0.6) { X.rijderKlap(o, base, 'dw', ux, uy); break; } }
+    }
+    if (c.mep >= 1) c.mep = -1;
+  };
+  /* [NIEUW] TURBO: twee raketjes achterop de Zorgkar. Zelfde knop als het vuur van de Droomkever (F, Q of de knop TURBO). Vijf seconden vol gas, daarna even bijkomen.
+     c.turbo = resterende tijd, c.turboCd = wachttijd, c.tk = 0..1 hoe hard de raketten duwen (ook voor het beeld) */
+  let turboKar = null; const TURBO = 5, RUST = 6, VUUR = ['#fff3a0', '#ffd23f', '#ff9a20', '#ff5a1a'];
+  X.raketten = { scoot: { x: -9.9, y: 7.0, z: 3.7 }, scootT: { x: -14.8, y: 5.4, z: 4.5 } };   // uitlaat van elk raketje, in voertuigmaten
+  X.turboUit = function (c) { if (c.turbo > 0 || c.tk > 0) A.setFlame && A.setFlame(0); c.turbo = 0; c.tk = 0; };
+  X.turbo = function (c, dt, rem) {
+    const I = GT.input; c.turboCd = Math.max(0, (c.turboCd || 0) - dt);
+    if (I.hit('flame') || I.hit('wpn')) {
+      if (!(c.turbo > 0) && c.turboCd <= 0) { turboKar = c; c.turbo = TURBO; c.turboCd = TURBO + RUST; c.tuP = 0; A.sfx('rpg'); if (GT.feel) GT.feel.veer(c, -0.1, 24, 7); rook(c, 5); }
+      else if (!(c.turbo > 0)) A.sfx('beep');
+    }
+    if (c.turbo > 0) { c.turbo = Math.max(0, c.turbo - dt); if (!c.turbo) { A.setFlame && A.setFlame(0); rook(c, 3); } }
+    const doel = c.turbo > 0 && !rem ? 1 : 0; c.tk = (c.tk || 0) + (doel - (c.tk || 0)) * Math.min(1, dt * (doel ? 9 : 2.6)); if (!doel && c.tk < 0.02) c.tk = 0;
+    if (c.turbo > 0) {
+      A.setFlame && A.setFlame(doel ? 0.8 : 0.25); c.tuP += dt;
+      while (c.tuP > 0.03) { c.tuP -= 0.03; if (!doel) continue; for (const s of [-1, 1]) { const q = pijp(c, s), a = c.ang + Math.PI + (Math.random() - 0.5) * 0.3, v = 30 + Math.random() * 40, l = 0.2 + Math.random() * 0.12; S.parts.push({ x: q[0], y: q[1] - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: l, max: l, col: pick(VUUR), size: 1.1, g: 0, fl: true }); } }
+    }
+    return c.tk;
+  };
+  const pijp = (c, s) => { const P = X.raketten[c.type], co = Math.cos(c.ang), si = Math.sin(c.ang); return [c.x + co * (P.x - 2) - si * P.z * s, c.y + si * (P.x - 2) + co * P.z * s]; };
+  const rook = (c, n) => { for (const s of [-1, 1]) { const q = pijp(c, s); GT.puff(q[0], q[1] - 6, '#d8d8d8', n, 30, 0.6, 2, 1); } };
   X.rijderEraf = function (c, dmg, src, kx, ky, snd) {
     const z = zit(c), D = GT.CARS[c.type], l = hyp(kx, ky) || 1, a0 = Math.atan2(ky, kx); let plekje = null;
     for (const r of [D.w * 0.5 + 7, D.l * 0.5 + 7]) { for (const k of [0, 0.7, -0.7, 1.5, -1.5, 2.4, -2.4, 3.14]) { const x = z[0] + Math.cos(a0 + k) * r, y = z[1] + Math.sin(a0 + k) * r; if (!GT.solidAt(S.M, x, y) && !GT.solidAt(S.M, x + 3, y) && !GT.solidAt(S.M, x - 3, y) && GT.carEdgeDist(c, x, y) > 3.5) { plekje = [x, y]; break; } } if (plekje) break; }
@@ -56,7 +95,7 @@
   };
   /* klap of trap van de speler. Eerste stoot: hij zwabbert, remt en scheurt er daarna vandoor. Tweede stoot, trap of wapen: eraf */
   X.rijderKlap = function (c, dmg, mk, fx, fy) {
-    const kick = mk.charAt(0) === 'k', snd = kick ? 'kick' : mk === 'pl' || mk === 'dw' || mk === 'hd' ? 'slap' : 'punch'; if (S.time - (c.klapT || -9) > 6) c.klapN = 0; c.klapT = S.time; c.klapN = (c.klapN || 0) + 1;
+    const kick = mk.charAt(0) === 'k', snd = mk === 'ks' ? 'punch' : kick ? 'kick' : mk === 'pl' || mk === 'dw' || mk === 'hd' ? 'slap' : 'punch'; if (S.time - (c.klapT || -9) > 6) c.klapN = 0; c.klapT = S.time; c.klapN = (c.klapN || 0) + 1;
     if (kick || mk === 'dw' || mk === 'hd' || c.klapN > 1) { X.rijderEraf(c, dmg, 'p', fx * 70, fy * 70, snd); return; }
     const z = zit(c); A.impact(snd === 'slap' ? 'klap' : 'slag', { x: c.x, y: c.y, look: c.rider || {} }, {}); c.hitT = 0.15; c.schok = 1; c.sp *= 0.3; c.ai.blockT = 0.9; c.ai.mode = 'flee'; GT.bark(c, pick(GT.CARS[c.type].fiets ? TX.raak : TX.raak.slice(1)), 2);
     GT.puff(z[0], z[1] - 10, '#ffe060', 4, 50, 0.3, 1); if (GT.feel) { GT.feel.ster(z[0] - fx * 2, z[1] - fy * 2, 14, 11.5); GT.feel.stop(50); GT.feel.veer(c, -0.12, 27, 8); }
@@ -73,6 +112,7 @@
   let vorig = 0;
   const up = X.update; X.update = function (dt) {
     up(dt); X._volT = (X._volT || 0) - dt; if (X._volT <= 0) { X._volT = 5; vol(false); }
+    if (turboKar && S.p.car !== turboKar) { X.turboUit(turboKar); turboKar = null; }   // uitgestapt of kwijt: raketten uit
     const pc = S.p.car, sp = pc ? Math.max(Math.abs(pc.sp), vorig) : 0;
     for (const c of S.cars) {
       if (c.schok > 0) c.schok = Math.max(0, c.schok - dt * 1.8);

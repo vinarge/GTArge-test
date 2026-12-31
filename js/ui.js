@@ -387,8 +387,8 @@
     // audio volgt de situatie
     if (A.ctx) { if (S.state !== 'play' || !(S.p && S.p.car)) A.setEngine(false); if (S.state !== 'play') A.setSiren(false); }
     if (A.update) A.update(dt);
-    if (IN.hit('radiotog') && S.state === 'play' && S.p && S.p.car) GT.radio.toggle();
-    if (S.state === 'play' && S.p && S.p.car) { if (IN.hit('volup')) GT.radio.volStep(0.1); if (IN.hit('voldn')) GT.radio.volStep(-0.1); }
+    if (IN.hit('radiotog') && S.state === 'play' && GT.radio.inAuto()) GT.radio.toggle();
+    if (S.state === 'play' && GT.radio.inAuto()) { if (IN.hit('volup')) GT.radio.volStep(0.1); if (IN.hit('voldn')) GT.radio.volStep(-0.1); }
     GT.radio.tick(dt);
     if (!S.p || S.state === 'title') { IN.endFrame(); return; }
     const p = S.p;
@@ -405,16 +405,17 @@
     const ex = GT.extras, itemTxt = ex.total() > 0 && S.inv[S.item] > 0 ? S.item + ':' + S.inv[S.item] : (ex.total() > 0 ? ex.avail()[0] + ':' + S.inv[ex.avail()[0]] : '');
     set('itemChip', 'ic', itemTxt, (e, v) => { e.style.display = v ? '' : 'none'; if (v) { const k = v.split(':')[0]; e.textContent = (touch() ? '' : '[U] ') + ex.ITEMS[k].n + ' x' + v.split(':')[1]; } });
     document.body.classList.toggle('hasitem', ex.total() > 0);
+    { const k = S.p && S.p.car; document.body.classList.toggle('turbo-leeg', !!(k && !(k.turbo > 0) && k.turboCd > 0)); }   // [NIEUW] TURBO moet even bijkomen: knop dof
     if (!GT.gfx3d) ex.css2d(); else if (ex._css) { const v = $('view'); if (v) v.style.filter = ''; ex._css = false; }
     set('radioName', 'rn', GT.radio.hud(), (e, v) => (e.textContent = v));
     S.objT = (S.objT || 0) - dt;
     if (S.objT <= 0) { S.objT = 0.2; set('objective', 'ob', GT.missions.objective(), (e, v) => { e.textContent = v; e.style.display = v ? '' : 'none'; }); }
     { /* aanraakknoppen: per situatie alleen wat nu zin heeft (lopen / rijden / motor / vlammenwerper-auto) */
-      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' : cr.type === 'droom' ? ' flame' : '') : 'foot';
+      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' + (cr.type === 'fiets' ? ' fiets' : '') : cr.type === 'droom' ? ' flame' : GT.CARS[cr.type].scoot ? ' kar' : '') : 'foot';
       if (mode !== last.mode) {
-        last.mode = mode; const cl = document.body.classList; ['m-foot', 'm-car', 'm-moto', 'm-flame'].forEach((c) => cl.remove(c)); mode.split(' ').forEach((m) => cl.add('m-' + m));
+        last.mode = mode; const cl = document.body.classList; ['m-foot', 'm-car', 'm-moto', 'm-fiets', 'm-kar', 'm-flame'].forEach((c) => cl.remove(c)); mode.split(' ').forEach((m) => cl.add('m-' + m));
         const lab = (b, t) => { const e = document.querySelector('#btns [data-btn="' + b + '"]'); if (e) e.innerHTML = t; };
-        lab('atk', cr ? 'REM' : GT.atkLabel()); last.al = null; last.atkL = cr ? null : GT.atkLabel(); lab('jump', cr ? 'WHEELIE' : 'SPRING'); lab('wpn', cr ? '&#128293;<br>VUUR' : 'WAPEN');
+        lab('atk', cr ? (GT.CARS[cr.type].scoot ? 'SLAPS' : 'REM') : GT.atkLabel()); last.al = null; last.atkL = cr ? null : GT.atkLabel(); lab('jump', cr ? 'WHEELIE' : 'SPRING'); lab('wpn', cr ? (GT.CARS[cr.type].scoot ? 'TURBO' : '&#128293;<br>VUUR') : 'WAPEN');
       }
     }
     if (!(S.p && S.p.car) && GT.atkLabel) { const l = GT.atkLabel(); if (l !== last.atkL) { last.atkL = l; const ab = document.querySelector('#btns [data-btn="atk"]'); if (ab) { ab.textContent = l; ab.classList.toggle('lang', l.length > 7); } } }   // Sla / Trap / Klem / Schiet ...
@@ -448,7 +449,7 @@
     $('btnHelp2').onclick = openHelp;
     $('btnCam').onclick = () => { if (GT.r3d && GT.r3d.setCam) { GT.r3d.setCam(GT.r3d.camMode === 'recht' ? 'schuin' : GT.r3d.camMode === 'schuin' ? 'derde' : 'recht'); $('btnCam').textContent = camLabel(); } };
     $('btnRadio').onclick = () => { GT.radio.panel(); show('radioPanel'); };
-    $('btnRadioOn').onclick = () => { if (!(S.p && S.p.car)) return; GT.radio.toggle(); GT.radio.panel(); };
+    $('btnRadioOn').onclick = () => { if (!GT.radio.inAuto()) return; GT.radio.toggle(); GT.radio.panel(); };
     $('btnRadioClose').onclick = () => hide('radioPanel');
     $('rvUp').addEventListener('pointerdown', (e) => { GT.radio.volStep(0.1); e.preventDefault(); e.stopPropagation(); });
     $('rvDn').addEventListener('pointerdown', (e) => { GT.radio.volStep(-0.1); e.preventDefault(); e.stopPropagation(); });

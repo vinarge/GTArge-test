@@ -218,7 +218,7 @@
     g.fillStyle = '#6db043'; for (let n = 0; n < W * H / 9000; n++) { const x = rnd() * W, y = rnd() * H, r = 14 + rnd() * 30; g.beginPath(); g.ellipse(x, y, r, r * 0.55, rnd() * 3, 0, 7); g.fill(); }
     const golf = (doe) => { g.save(); doe(); g.clip(); g.strokeStyle = '#8fe0e4'; g.lineWidth = 3; for (let n = 0; n < W * H / 5000; n++) { const x = rnd() * W, y = rnd() * H; g.beginPath(); g.arc(x, y, 9, 0.5, 2.6); g.stroke(); } g.restore(); };
     if (M.net) {
-      const ZK = { stad: '#e2d5bd', fabriek: '#c9b08a', kade: '#cfc6b8', park: '#8ed05a', zand: '#f2dc9c', plein: '#d98a62', parkeer: '#75707f', akker: '#a9b850' };
+      const ZK = { stad: '#e2d5bd', fabriek: '#c9b08a', kade: '#cfc6b8', park: '#8ed05a', veld: '#4f9f3e', zand: '#f2dc9c', plein: '#d98a62', parkeer: '#75707f', akker: '#a9b850' };
       M.zones.forEach((z) => vl(z.p, ZK[z.soort] || '#8ed05a', z.soort === 'park' ? 0 : 5));
       M.water.forEach((p) => { if (!M.C.gracht) vl(p, '#e9d9a4', 20); vl(p, '#35a9b8', 5); golf(() => { pad(p); g.closePath(); }); });
       const lijn = (b, k, st) => { g.strokeStyle = k; g.lineWidth = b; g.setLineDash(st || []); M.net.lines.forEach((L) => { pad(L); g.stroke(); }); g.setLineDash([]); };
@@ -229,6 +229,7 @@
       g.strokeStyle = INK; g.lineWidth = 3.5; g.beginPath(); for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) { const t = tl(x, y), r = tl(x + 1, y), o = tl(x, y + 1); if (r >= 0 && K(r) !== K(t)) { g.moveTo((x + 1) * T, y * T); g.lineTo((x + 1) * T, (y + 1) * T); } if (o >= 0 && K(o) !== K(t)) { g.moveTo(x * T, (y + 1) * T); g.lineTo((x + 1) * T, (y + 1) * T); } } g.stroke();
       golf(() => { g.beginPath(); for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (tl(x, y) === TL.WATER) g.rect(x * T, y * T, T, T); });
     }
+    if (M.club) { const C = M.club, m = (C.x0 + C.x1) / 2, y = (C.y0 + C.y1) / 2; g.strokeStyle = '#fffaf0'; g.lineWidth = 4; g.strokeRect(C.x0, C.y0, C.x1 - C.x0, C.y1 - C.y0); g.beginPath(); g.moveTo(m, C.y0); g.lineTo(m, C.y1); g.moveTo(m + 34, y); g.arc(m, y, 34, 0, 7); g.stroke(); g.strokeRect(C.x0, y - 52, 52, 104); g.strokeRect(C.x1 - 52, y - 52, 52, 104); }
     /* bomen: kruin met schaduwkant */
     const bm = []; M.statics.forEach((q) => { if (q.k === 't') bm.push([q.x, q.y, 11 + (q.x * 7 + q.y * 3) % 5]); });
     [[2.5, 3.5, 2.6, INK], [0, 0, 0, '#3f8f3a'], [-2.4, -2.6, -3.6, '#62b844']].forEach((q) => { g.fillStyle = q[3]; g.beginPath(); bm.forEach((b) => { g.moveTo(b[0] + q[0] + b[2] + q[2], b[1] + q[1]); g.arc(b[0] + q[0], b[1] + q[1], b[2] + q[2], 0, 7); }); g.fill(); });

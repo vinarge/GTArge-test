@@ -382,7 +382,7 @@
   const celFind = (id) => S.cars.find((c) => c.star === id && !c.wreck) || S.peds.find((e) => e.star === id && !e.dead);
   X.celebTick = function (dt) {
     if (!S.M || !S.p || !S.cars) return;
-    X.brawlPopulate(dt);
+    X.brawlPopulate(dt); X.smitjePopulate(dt); if (X.voetbalStap) X.voetbalStap(dt);
     const list = STARS[S.city];
     if (X._celCity !== S.city) { X._celCity = S.city; X._celCd = {}; X._celHad = {}; X._celInit = true; }
     if (!list) return;
@@ -479,16 +479,40 @@
     const M = S.M, door = M && M.pois && M.pois.smitje;
     if (!door || S.city !== 'kets') { X._brD = null; return; }
     if (X._brD !== door) { X._brD = door; X._brInit = true; X._brCd = 0; }
-    const live = S.peds.filter((e) => e.brawl && !e.dead && !e.rm);
+    const live = S.peds.filter((e) => e.brawl && !e.club && !e.dead && !e.rm);
     if (live.length >= 2) { X._brCd = 3; return; }
     X._brCd = (X._brCd || 0) - dt; if (X._brCd > 0) return;
     const d = Math.hypot(door.x - S.p.x, door.y - S.p.y), view = Math.max(GT.view.w, GT.view.h) * 0.6;
     if (!X._brInit && d < view + 30) return;   // een vervangend paar verschijnt nooit voor de ogen van de speler
     X._brInit = false; X._brCd = 3;
     live.forEach((e) => { e.brawl = null; });
-    const y = door.y + 4, xs = [door.x - 22, door.x + 22];
-    const a = GT.spawnPed('civ', xs[0], y, { look: menLook() }), b = GT.spawnPed('civ', xs[1], y, { look: menLook() });
+    const h = door.a || 0, pl = (u) => [door.x + Math.cos(h) * u - Math.sin(h) * 7, door.y + Math.sin(h) * u + Math.cos(h) * 7], q0 = pl(-22.5), q1 = pl(-11.5);   // binnen armlengte van elkaar, links van de deur
+    const a = GT.spawnPed('civ', q0[0], q0[1], { look: menLook() }), b = GT.spawnPed('civ', q1[0], q1[1], { look: menLook() });
     [a, b].forEach((e, i) => { e.brawl = i ? a : b; e.bx = e.x; e.by = e.y; e.spd = 0; e.bT = Math.random(); });
+  };
+
+  /* Jan Smit, de eigenaar van Café Smitje, staat altijd buiten naast zijn deur: pilsje in de hand, lachen om de vechtpartij. Wordt hij weggejaagd of neergeslagen, dan komt hij (weer) naar buiten en gaat terug naar zijn plek. */
+  X.smitjePopulate = function (dt) {
+    const M = S.M, door = S.city === 'kets' && M && M.pois && M.pois.smitje; if (!door) { X._smM = null; return; }
+    if (X._smM !== M) { X._smM = M; X._smCd = 0; }
+    const P = S.p.car || S.p; if (Math.hypot(door.x - P.x, door.y - P.y) > 520 || S.peds.some((e) => e.post && !e.rm)) return;   // ook zolang hij nog neerligt niet dubbel
+    if ((X._smCd -= dt) > 0) return; X._smCd = 1;
+    const a = door.a || 0, c = Math.cos(a), s = Math.sin(a), L = (u, v) => [door.x + c * u - s * v, door.y + s * u + c * v], q = L(13.5, -1.5), v = Math.hypot(door.x - P.x, door.y - P.y) < 300 && X._smEer ? L(0, -1.5) : q;   // tweede keer: hij komt zijn eigen deur uit
+    X._smEer = true; const e = GT.spawnPed('civ', v[0], v[1], { look: GT.CAST.smitje.look }); e.post = { x: q[0], y: q[1], a: a + Math.PI / 2 - 0.35 }; e.lachT = 1.5; e.spd = 24;
+  };
+  X.postTick = function (e, dt) {
+    if (e.state !== 'walk' && e.state !== 'idle') { if (e.state === 'fight' && Math.hypot(S.p.x - e.post.x, S.p.y - e.post.y) > 150) { e.state = 'walk'; e.hostile = false; } return false; }
+    const q = e.post, dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy); e.hostile = false;
+    if (d > (e.opPost ? 5 : 1.2)) {   // terug naar zijn deur; zit er iets in de weg en kijkt er niemand, dan staat hij er gewoon weer
+      e.opPost = false; const wp = d > 30 ? GT.navTarget('foot', e.x, e.y, 3.5, q.x, q.y) : q, wx = wp.x - e.x, wy = wp.y - e.y, l = Math.hypot(wx, wy) || 1, ox = e.x, oy = e.y, v = Math.min(e.spd, d / dt); GT.moveEnt(e, wx / l * v, wy / l * v, dt, 3.6);
+      e.anim += dt * 7; e.poseAng = null; e.dir = Math.abs(wx) > Math.abs(wy) ? (wx > 0 ? 'r' : 'l') : wy > 0 ? 'd' : 'u'; e.ha = Math.atan2(wy, wx); e.haD = e.dir;
+      e.vastT = Math.hypot(e.x - ox, e.y - oy) < v * dt * 0.3 ? (e.vastT || 0) + dt : 0; if (e.vastT > 2 && Math.hypot(e.x - S.p.x, e.y - S.p.y) > 230) { e.x = q.x; e.y = q.y; e.vastT = 0; }
+      return true;
+    }
+    e.opPost = true; e.vx = e.vy = 0; if (d > 1.2 && !(e.ppT > 0)) { e.x += dx * dt * 2; e.y += dy * dt * 2; } e.ppT = Math.max(0, (e.ppT || 0) - dt);
+    const p = S.p, pd = Math.hypot(p.x - e.x, p.y - e.y), wil = pd < 60 && !p.car ? Math.atan2(p.y - e.y, p.x - e.x) : q.a; if (e.poseAng == null) e.poseAng = q.a; e.poseAng += GT.angDiff(e.poseAng, wil) * Math.min(1, dt * 4);
+    e.lachT = (e.lachT || 0) - dt; if (e.lachT < -3.5) e.lachT = 1.6 + Math.random() * 1.4;   // buldert het om de paar tellen uit
+    return true;
   };
 
   /* ---------- junks: sjofele types die rondschuifelen of met een crackpijp op de grond zitten ---------- */

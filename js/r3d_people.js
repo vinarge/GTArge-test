@@ -61,7 +61,7 @@
       const hz = s * 1.62 * fk * sq0, hy = HIP + sw * 0.12 * amp;
       const kx = Math.sin(a) * L1, ky = hy - Math.cos(a) * L1, kz = hz + s * out * L1 * 0.6, b = a - kn, ex = kx + Math.sin(b) * L2, ey = ky - Math.cos(b) * L2, ez = kz + s * out * L2 * 0.4;
       const wd = fem ? 0.86 : hoodie ? 1 : 0.93;
-      limb(d, A, [0, hy, s * 1.62 * fk], [kx, ky, kz], [ex, ey, ez], (k) => (k < 0.5 ? mix3(1.95 * fk, 1.62 * wd, k * 2) : k < 0.86 ? mix3(1.62 * wd, 1.72 * wd, (k - 0.5) / 0.36) : mix3(1.72 * wd, 1.36 * wd, (k - 0.86) / 0.14)), 12, pants);
+      limb(d, A, [0, hy, s * 1.62 * fk], [kx, ky, kz], [ex, ey, ez], q.kous ? (k) => (k < 0.42 ? mix3(1.95 * fk, 1.85 * wd, k / 0.42) : k < 0.52 ? 1.12 : k < 0.8 ? 1.2 : 1.0) : (k) => (k < 0.5 ? mix3(1.95 * fk, 1.62 * wd, k * 2) : k < 0.86 ? mix3(1.62 * wd, 1.72 * wd, (k - 0.5) / 0.36) : mix3(1.72 * wd, 1.36 * wd, (k - 0.86) / 0.14)), 12, pants, null, q.kous ? (k) => (k < 0.45 ? pants : k < 0.6 ? skin : K(q.kous)) : null);
       legs.push([s, ex, ey, ez, o.sit ? b : cl(b * 0.75 + (sw < 0 && !kick ? sw * 0.35 * amp : 0), -1.1, 1.2)]);
     }
     /* ---- schoenen ---- */
@@ -82,6 +82,13 @@
     const TOR = [ring(6.3, 2.35 + belly * 0.4, 2.95), ring(7.1, 2.75 + belly, 3.25, 0.1 + belly * 0.3), ring(8.6, 2.8 * (fem ? 0.93 : 1) + belly * 1.2, 3.2 * (fem ? 0.93 : 1) + belly * 0.3, 0.22 + belly * 0.5), ring(10.3, 2.55 * ws + belly * 0.7, 3.0 * br * ws, 0.15 + belly * 0.3), ring(11.8, 2.25 * br * (fem ? 1.04 : 1), 2.95 * br * sh, fem ? 0.2 : 0), ring(12.9, 1.9, 2.55 * sh, -0.1), ring(13.8, 1.45, 1.8 * sh, -0.15), ring(14.6, 1.1, 1.3, -0.1)];
     if (fat > 1) { TOR[1] = ring(7.2, 2.75 + belly * 1.05, 3.25 + belly * 0.22, 0.1 + belly * 0.42); TOR[2] = ring(8.9, 2.8 + belly * 1.12, 3.2 + belly * 0.4, 0.22 + belly * 0.48); TOR[3] = ring(10.6, 2.5 * ws + belly * 0.86, 3.0 * br * ws + belly * 0.25, 0.15 + belly * 0.34); TOR[4] = ring(12.0, 2.2 * br + belly * 0.32, 2.95 * br * sh, belly * 0.1); }   // ronde buik in plaats van een punt
     d.loft(B, ver ? [TOR[0], TOR[2], TOR[4], TOR[hoodie ? 7 : 6]] : hoodie ? TOR : TOR.slice(0, 7), 18, shirt, { sq: 2.2, c1: hoodie ? 0 : 0.35 });
+    if (q.streep && d.k >= 0.4) {   // [NIEUW] verticale banen op een voetbalshirt, rondom
+      const st = K(q.streep), n = 7, ys = ver ? [6.7, 9.6, 12.6] : [6.7, 8.4, 10.2, 11.7, 12.9], F = (a, y) => { let i = 0; while (i < TOR.length - 2 && y > TOR[i + 1][1]) i++; const p = TOR[i], u = TOR[i + 1], k = (y - p[1]) / (u[1] - p[1]), ra = mix3(p[6], u[6], k) + 0.07, rb = mix3(p[7], u[7], k) + 0.07, c = Math.cos(a), s = Math.sin(a), e = 2 / 2.2, x = mix3(p[0], u[0], k) + ra * Math.sign(c) * Math.pow(Math.abs(c), e), z = rb * Math.sign(s) * Math.pow(Math.abs(s), e); let nx = c / ra, nz = s / rb; const l = Math.hypot(nx, nz); nx /= l; nz /= l;
+        return [B[0] * x + B[1] * y + B[2] * z + B[3], B[4] * x + B[5] * y + B[6] * z + B[7], B[8] * x + B[9] * y + B[10] * z + B[11], (B[0] * nx + B[2] * nz) / PS, (B[4] * nx + B[6] * nz) / PS, (B[8] * nx + B[10] * nz) / PS]; };
+      const w = d.white, V1 = (v) => d.vert(v[0], v[1], v[2], v[3], v[4], v[5], st, 1, w[0], w[1]); d.ow = 0;
+      for (let i = 0; i < n; i++) { const m = (i + 0.5) / n * 2 * PI, h = PI / n / 2, cs = ver ? [m + h, m - h] : [m + h, m, m - h]; for (let c = 0; c < cs.length - 1; c++) for (let j = 0; j < ys.length - 1; j++) { const p = F(cs[c], ys[j]), u = F(cs[c + 1], ys[j]), r = F(cs[c + 1], ys[j + 1]), l = F(cs[c], ys[j + 1]); V1(p); V1(u); V1(r); V1(p); V1(r); V1(l); } }
+      d.ow = 1;
+    }
     const frontX = (y) => { for (let i = 0; i < TOR.length - 1; i++) if (y <= TOR[i + 1][1]) { const k = cl((y - TOR[i][1]) / (TOR[i + 1][1] - TOR[i][1]), 0, 1); return mix3(TOR[i][0] + TOR[i][6], TOR[i + 1][0] + TOR[i + 1][6], k); } return 1; };
     const rbAt = (y) => { for (let i = 0; i < TOR.length - 1; i++) if (y <= TOR[i + 1][1]) { const k = cl((y - TOR[i][1]) / (TOR[i + 1][1] - TOR[i][1]), 0, 1); return mix3(TOR[i][7], TOR[i + 1][7], k); } return 1; };
     const xAt = (y, z) => { const r = rbAt(y), f = frontX(y); return f * Math.pow(Math.max(0.03, 1 - Math.pow(Math.abs(z) / r, 2.2)), 0.455); };
@@ -191,7 +198,7 @@
     }
 
     /* ---- hoofd: knikt mee en kijkt rechtuit ---- */
-    tr(t, 0, 14.2, 0); mul(B, t, C); rotY(rm, -tw * 0.8 - (still ? 0 : (o.turn || 0) * 0.25)); mul(C, rm, C); rotZ(rm, (o.dead ? (o.nek || 0.35) * o.dead : R.camTP ? 0 : 0.17) - lean * 0.75 + Math.sin(ph * 2) * 0.035 * amp + breathe * 0.012); mul(C, rm, C); tr(t, 0, -14.2, 0); mul(C, t, C);
+    tr(t, 0, 14.2, 0); mul(B, t, C); rotY(rm, -tw * 0.8 - (still ? 0 : (o.turn || 0) * 0.25)); mul(C, rm, C); rotZ(rm, (o.dead ? (o.nek || 0.35) * o.dead : R.camTP ? 0 : 0.17) - lean * 0.75 + (o.knik || 0) + Math.sin(ph * 2) * 0.035 * amp + breathe * 0.012); mul(C, rm, C); tr(t, 0, -14.2, 0); mul(C, t, C);
     const jw = v.kaak, helm = has('helm'), me = has('stripe') && has('cap');
     d.loft(C, ver ? [[0.4, 14.3, 0, 0, 1, 0, 2.0 * jw, 2.0 * jw], [0.4, 16.0, 0, 0, 1, 0, 2.6, 2.55], [0.1, 18.8, 0, 0, 1, 0, 2.3, 2.3]] : [[0.3, 14.15, 0, 0, 1, 0, 1.75 * jw, 1.75 * jw], [0.46, 14.9, 0, 0, 1, 0, 2.38 * mix3(1, jw, 0.6), 2.34 * jw], [0.4, 16.0, 0, 0, 1, 0, 2.55, 2.52 * mix3(1, jw, 0.5)], [0.3, 17.3, 0, 0, 1, 0, 2.6, 2.55], [0.15, 18.6, 0, 0, 1, 0, 2.35, 2.35], [0, 19.6, 0, 0, 1, 0, 1.6, 1.7]], 16, skinH, { c0: 0.75, c1: 0.5 });
     d.ow = 0.6; d.sph(C, 1.62, 14.7, 0, 1.15, 0.8 * v.kin, 1.3 * jw, has('beard') ? hair : skinH, 12, 7);
@@ -243,6 +250,7 @@
     const boog = (w, cur, r, c, dy, x) => d.loft(C, [-1, -0.5, 0, 0.5, 1].map((k) => { const z = k * w; return [2.93 + mx + (x || 0) - z * z * 0.32, my + (dy || 0) + k * k * cur, z, -k * 0.6, k * cur, 1, r, r]; }), 6, c, { c0: 0.05, c1: 0.05, up: [1, 0, 0] });
     if (ang || sc || o.praat) { const op = o.praat ? 0.25 + 0.3 * Math.abs(Math.sin(T * 11 + id)) : 0; d.sph(C, 2.62 + mx, my, 0, 0.42, op || (ang ? 0.5 : 0.62), ang ? 1.0 : 0.6, '#3a1014', 10, 6); if (ang) { tr(t, 2.86 + mx, my + 0.2, 0); mul(C, t, E); d.box(E, 0.16, 0.16, 0.72, has('grill') ? K('#f2b91e') : '#fdfaf2'); } else if (op) d.sph(C, 2.85 + mx, my - op * 0.5, 0, 0.2, op * 0.35, 0.4, '#c8485a', 7, 4); }
     else if (has('grill') || (mt === 1 && !hood)) { d.sph(C, 2.58 + mx, my, 0, 0.42, 0.46, 1.12, '#3a1014', 12, 6); tr(t, 2.84 + mx, my + 0.16, 0); mul(C, t, E); d.box(E, 0.14, 0.17, 0.82, has('grill') ? K('#f2b91e') : '#fdfaf2'); }
+    else if (mt === 6) { const op = 0.62 + 0.12 * Math.sin(T * 17) * (o.knik ? 1 : 0); d.sph(C, 2.78, my - 0.1, 0, 0.42, op, 1.2, '#3a1014', 12, 7); tr(t, 3.12, my + op * 0.42, 0); mul(C, t, E); d.box(E, 0.14, 0.17, 0.78, '#fdfaf2'); d.sph(C, 3.02, my - op * 0.55, 0, 0.22, 0.2, 0.66, '#d0606a', 8, 4); }   // bulderende lach
     else if (mt === 2 && !hood) { d.sph(C, 2.75 + mx, my, 0, 0.32, 0.42, 0.48, lip, 9, 5); d.sph(C, 2.95 + mx, my, 0, 0.2, 0.24, 0.28, '#3a1014', 8, 4); }
     else if (mt === 5 && !hood || fem) { boog(0.85, 0.16, 0.2, lip, -0.1); boog(0.9, 0.18, 0.07, dark, 0.0, 0.16); }
     else if (mt === 4) boog(0.95, 0.12, 0.12, dark, 0), d.sph(C, 2.6 + mx, my + 0.2, 1.05, 0.18, 0.2, 0.14, dark, 6, 4);
@@ -375,12 +383,19 @@
       const T = S.time || 0, gy = ((o.grond == null ? o.y : o.grond) - B0[7]) / PS, u = o.grijp || 0, s3 = (a, b) => { const k = cl((u - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
       const op = s3(0.16, 0.27) - s3(0.74, 0.92), wieg = s3(0.24, 0.32) * (1 - s3(0.6, 0.66)), dicht = s3(0.08, 0.14) * (1 - s3(0.62, 0.645)), rust = gy + 0.55;   // op = hoe hoog, wieg = kleine bewegingen met het blikje vast
       const wx = (Math.sin(T * 5.2) * 0.55 + Math.sin(T * 2.3 + 1) * 0.35) * wieg, wy = Math.sin(T * 6.7 + 0.6) * 0.4 * wieg;
-      const hn = [4.4 + wx * 0.2, 7.5 + op * 1.1 + wy * 0.35, -4.8], tp = [7.4 + op * 0.9 + wx, rust + op * 3.4 + wy, -9.6 - op * 0.3 + wx * 0.3];
+      let hn = [4.4 + wx * 0.2, 7.5 + op * 1.1 + wy * 0.35, -4.8];
+      let tp = [7.4 + op * 0.9 + wx, rust + op * 3.4 + wy, -9.6 - op * 0.3 + wx * 0.3]; const mep = o.mep != null;
+      if (mep) {   // speler: stok rustig schuin omhoog, of een zwieper van achter naar voren; mepA (0 = recht vooruit, negatief = links)
+        const m = o.mep, a0 = -(o.mepA || 0), r = [0.5, 0.95], ach = [a0 + 1.5, 0.75], raak = [a0 - 0.15, 0.02], na = [a0 - 0.9, 0.1], mx = (p, q, k) => { k = cl(k, 0, 1); k = k * k * (3 - 2 * k); return [mix3(p[0], q[0], k), mix3(p[1], q[1], k)]; };
+        const v = m < 0 ? r : m < 0.26 ? mx(r, ach, m / 0.26) : m < 0.46 ? mx(ach, raak, (m - 0.26) / 0.2) : m < 0.6 ? mx(raak, na, (m - 0.46) / 0.14) : mx(na, r, (m - 0.6) / 0.4), ce = Math.cos(v[1]), wb = m < 0 ? Math.sin(T * 2.4) * 0.04 : 0, dx = Math.cos(v[0]) * ce, dz = -Math.sin(v[0]) * ce, dy = Math.sin(v[1] + wb);
+        hn = [1.6 + dx * 3.6, 11.2 + dy * 1.6, -3.4 + dz * 2.6]; tp = [hn[0] + dx * 12.5, hn[1] + dy * 12.5, hn[2] + dz * 12.5];
+      }
       h = armTo(-1, hn, [-0.3, -0.7, -0.8]); let x = tp[0] - h[0], y = tp[1] - h[1], z = tp[2] - h[2]; const ln = Math.hypot(x, y, z) || 1; x /= ln; y /= ln; z /= ln;
       const pt = (q) => [h[0] + x * q, h[1] + y * q, h[2] + z * q], st = (q0, q1, r, c) => { const p = pt(q0), q = pt(q1); d.loft(B0, [[p[0], p[1], p[2], x, y, z, r, r], [q[0], q[1], q[2], x, y, z, r, r]], 7, K(c), { c0: 0.1, c1: 0.1 }); };
       d.ow = 0.7; st(-1.5, 1.1, 0.42, '#d8362c'); st(1.0, ln - 1.7, 0.2, '#e6e6de'); st(ln - 2.0, ln - 1.4, 0.42, '#33303c');
       const w = mix3(1.25, 0.5, dicht), nl = Math.hypot(x, z) || 1, sx = -z / nl, sz = x / nl, p0 = pt(ln - 1.5), p1 = pt(ln - 0.7), p2 = pt(ln);   // twee kaken die echt knijpen
       for (let s = -1; s <= 1; s += 2) d.loft(B0, [[p0[0], p0[1], p0[2], x, y, z, 0.2, 0.26], [p1[0] + sx * s * w, p1[1], p1[2] + sz * s * w, x, y, z, 0.18, 0.3], [p2[0] + sx * s * w * 0.75, p2[1], p2[2] + sz * s * w * 0.75, x, y, z, 0.14, 0.3]], 6, K('#33303c'), { c0: 0.1, c1: 0.1 });
+      if (mep) { d.ow = 1; return; }
       // blikje: vast in de kaken, of vallend met één klein stuitje, of liggend tot het weer gepakt wordt
       let q = p2, rol = 0; if (u < 0.14) q = [7.4, rust, -9.6]; else if (u > 0.635) { const v = (u - 0.635) * (o.grijpD || 5.2), H = 3.4, G0 = 34, t1 = Math.sqrt(2 * H / G0), v2 = v - t1, f = v < t1 ? H - G0 * v * v / 2 : Math.max(0, 5.2 * v2 - G0 * v2 * v2 / 2), k = cl(v / (t1 + 0.3), 0, 1); q = [8.3 - 0.9 * k, rust + f, -9.9 + 0.3 * k]; rol = Math.sin(k * PI) * 0.7; }
       tr(t, q[0], q[1], q[2]); mul(B0, t, E); rotX(rm, PI / 2 + rol); mul(E, rm, E); d.tube(E, 0, 0, -0.85, 0.85, 0.5, 0.5, 0.5, 0.5, K('#d8362c'), K('#d3d6dc'), 9, true, true);

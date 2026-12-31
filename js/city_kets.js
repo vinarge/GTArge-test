@@ -96,7 +96,15 @@
     n = 0; for (let i = 0; i < 2600 && n < 120; i++) { const x = rr(20, W - 20), y = rr(20, H - 20), z = M.zoneOp(x, y); if (z) continue; if (B.boom(x, y, rr(0.8, 1.2), rnd() > 0.9 ? 2 : rnd() > 0.5 ? 1 : 0)) n++; }
     n = 0; for (let i = 0; i < 900 && n < 70; i++) { const x = rr(24, W - 24), y = rr(24, H - 24), z = M.zoneOp(x, y); if ((z && z !== 'park') || M.road(x, y) < 6 || !B.kan(x, y, 5) || B.inGeb(x, y, 5, 26)) continue; B.prop('bush', x, y, 0, 4.2, { s: rr(0.7, 1.2) }); n++; }
     // hooibalen op de akker
-    [[103, 14], [111, 12], [118, 19], [105, 25], [114, 29]].forEach((q) => P('baal', q[0], q[1], rr(0, 3), 9));
+    [[102, 29.5], [109, 26.5], [119, 25.5], [105, 34], [115, 31.5]].forEach((q) => P('baal', q[0], q[1], rr(0, 3), 9));
+    /* voetbalclub Berndijk: veld en kantine aan de rand van het dorp; de akker loopt ten zuiden ervan door. Staat bewust als laatste, zodat de rest van het dorp blijft zoals het was. */
+    { const C = M.club = { x0: 102 * T, x1: 124 * T, y0: 5 * T, y1: 19.5 * T }, R4 = [[C.x0, C.y0], [C.x1, C.y0], [C.x1, C.y1], [C.x0, C.y1]].map((p) => [p[0] + (p[0] === C.x0 ? -14 : 14), p[1] + (p[1] === C.y0 ? -14 : 14)]); C.x = (C.x0 + C.x1) / 2; C.y = (C.y0 + C.y1) / 2;
+      const ak = M.zones.findIndex((z) => z.soort === 'akker'); if (ak >= 0) M.zones[ak].p = M.zones[ak].p.map((q) => [q[0], Math.max(q[1], (22.6 + 0.5 * Math.sin(q[0] / 40)) * T)]).filter((q, i, L) => !i || Math.hypot(q[0] - L[i - 1][0], q[1] - L[i - 1][1]) > 2);
+      M.zones.push({ soort: 'veld', p: R4 });
+      const o = { x: 99 * T, z: 12 * T, a: -PI / 2, w: 104, d: 50, soort: 'kantine', key: { roof: '#c8202c', wall: '#f3ead6' } }; M.gebouwen.push(o); B.blok(o.x, o.z, o.a, -o.w / 2 - 1, -o.d - 1, o.w / 2 + 1, 1, 2); M.blds.push({ x: o.x, y: o.z, a: o.a, w: o.w, d: o.d, poi: null }); C.k = { x: o.x + 21, y: o.z };
+      M.paden.push({ w: 13, p: [[92.6, 17.6], [96, 17.4], [99.6, 16.6], [100.6, 13], [100.6, 8.4]] });
+      B.prop('voetbalveld', C.x, C.y, 0, 0); for (const s of [-1, 1]) { const gx = s < 0 ? C.x0 : C.x1; B.blok(gx, C.y, 0, s < 0 ? -11 : 9, -24, s < 0 ? -9 : 11, 24, 1); for (const k of [-1, 1]) B.rond(gx, C.y + k * 24, 1.5, 1); }
+      for (const q of [[100.2, 9.4], [100.3, 14.8]]) P('statafel', q[0], q[1], 0, 3.4); }
   };
   const bm = GT.buildMap;
   GT.buildMap = (id) => (GT.CITIES[id].roads ? GT.bouwStad(id, GT.CITIES[id]) : bm(id));

@@ -279,9 +279,11 @@ body.m-car #btns [data-btn="act"], body.m-car #btns [data-btn="atk"], body.m-car
 #btns .vol { font-size: .75rem; background: rgba(120, 40, 110, .62); }
 body.touch .rv { display: none; }
 body.m-moto #btns [data-btn="jump"] { display: block; }
-body.m-flame #btns [data-btn="wpn"] { display: block; width: 4.6rem; height: 4.6rem; font-size: .8rem; background: rgba(230, 110, 20, .72); border-color: #ffd23f; }
+body.m-flame #btns [data-btn="wpn"], body.m-kar #btns [data-btn="wpn"] { display: block; width: 4.6rem; height: 4.6rem; font-size: .8rem; background: rgba(230, 110, 20, .72); border-color: #ffd23f; }
+body.turbo-leeg #btns [data-btn="wpn"] { opacity: .45; }
 body.m-car #btns [data-btn="radio"] { right: 8.6rem; bottom: 6.6rem; }
 body.m-car #btns [data-btn="jump"] { right: 8.2rem; bottom: 11.4rem; }
+body.m-car.m-fiets #btns [data-btn="radio"], body.m-car.m-fiets #btns [data-btn="volup"], body.m-car.m-fiets #btns [data-btn="voldn"] { display: none; }   /* een fiets heeft geen radio */
 body.m-car.m-moto #btns [data-btn="jump"] { width: 4.6rem; height: 4.6rem; font-size: .68rem; }
 body.m-car #btns [data-btn="wpn"] { right: .1rem; bottom: 9.2rem; }
 
