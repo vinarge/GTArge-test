@@ -122,7 +122,7 @@
       if (Q.laag && Q.laag < 3) return;
       if (fps >= 55 && !Q.vast && Q.dpr < top) { Q.dpr = Math.min(top, Q.dpr + 0.75); autoQ.wait = 1; R.setRes(); return; }
     }
-    // komt het beeld niet mee, dan eerst het minst zichtbare: verre poppetjes en de schaduw om de paar beelden verversen. Loopt het weer ruim, dan gaat dat terug
+    // komt het beeld niet mee, dan eerst het minst zichtbare: verre poppetjes om de paar beelden verversen en zonder slagschaduw. Loopt het weer ruim, dan gaat dat terug
     if (R.autoScale && !document.hidden) { if (fps < 48 && fps > 1 && !R.traag) { R.traag = 1; autoQ.wait = 1; return; } if (fps > 58 && R.traag && Q.step === 0 && (Q.terug = (Q.terug || 0) + 1) > 12) { R.traag = 0; Q.terug = -40; } }
     if (!R.autoScale || document.hidden || fps > 42 || fps < 1 || Q.step >= 5) return;
     Q.step++; autoQ.wait = 2;
@@ -292,7 +292,7 @@
     const M = S.M; if (!M) return;
     R.setCity(M);
     if (title.on) { title.on = false; scene.fog = null; scene.background = title.bg; }
-    const sh = S.shake;
+    const sh = S.shake, FL = GT.feel, schud = (as) => (FL ? FL.schud(as) : Math.random() - 0.5);   // F4: vloeiend schudden, zie feel.js
     const nowT = performance.now(), rdt = Math.min(0.1, (nowT - lastRT) / 1000 || 0.016); lastRT = nowT;
     if (!TP.bg0) TP.bg0 = scene.background;
     if (R.camMode === 'derde') {
@@ -310,10 +310,11 @@
       // alleen een muur zet de camera meteen dichterbij; kortere afstand door snelheid verliezen gaat vloeiend (anders hapert het bij gas loslaten)
       if (TP.d < 0 || (muur && d < TP.d)) TP.d = d; else TP.d += (d - TP.d) * Math.min(1, rdt * 3);
       const lift = (D - TP.d) * (car ? 0.6 : 0.9), Lk = L * (0.45 + 0.55 * (TP.d / D));   // hoe meer de camera omhoog moet, hoe dichter het kijkpunt bij het personage (blijft in beeld)
-      const sx = sh ? (Math.random() - 0.5) * sh * 0.6 : 0, sz = sh ? (Math.random() - 0.5) * sh * 0.6 : 0, sy = sh ? (Math.random() - 0.5) * sh * 0.4 : 0;
+      const sx = sh ? schud(0) * sh * 0.6 : 0, sz = sh ? schud(1) * sh * 0.6 : 0, sy = (sh ? schud(2) * sh * 0.4 : 0) + (FL ? FL.duik : 0);
       const k = TP.d / D;
       const pc = Math.cos(TP.pit), ps = Math.sin(TP.pit), td = TP.d * (0.35 + 0.65 * pc); eye.set(ax - fx * td + sx, gy + Math.max(4, H * (0.6 + 0.4 * k) + lift + TP.d * ps * 0.95) + sy, az - fz * td + sz);
       look.set(ax + fx * Lk * pc, gy + Ht + Math.max(0, -ps) * 24, az + fz * Lk * pc);
+      if (FL) { const f = FOV_TP + FL.fov; if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }   // breder beeld bij snelheid, korte tik bij een klap
       camera.position.copy(eye); camera.up.set(0, 1, 0); camera.lookAt(look); camera.updateMatrixWorld();
       R.cam = { x: ax + fx * 90, z: az + fz * 90 }; R.camTP = true;
       tgt.set(ax + fx * 95, 0, az + fz * 95);
@@ -321,9 +322,9 @@
     } else {
     R.camTP = false; if (TP.sky) TP.sky.visible = false; R.toon.shared.uFog.value.set(0, 0); if (scene.fog && !title.on) scene.fog = null; if (scene.background !== TP.bg0) scene.background = TP.bg0;
     // doelpunt van de camera (op volle scherpte hoeft er niets meer afgerond te worden: vloeiend)
-    let cx = S.cam.x + GT.view.w / 2 + (sh ? (Math.random() - 0.5) * sh : 0), cz = S.cam.y + GT.view.h / 2 + (sh ? (Math.random() - 0.5) * sh : 0);
+    let cx = S.cam.x + GT.view.w / 2 + (sh ? schud(0) * sh : 0), cz = S.cam.y + GT.view.h / 2 + (sh ? schud(1) * sh : 0);
     const dichtbij = R.camMode === 'schuin' && !SC.init, cd = dichtbij ? R.dist * DICHT : R.dist, cC = dichtbij ? Math.cos(SPIT) : COS, cS = dichtbij ? Math.sin(SPIT) : SIN;
-    if (dichtbij) { cx = SC.x + (sh ? (Math.random() - 0.5) * sh * 0.6 : 0); cz = SC.z + (sh ? (Math.random() - 0.5) * sh * 0.6 : 0); }
+    if (dichtbij) { cx = SC.x + (sh ? schud(0) * sh * 0.6 : 0); cz = SC.z + (sh ? schud(1) * sh * 0.6 : 0); }
     tgt.set(cx, dichtbij ? 6 : 0, cz);
     camera.position.set(cx + SY * cd * cC, tgt.y + cd * cS, cz + CY * cd * cC);
     camera.up.set(0, 1, 0); camera.lookAt(tgt);
@@ -356,13 +357,15 @@
     MT.sign.color.setScalar(0.86 + 0.14 * Math.min(1, night * 2));
 
     R.dyn && R.dyn.update(M, night);
-    // spaarstand: slagschaduw om het andere beeld verversen (kaart en matrix horen bij elkaar, dus niets verspringt)
-    R._sn = (R._sn || 0) + 1; renderer.shadowMap.autoUpdate = !R.traag; if (R.traag && R._sn % 2) renderer.shadowMap.needsUpdate = true;
+    // beeldteller zelf ophogen: three.js stuurt nieuwe vormen anders pas in de schaduwronde naar de videokaart, en een beeld zonder schaduwronde toonde dan de vorm van het vorige beeld (flikkerende poppetjes).
+    // De schaduw wordt daarom ook in de spaarstand elk beeld ververst; daar besparen we op verre schaduwen (r3d_dyn.js)
+    renderer.info.render.frame++;
     // nabewerking kost een extra beeld: alleen aan als je trip/dronken bent
     if ((S.trip || 0) > 0.01) { if (!post.on) makePost(); } if ((S.trip || 0) > 0.01 && post.on) renderPost(); else renderer.render(scene, camera);
     scale(rdt);
     // overlay (tekst, bubbels, markeringen)
     octx.clearRect(0, 0, RW, RH);
+    if (FL && R.camTP) FL.lijnen(octx, RW, RH);
     R.dyn && R.dyn.overlay && R.dyn.overlay(octx);
   };
 

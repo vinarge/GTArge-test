@@ -303,7 +303,7 @@
   /* ---------- eigen vakje per poppetje en voertuig ----------
      Tekenen (alle vlakjes uitrekenen en naar de videokaart sturen) kost veel meer dan verplaatsen. Daarom houdt iedereen zijn laatste vorm vast:
      dichtbij wordt die elk beeld ververst, verder weg om de paar beelden, geparkeerd bijna nooit. Verplaatsen en draaien gaat wel elk beeld, via de matrix. */
-  const VAK = 16, vakken = new Map(), vrijVak = []; let klad = null, beeldNr = 0, vakN = 0, vakTeken = 0; const kijkF = new THREE.Frustum(), kijkM = new THREE.Matrix4(), kijkS = new THREE.Sphere(), m4a = new THREE.Matrix4(), m4b = new THREE.Matrix4();
+  const VAK = 16, vakken = new Map(), vrijVak = []; let klad = null, beeldNr = 0, vakN = 0, vakTeken = 0; const kijkF = new THREE.Frustum(), kijkM = new THREE.Matrix4(), kijkS = new THREE.Sphere(), m4a = new THREE.Matrix4(), m4b = new THREE.Matrix4(), m4s = new THREE.Matrix4();
   class Vak {
     constructor() { this.cap = 0; this.n = 0; this.geo = null; this.mesh = new THREE.Mesh(undefined, solid.mesh.material); this.lijn = new THREE.Mesh(undefined, solid.lijn.material); [this.mesh, this.lijn].forEach((m) => { m.matrixAutoUpdate = false; m.visible = false; R.scene().add(m); }); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.renderOrder = 1; this.lijn.renderOrder = 1.1; }
     vul(d, r) {
@@ -320,13 +320,13 @@
     if (!inBeeld(x, y + 8, z, r + 55)) return;
     let v = vakken.get(e); if (!v) { v = vrijVak.pop() || new Vak(); v.nr = -99; vakken.set(e, v); }
     if (beeldNr - v.nr >= om || v.gezien < beeldNr - 1) { klad.reset(); fn(klad); v.vul(klad, r); v.x = x; v.y = y; v.z = z; v.a = a; v.nr = beeldNr - (v.nr === -99 && om > 1 ? (vakken.size % om) : 0); v.geo.boundingSphere.center.set(x, y + 8, z); vakTeken += klad.n; }
-    v.gezien = beeldNr; vakN += v.n; m4a.makeRotationY(v.a - a); m4b.makeTranslation(-v.x, -v.y, -v.z); m4a.multiply(m4b); m4a.elements[12] += x; m4a.elements[13] += y; m4a.elements[14] += z;
+    v.gezien = beeldNr; vakN += v.n; const sq = GT.feel ? GT.feel.maat(e) : 1; { const k = R.traag && R.camTP ? R.camera().position : null; v.mesh.castShadow = !k || Math.hypot(x - k.x, z - k.z) < 130; } m4a.makeRotationY(v.a - a); m4b.makeTranslation(-v.x, -v.y, -v.z); if (sq !== 1) { const b = 1 / Math.sqrt(sq); m4s.makeScale(b, sq, b); m4a.multiply(m4s); } m4a.multiply(m4b); m4a.elements[12] += x; m4a.elements[13] += y; m4a.elements[14] += z;
     v.mesh.matrix.copy(m4a); v.lijn.matrix.copy(m4a); v.mesh.matrixWorldNeedsUpdate = v.lijn.matrixWorldNeedsUpdate = true; v.mesh.visible = v.lijn.visible = v.n > 0;
   }
   function ruimVakken() { vakken.forEach((v, e) => { if (v.gezien === beeldNr) return; v.mesh.visible = v.lijn.visible = false; if (beeldNr - v.gezien > 90) { vakken.delete(e); vrijVak.push(v); } }); }
 
   /* ---------- opzet ---------- */
-  let solid, silh, heroD, fxA, fxB, built = false, faces, fxt;
+  let solid, silh, heroD, fxA, fxB, fxC, built = false, faces, fxt;
   function setup() {
     built = true;
     const sc = R.scene();
@@ -339,10 +339,11 @@
     sc.add(solid.mesh); solid.lijn = line(solid, 1.1); klad = new Dyn(60000, solid.mesh.material, false); klad.white = solid.white;
     /* de held en zijn voertuig staan in een eigen mesh die NA het silhouet wordt getekend: het gele silhouet (dezelfde vorm, gestreept) is alleen te zien waar hij achter iets staat */
     heroD = new Dyn(40000, TN.mat({ map: faces.tex, trap: 'mens', glans: true, transparent: true }), false);
-    heroD.white = solid.white; heroD.mesh.castShadow = true; heroD.mesh.receiveShadow = true; heroD.mesh.renderOrder = 3.6; sc.add(heroD.mesh); line(heroD, 3.55);
+    heroD.white = solid.white; heroD.mesh.castShadow = true; heroD.mesh.receiveShadow = true; heroD.mesh.renderOrder = 3.6; sc.add(heroD.mesh); heroD.lijn = line(heroD, 3.55);
     silh = new THREE.Mesh(heroD.geo, TN.silh('#ffd23f')); silh.frustumCulled = false; silh.renderOrder = 3.5; sc.add(silh);
     fxA = new Dyn(12000, new THREE.MeshBasicMaterial({ vertexColors: true, map: fxt.tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), true);
     fxA.mesh.renderOrder = 2; sc.add(fxA.mesh);
+    fxC = new Dyn(3000, fxA.mesh.material, true); fxC.mesh.renderOrder = 3.7; sc.add(fxC.mesh);   // stof en inslagen: na het silhouet, anders schijnt de held er gestreept doorheen
     fxB = new Dyn(16000, new THREE.MeshBasicMaterial({ vertexColors: true, map: fxt.tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }), true);
     fxB.mesh.renderOrder = 4; sc.add(fxB.mesh);
     fxB.glow = null; R.dynFx = { fxB, FUV: (k) => fxt.uv(k) };
@@ -422,8 +423,8 @@
   R.dyn = {
     update(M, night) {
       if (!built) setup();
-      const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000 || 0.016); lastT = now;
-      solidN = solid.n + vakN; solid.reset(); heroD.reset(); fxA.reset(); fxB.reset(); beeldNr++; vakN = vakTeken = 0;
+      const now = performance.now(), dt = GT.feel && GT.feel.stil ? 0 : Math.min(0.1, (now - lastT) / 1000 || 0.016); lastT = now;
+      solidN = solid.n + vakN; solid.reset(); heroD.reset(); fxA.reset(); fxB.reset(); fxC.reset(); beeldNr++; vakN = vakTeken = 0;
       { const k = R.oog || R.camera(); kijkM.multiplyMatrices(k.projectionMatrix, m4a.copy(k.matrixWorld).invert()); kijkF.setFromProjectionMatrix(kijkM); }
       const cam = R.cam, tpv = R.camTP, vx0 = cam.x - (tpv ? 340 : 280), vx1 = cam.x + (tpv ? 340 : 280), vz0 = cam.z - (tpv ? 340 : 230), vz1 = cam.z + (tpv ? 340 : 260);
       const inV = (x, z) => x > vx0 && x < vx1 && z > vz0 && z < vz1;
@@ -432,8 +433,8 @@
       { const doel = R.small ? (R.camMode === 'schuin' ? 36000 : 52000)  : 80000, q = beeldNr % 8 ? 0.7 : solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
       const ey = R.camera().position, lodP = (x, z) => { if (!tpv) return (R.camMode === 'schuin' ? 0.66 : 0.58) * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 60 ? 0.95 : a < 120 ? 0.62 : 0.45) * PLOD; };
       const lodC = (x, z) => { if (!tpv) return 0.72 * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 110 ? 1 : a < 200 ? 0.7 : 0.5) * PLOD; };
-      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !c.siren && !(c.fire > 0)) return 40; return (tpv ? (a < 90 ? 1 : a < 170 ? 2 : 4) : 2) + traag; };
-      const omP = (e) => { if (e.hitT > 0) return 1; const a = Math.hypot(e.x - ey.x, e.y - ey.z); return (tpv ? (a < 75 ? 1 : a < 140 ? 2 : 4) : e.atkT > 0 ? 1 : 2) + traag; };
+      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !c.siren && !(c.fire > 0)) return 40; return tpv && a < 90 ? 1 : (tpv ? (a < 170 ? 2 : 4) : 2) + traag; };
+      const omP = (e) => { if (e.hitT > 0) return 1; const a = Math.hypot(e.x - ey.x, e.y - ey.z); return tpv && a < 75 ? 1 : (tpv ? (a < 140 ? 2 : 4) : e.atkT > 0 ? 1 : 2) + traag; };
       const pl = S.p, drawnPlayer = pl && !pl.car;
       R.pickEntities = []; // voor debug
       /* bandensporen (vlakke donkere streepjes op de grond; vervagen na ~24 s) */
@@ -670,13 +671,15 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       for (const q of S.parts) {
         if (q.fl) {   // vlam: geel -> oranje -> rood, groeit en stijgt een beetje
           const a = GT.clamp(q.life / q.max, 0, 1), ag = 1 - a, fs = 2 + ag * 5.5, fc = ag < 0.3 ? [1, 0.93, 0.5] : ag < 0.62 ? [1, 0.6, 0.12] : [0.78, 0.2, 0.06];
-          fxB.sprite(q.x, 7 + ag * 3, q.y + 6, fs, fs, FUV('white'), fc, Math.min(1, a * 1.6) * 0.95);
+          fxB.sprite(q.x, 7 + ag * 3, q.y + 6, fs, fs, FUV('bol'), fc, Math.min(1, a * 1.6) * 0.95);
           continue;
         }
         const a = GT.clamp(q.life / q.max, 0, 1), s = Math.max(1.2, q.size * (q.g ? 1 + (1 - q.life / q.max) * 2 : 1) * 1.5), cl = hx(q.col);
         const rise = q.g ? (1 - a) * 6 : 0;
-        fxB.sprite(q.x, 7 + rise, q.y + 6, s, s, FUV('white'), cl, a);
+        if (q.g && q.size >= 1.5) { const w = s * 1.5 * Math.min(1, a * 1.8); if (w > 0.2) fxC.sprite(q.x, 7 + rise, q.y + 6, w, w, FUV('wolk'), cl, 1); }   // rook: getekend wolkje dat krimpt
+        else fxB.sprite(q.x, 7 + rise, q.y + 6, s, s, FUV('bol'), cl, a);
       }
+      if (GT.feel) GT.feel.teken(fxC, FUV, (x, z) => gh(M, x, z), night);
       if (S.water && S.water.length) {   // straal uit de brandkraan: fijne blokjes, lichte kern met schuimkoppen, langgerekt zolang ze snel gaan
         for (const q of S.water) {
           const gy = gh(M, q.x, q.y), v = Math.min(1, Math.abs(q.vh) / 110), kern = 1 - (q.w == null ? 1 : q.w), c = kern > 0.6 ? [0.94, 0.99, 1] : q.vh < 12 && q.vh > -60 ? [0.86, 0.96, 1] : [0.5 + 0.2 * kern, 0.78 + 0.1 * kern, 0.98];
@@ -685,7 +688,10 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
         for (const h of (M._sprays || [])) { const gy = gh(M, h.x, h.y), a = Math.min(1, (S.time - h.t0) / 3), r = 10 + 14 * a; if (!inV(h.x, h.y)) continue; fxB.flat(h.x, gy + 0.24, h.y, 0.4, r * 2, r * 1.7, FUV('shadow'), [0.38, 0.66, 0.86], 0.6 * a); fxB.flat(h.x, gy + 0.27, h.y, 1.9, r * 1.3, r * 1.1, FUV('shadow'), [0.72, 0.9, 1], 0.45 * a); }
       }
       if (R.scene3 && R.scene3.dyn) R.scene3.dyn(solid, fxB, M, night, inV);   // bewegende dingen die bij de omgeving horen (draaiend spit, rook)
-      ruimVakken(); solid.commit(); heroD.commit(); fxA.commit(); fxB.commit();
+      { const e = pl && (pl.car || pl), sq = e && GT.feel ? GT.feel.maat(e) : 1, L = [heroD.mesh, heroD.lijn, silh];   // F4: squash en stretch van de held of zijn voertuig, om het punt waar hij staat
+        if (sq !== 1) { const b = 1 / Math.sqrt(sq), y = gh(M, e.x, e.y) + (e.z || 0); m4a.makeTranslation(e.x, y, e.y); m4s.makeScale(b, sq, b); m4a.multiply(m4s); m4b.makeTranslation(-e.x, -y, -e.y); m4a.multiply(m4b); } else m4a.identity();
+        for (const m of L) { m.matrixAutoUpdate = false; m.matrix.copy(m4a); m.matrixWorldNeedsUpdate = true; } }
+      ruimVakken(); solid.commit(); heroD.commit(); fxA.commit(); fxB.commit(); fxC.commit();
     },
     /* tekst-overlay op dezelfde lage resolutie */
     overlay(ctx) {

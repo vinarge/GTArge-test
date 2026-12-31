@@ -1,0 +1,14 @@
+GTArge F4-test: game feel
+Volledige versie, vervangt F3c2 en F3c3. Laat assets/sfx (pack.bin en pack.json) staan.
+
+Nieuw
+- Hitstop: het beeld staat 45 tot 90 ms stil bij een rake klap, botsing of ontploffing. Knoppen die je dan indrukt blijven bewaard.
+- Squash en stretch: bij een klap, sprong, landing, botsing en bij in- en uitstappen.
+- Getekende stofwolkjes (rennen, springen, landen), bandenrook, vonken en inslagsterren. Rook en deeltjes zijn geen vierkantjes meer.
+- Camera: breder beeld en snelheidslijnen bij hoge snelheid (derde persoon), korte tik bij een klap, kleine vering bij het landen. Schudden gaat vloeiend in plaats van schokkerig.
+- Wie op zijn apparaat "minder beweging" aan heeft staan, krijgt geen schuddende of inzoomende camera en geen snelheidslijnen.
+- Alles uit F3c3 (flikkeren) zit erin.
+
+Nieuw bestand: js/feel.js
+Gewijzigd sinds F3c3: index.html, js/main.js, js/r3d.js, js/r3d_dyn.js, js/r3d_tex.js, js/f3_test.js
+Schade, snelheden, missies, geluiden en teksten zijn niet veranderd. Geen nieuwe teksten in het spel.

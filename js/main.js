@@ -9,7 +9,8 @@
   function frame(ts) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
-    if (S.p && S.state !== 'title' && S.state !== 'paused') { GT.update(dt); GT.render(); }
+    if (GT.feel && GT.feel.wacht(dt)) { GT.render(); return; }   // hitstop: beeld staat heel even stil, ingedrukte knoppen blijven bewaard
+    if (S.p && S.state !== 'title' && S.state !== 'paused') { GT.update(dt); if (GT.feel) GT.feel.tik(dt); GT.render(); }
     else if (S.p && S.state === 'title' && GT.gfx3d && document.body.classList.contains('t3d')) { GT.attract(dt); GT.r3d.renderTitle(dt); }
     GT.ui.tick(dt);
   }

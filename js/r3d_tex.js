@@ -231,6 +231,12 @@
     cells.ring = [0, 64, 64, 64];
     // rookwolkje: rond, met één harde schaduwrand
     x.fillStyle = '#b9bdc9'; x.beginPath(); x.arc(96, 96, 15, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(93.5, 93.5, 11.6, 0, 7); x.fill(); cells.rook = [80, 80, 32, 32];
+    // F4: harde tekenfilmvormen voor stof, inslagen en vonken
+    { const vorm = (kx, ky, f) => { x.save(); x.beginPath(); x.rect(kx, ky, 16, 16); x.clip(); x.translate(kx + 8, ky + 8); f(); x.restore(); }, rond = (L, r, col) => { x.fillStyle = col; L.forEach((q) => { x.beginPath(); x.arc(q[0], q[1], q[2] + r, 0, 7); x.fill(); }); };
+      const lob = [[-2.9, 1.3, 2.9], [2.8, 1.5, 2.8], [0, -1.7, 3.5], [0, 2, 2.8]];
+      vorm(112, 16, () => { rond(lob, 0.95, '#2a2433'); rond(lob, 0, '#b4b4c0'); x.save(); x.beginPath(); lob.forEach((q) => { x.moveTo(q[0] + q[2], q[1]); x.arc(q[0], q[1], q[2], 0, 7); }); x.clip(); rond(lob.map((q) => [q[0] - 0.9, q[1] - 1.2, q[2]]), -0.1, '#ffffff'); x.restore(); }); cells.wolk = [112, 16, 16, 16];
+      vorm(112, 32, () => { const st = (R, r, col) => { x.fillStyle = col; x.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 - 1.57, q = i % 2 ? r : R * (i % 4 ? 0.86 : 1); x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); x.fill(); }; st(7.4, 4.5, '#2a2433'); st(6, 3.6, '#ffffff'); }); cells.ster = [112, 32, 16, 16];
+      vorm(112, 48, () => { rond([[0, 0, 7]], 0, '#ffffff'); }); cells.bol = [112, 48, 16, 16]; }
     // wit vlakje voor deeltjes
     px(x, '#fff', 120, 8, 4, 4); cells.white = [120, 8, 4, 4];
     const t = mkTex(c, {}); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;

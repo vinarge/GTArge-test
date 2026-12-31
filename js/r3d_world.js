@@ -67,7 +67,7 @@
       for (let i = 0; i < n; i++) { const a = rr(0, PI2), l = s * rr(0.7, 1.25), dx = Math.cos(a), dz = Math.sin(a), bx = x + dx * s * 0.3, bz = z + dz * s * 0.3, w = 0.5 * s / 3.2, p = [bx - dz * w, 0, bz + dx * w], q = [bx + dz * w, 0, bz - dx * w], t = [bx + dx * l * 0.5, l, bz + dz * l * 0.5]; g.tri(p, q, t, c, c, c, null, null, null, UP, UP, UP); g.tri(q, p, t, c, c, c, null, null, null, UP, UP, UP); }
     };
     for (let i = 0; i < 560 * opp; i++) { const x = rr(-20, M.pw + 20), z = rr(-20, M.ph + 20); if (!vrij(x, z, 6) || (M.hit && M.hit(x, z))) continue; tuft(x, z, rr(2.2, 4.2)); }
-    for (let i = 0; i < 40 * opp; i++) { const x = rr(0, M.pw), z = rr(0, M.ph); if (!vrij(x, z, 8) || (M.hit && M.hit(x, z))) continue; const c = pick(['#fffdf4', '#ffd84a', '#ff8fb4', '#fffdf4']); for (let k = 0; k < 5; k++) { const a = x + rr(-9, 9), b = z + rr(-7, 7), g = G('deco', a, b).obj(); g.disc(a, b, 0.95, 0.95, 1.5, 6, c); g.disc(a, b, 0.4, 0.4, 1.55, 5, c === '#ffd84a' ? '#e08a2a' : '#ffb52e'); } }
+    for (let i = 0; i < 40 * opp; i++) { const x = rr(0, M.pw), z = rr(0, M.ph); if (!vrij(x, z, 8) || (M.hit && M.hit(x, z))) continue; const c = pick(['#fffdf4', '#ffd84a', '#ff8fb4', '#fffdf4']); for (let k = 0; k < 5; k++) { const a = x + rr(-9, 9), b = z + rr(-7, 7), g = G('deco', a, b).obj(); g.disc(a, b, 0.95, 0.95, 1.5 + k * 0.1, 6, c); g.disc(a, b, 0.4, 0.4, 1.55 + k * 0.1, 5, c === '#ffd84a' ? '#e08a2a' : '#ffb52e'); } }
 
     /* ===== hulpstukken voor gevels (lokaal: gevel in het vlak z = zf, kijkt naar +z) ===== */
     const WIN = hx('#4f86a8'), WIN2 = hx('#a9e0ee'), FR = hx('#fbf6e8');
@@ -99,7 +99,7 @@
       d.at(...xf); { const z0 = -4, z1 = 27; d.quad([-W - 8, 0.09, z1], [W + 8, 0.09, z1], [W + 8, 0.09, z0], [-W - 8, 0.09, z0], hx('#d98b5f')); for (let x = -W - 8; x < W + 8; x += 8) for (let z = z0; z < z1; z += 7.75) if ((Math.round((x + W + 8) / 8) + Math.round((z - z0) / 7.75)) % 2) d.quad([x, 0.11, z + 7.75], [x + 8, 0.11, z + 7.75], [x + 8, 0.11, z], [x, 0.11, z], hx('#cf7a4d')); }
       // romp, plint en dak
       g.at(...xf); g.bevel(-W, 0, -D, W, H, 0, 1.1, muur);
-      g.at(...xf); g.bevel(-W - 0.9, 0, -D - 0.9, W + 0.9, 4, 0.9, 0.5, '#a8402c');
+      g.at(...xf); g.bevel(-W - 0.8, 0, -D - 0.8, W + 0.8, 4, 0.8, 0.5, '#a8402c');
       g.at(...xf); g.bevel(-W - 2.6, H - 1, -D - 2.6, W + 2.6, H + 3.6, 2.8, 1.1, dak, { top: mixc(dak, [1, 0.75, 0.55], 0.32), bottom: true });
       g.at(...xf); g.bevel(-W + 2, H + 3.4, -D + 2, W - 2, H + 3.7, -2, 0.1, '#8a3428');
       // teringhete saus loopt over de dakrand
