@@ -67,7 +67,8 @@
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.3;
     scene.add(sun); scene.add(sun.target);
     R.shadowTexel = 2 * SHR / Q.shadow;
-    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ok = false; GT.setGfx && GT.setGfx('2d'); }, false);
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ok = false; }, false);   // even niets tekenen; de browser geeft het beeld vanzelf terug
+    renderer.domElement.addEventListener('webglcontextrestored', () => { ok = true; GT.setGfx && GT.setGfx('3d'); GT.herteken = 1.2; }, false);   // de videokaart geeft het beeld terug: gewoon weer verder in 3D
     ok = true;
     R.resize();
     return true;

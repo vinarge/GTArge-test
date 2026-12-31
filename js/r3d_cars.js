@@ -354,6 +354,7 @@
   }
   function bike(d, c, o) {   // Afgetrapte 180 cc: opgevoerde scooter; de rijder wordt apart getekend
     const k = begin(d, c, o, { tril: 0.14 }), { B, F, v } = k, wh = c.wh || 0; if (wh) { tr(t, -5.0, 1.6, 0); mul(A, t, A); rotZ(rm, wh * 0.75); mul(A, rm, A); tr(t, 5.0, -1.6, 0); mul(A, t, A); }
+    { const om = c._om = (c._om || 0) + ((c.om || 0) - (c._om || 0)) * 0.3; if (om) { rotX(rm, om * 1.3); mul(A, rm, A); } }   // omgetrapt: ligt op zijn kant
     rotX(rm, v.roll * 3.2); mul(A, rm, A); wheel(d, A, -5.0, 1.95, 0.01, 1.95, 0.75, v.spin * 1.25, 0, false, '#d6d8dc'); wheel(d, A, 5.4, 1.95, 0.01, 1.95, 0.7, v.spin * 1.25, v.st, false, '#d6d8dc'); tr(t, 0, Math.abs(Math.sin(S.time * 40)) * (c.driver ? 0.08 : 0), 0); mul(A, t, A);
     d.gl = k.wr ? 0 : 1; d.loft(A, [[-7.9, 6.3, 0, 1, -0.2, 0, 0.35, 0.5], [-6.2, 5.6, 0, 1, -0.2, 0, 1.0, 1.15], [-3.4, 4.8, 0, 1, -0.1, 0, 1.4, 1.35], [-0.9, 3.4, 0, 1, -0.3, 0, 0.8, 1.2]], 12, k.col, { sq: 2.6, c0: 0.2, c1: 0.2 }); B(0.8, 2.6, 0, 2.2, 0.3, 1.5, k.blk);
     d.loft(A, [[2.6, 2.6, 0, 0.25, 1, 0, 0.5, 1.3], [3.3, 5.0, 0, 0.1, 1, 0, 0.65, 1.95], [3.1, 7.4, 0, -0.2, 1, 0, 0.6, 1.5], [2.7, 8.8, 0, -0.2, 1, 0, 0.5, 0.9]], 12, k.col, { sq: 2.6, c0: 0.2, c1: 0.3 }); d.loft(A, [[3.6, 4.0, 0, 1, -0.1, 0, 0.25, 0.8], [5.4, 4.3, 0, 1, -0.2, 0, 0.28, 0.95], [7.2, 3.3, 0, 0.7, -0.7, 0, 0.2, 0.7]], 9, k.col, { c1: 0.2 }); d.gl = 0;
@@ -362,8 +363,21 @@
     { tr(t, 2.7, 9.2, 0); mul(A, t, W); rotY(rm, -v.st); mul(W, rm, W); d.gl = 0.8; d.sph(W, 0.5, 0, 0, 1.0, 0.85, 1.25, k.col, 11, 7); d.gl = 0; tr(t, 1.35, 0, 0); mul(W, t, E); rotZ(rm, -PI / 2); mul(E, rm, E); d.ow = 0; d.tube(E, 0, 0, -0.1, 0.18, 0.62, 0.8, 0.5, 0.66, k.lamp, null, 11, true, false); d.ow = 0.8; d.loft(W, [[-0.5, 0.5, -2.6, 0.2, 0, 1, 0.2, 0.2], [0, 0.45, 0, 0, 0, 1, 0.22, 0.22], [-0.5, 0.5, 2.6, -0.2, 0, 1, 0.2, 0.2]], 6, k.blk, { up: [1, 0, 0], c0: 0.1, c1: 0.1 }); for (let s = -1; s <= 1; s += 2) { tr(t, 0.2, 1.7, s * 1.9); mul(W, t, E); d.sph(E, 0, 0.5, 0, 0.16, 0.42, 0.62, k.chroom, 8, 5); d.box(E, 0.08, 0.7, 0.08, k.blk); } }
     k.B(-8.0, 5.9, 0, 0.12, 0.28, 0.6, o.brake ? [1.4, 0.35, 0.25] : '#b81f22'); B(-8.2, 4.7, 0, 0.06, 0.5, 0.7, '#ffc928', 0.25); if (!k.wr) { d.ow = 0; for (let s = -1; s <= 1; s += 2) { k.zij(s, [[-5.6, 5.0], [-2.6, 4.4], [-2.2, 4.8], [-5.4, 5.5]], 1.42, '#fff6ea'); } B(3.72, 5.9, -0.7, 0.06, 0.2, 0.75, '#b9bcc2', -0.1, 0.5); } void F; d.ow = 1; return A;
   }
+  /* [NIEUW] Kreupele Omafiets: het rek-model, maar dan rijdend; de rijder wordt apart getekend en trapt mee */
+  function fiets(d, c, o) {
+    const k = begin(d, c, o, { tril: 0 }), { B, F, v } = k, om = c._om = (c._om || 0) + ((c.om || 0) - (c._om || 0)) * 0.3, los = !c.driver && !om ? 0.14 : 0;
+    rotX(rm, om * 1.38 + los + v.roll * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0)); mul(A, rm, A);
+    const wiel = (x, st) => { tr(t, x, 2.9, 0); mul(A, t, W); if (st) { rotY(rm, -st); mul(W, rm, W); } const P = [], a0 = -v.spin * 0.85; for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; P.push(Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0); } d.ow = 0.8; d.loop(W, P, 0.36, k.blk, 5); d.ow = 0; for (let i = 0; i < 3; i++) { rotZ(rm, a0 + i * PI / 3); mul(W, rm, E); d.box(E, 2.35, 0.08, 0.08, k.chroom); } };
+    wiel(-3.9, 0); wiel(3.9, v.st); d.ow = 0.8; const b = (x0, y0, x1, y1, r, cc) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; d.loft(A, [[x0, y0, 0, dx / l, dy / l, 0, r, r], [x1, y1, 0, dx / l, dy / l, 0, r, r]], 7, cc, { c0: 0.1, c1: 0.1 }); };
+    b(-3.9, 2.9, -1.7, 6.4, 0.24, k.col); b(-3.9, 2.9, -0.4, 2.5, 0.24, k.col); b(-0.4, 2.5, -2.0, 7.0, 0.32, k.col); b(-0.4, 2.5, 2.9, 5.2, 0.36, k.col); b(-1.5, 5.4, 2.8, 6.6, 0.3, k.col); b(3.9, 2.9, 2.7, 7.4, 0.28, k.col); b(2.7, 7.0, 2.4, 8.8, 0.2, k.chroom);
+    d.loft(A, [[-3.5, 7.2, 0, 1, 0, 0, 0.35, 1.05], [-1.9, 7.35, 0, 1, 0, 0, 0.38, 0.85], [-0.5, 7.25, 0, 1, 0, 0, 0.26, 0.32]], 9, k.blk, { c0: 0.4, c1: 0.5 });   // zadel
+    tr(t, 2.4, 8.8, 0); mul(A, t, W); rotY(rm, -v.st); mul(W, rm, W); d.loft(W, [[-1.5, 0.15, -2.5, 0.6, 0, 1, 0.2, 0.2], [0, 0.2, -1.2, 0.3, 0, 1, 0.2, 0.2], [0, 0.2, 1.2, -0.3, 0, 1, 0.2, 0.2], [-1.5, 0.15, 2.5, -0.6, 0, 1, 0.2, 0.2]], 6, k.chroom, { up: [1, 0, 0], c0: 0.2, c1: 0.2 }); d.sph(W, -0.3, 0.55, -1.3, 0.38, 0.3, 0.38, k.chroom, 7, 5);
+    B(-4.9, 6.4, 0, 1.7, 0.14, 0.9, k.blk); d.ow = 0.6; { const L = []; for (let i = 0; i <= 6; i++) { const a = 0.5 + i / 6 * 2.4; L.push([-3.9 + Math.cos(a) * 3.2, 2.9 + Math.sin(a) * 3.2, 0, -Math.sin(a), Math.cos(a), 0, 0.12, 0.5]); } d.loft(A, L, 6, k.col); }   // bagagedrager en spatbord
+    const tp = c._trap = (c._trap || 0); for (let s = -1; s <= 1; s += 2) { const a = tp + (s > 0 ? PI : 0); B(-0.4 + Math.cos(a) * 0.75, 2.5 + Math.sin(a) * 0.75, s * 0.75, 0.75, 0.13, 0.13, k.chroom, a); B(-0.4 + Math.cos(a) * 1.5, 2.5 + Math.sin(a) * 1.5, s * 1.25, 0.55, 0.14, 0.45, k.blk); }
+    B(3.6, 7.2, 0, 0.35, 0.35, 0.4, '#f4e9a0'); B(-5.9, 5.4, 0, 0.12, 0.3, 0.35, '#e2302a'); d.ow = 1; void F; return A;
+  }
   /* waar de bestuurder zit, in autocoördinaten: x, hoogte boven de grond, stuur (naar voren, omhoog, opzij) gerekend vanaf de zitplek */
-  R.zitplek = { scoot: { x: -2.4, y: 5.0, bars: [7.0, 11.6, 3.7] }, scootT: { x: 1.2, y: 5.0, bars: [7.0, 11.6, 3.7] }, bike: { x: -4.0, y: 5.8, bars: [7.6, 11.4, 2.9], helm: 1 }, tractor: { x: -6.4, y: 7.6, bars: [5.6, 10.6, 1.2] } };
-  R.cars = { hatch, sedan, sport, taxi, cop, droom, van, icecream, me, bus, tractor, hover, copHover: hover, scoot, scootT: scoot, bike };
+  R.zitplek = { scoot: { x: -2.4, y: 5.0, bars: [7.0, 11.6, 3.7] }, scootT: { x: 1.2, y: 5.0, bars: [7.0, 11.6, 3.7] }, bike: { x: -4.0, y: 5.8, bars: [7.6, 11.4, 2.9], helm: 1 }, fiets: { x: -2.0, y: 8.2, bars: [4.6, 9.6, 2.6], fiets: 1 }, tractor: { x: -6.4, y: 7.6, bars: [5.6, 10.6, 1.2] } };
+  R.cars = { hatch, sedan, sport, taxi, cop, droom, van, icecream, me, bus, tractor, hover, copHover: hover, scoot, scootT: scoot, bike, fiets };
   R.carKit = { slab, patch, wheel, motion };
 })();

@@ -45,6 +45,7 @@
     doners: [[5, 14], [36, 27.5], [34, 63], [118, 24], [123, 58], [96, 60], [65, 79], [27, 46], [112, 82], [84, 14]],
   });
   D.pois = OUD.pois.map((p) => Object.assign({}, p, extra[p.id] || {}));
+  D.pois.push({ id: 'coffeeshop', w: 5, h: 4, kind: 'shop', sign: 'HET NATTE FILTER' /* [NIEUW] */, signCol: '#b8ff8a', awning: '#3f8a4a', wall: '#d8c49a', roof: '#4a5a42', b: 78, diep: 54, rang: -5 }); D.ankers.coffeeshop = [32, 54.6];
   D.id = 'tilly';
 
   D.naPoi = function (B, o) {

@@ -162,6 +162,7 @@
         add('Jas overspuiten', 'Kies zelf een kleur (nu: ' + cname(cur('sprayTop')) + ')', 0, () => { sprayMode = 'top'; return 'Sjaak: "Welke kleur? Kies maar. Zwart past bij alles. Ook bij je humeur."'; }, null, { nav: '▸' });
         add('Broek overspuiten', 'Kies zelf een kleur (nu: ' + cname(cur('sprayPants')) + ')', 0, () => { sprayMode = 'pants'; return 'Sjaak: "Broek erbij? Doe maar. Hou hem aan. Dat is veiliger voor ons allebei."'; }, null, { nav: '▸' });
       }
+    } else if (GT.uitgaanItems && /^(overgeefluik|stoeptegel|nattebroek|coffeeshop|raam[123])$/.test(id)) { GT.uitgaanItems(id, add, heal, fat);
     } else if (id === 'station') {
       Object.keys(GT.CITIES).forEach((k) => {
         if (k === S.city) return;
@@ -176,11 +177,11 @@
   UI.shop = function (id) {
     sprayMode = null;
     if (id === 'casino') { return UI.slots(); }
-    shopId = id; S.state = 'shop'; show('shop'); drawShop(id === 'frietkot' && S.city === 'tilly' ? 'Ik ben de neef van Gekke Ahmet. Zelfde menu. Zelfde saus. Andere neef. Hij is ook gek, maar op een nettere manier. Wat mag het zijn?' : GT.SHOPS[id] ? GT.SHOPS[id].hello : 'Welkom thuis, schat.');
+    shopId = id; S.state = 'shop'; show('shop'); drawShop(id === 'frietkot' && S.city === 'tilly' ? 'Ik ben de neef van Gekke Ahmet. Zelfde menu. Zelfde saus. Andere neef. Hij is ook gek, maar op een nettere manier. Wat mag het zijn?' : (GT.shopKop && GT.shopKop(id) || {}).hello || (GT.SHOPS[id] ? GT.SHOPS[id].hello : 'Welkom thuis, schat.'));
   };
   function drawShop(msg) {
     const id = shopId, info = GT.SHOPS[id] || { title: 'THUIS', who: 'mama' };
-    $('shopTitle').textContent = id === 'frietkot' && S.city === 'tilly' ? 'DE NEEF VAN GEKKE AHMET' : info.title;
+    $('shopTitle').textContent = id === 'frietkot' && S.city === 'tilly' ? 'DE NEEF VAN GEKKE AHMET' : (GT.shopKop && GT.shopKop(id) || info).title;
     $('shopPort').width = $('shopPort').height = 32; const pc = $('shopPort').getContext('2d'); pc.imageSmoothingEnabled = false; pc.clearRect(0, 0, 32, 32); pc.drawImage(GT.spr.portrait(GT.CAST[info.who].port), 0, 0);
     $('shop').classList.toggle('arge', id === 'arge');
     if (id === 'arge') GT.argeWinkel.balie($('shopPort')); $('shopMsg').textContent = msg;
@@ -204,16 +205,24 @@
       b.className = 'item' + (ok ? '' : ' off');
       b.innerHTML = inner; if (it.sw && id === 'arge') GT.argeWinkel.kaartje(b, it);
       b.onclick = () => {
-        if (!ok) return;
+        if (!ok || dicht) return;
         if (S.money < it.price) { A.sfx('bad'); return drawShop('Te weinig geld. Kom terug als je rijker bent. Of crimineler.'); }
-        S.money -= it.price; const r = it.go(); if (/^(Vaasje|Straaljager|Over de datum)/.test(it.t)) hap = 'bier'; else if (/^(Vergeelde d|Ondergezeken|Muffe pop|Mama's soep)/.test(it.t)) hap = 'eten'; A.sfx(it.price ? 'cash' : it.nav ? 'select' : 'ok');
+        S.money -= it.price; const r = it.go(); if (/^(Vaasje|Straaljager|Over de datum|Pilsje|Meter bier|Halve meter)/.test(it.t)) hap = 'bier'; else if (/^(Vergeelde d|Ondergezeken|Muffe pop|Mama's soep|Gehaktbal|Tosti)/.test(it.t)) hap = 'eten'; A.sfx(it.price ? 'cash' : it.nav ? 'select' : 'ok');
+        if (it.gordijn) return gordijn(() => { if (S.state === 'shop') drawShop(r); });
         if (r !== null && S.state === 'shop') drawShop(r || 'Dank je wel!');
       };
       box.appendChild(b);
     });
   }
+  /* [NIEUW] het gordijn gaat dicht, je ziet niks, en daarna weer open */
+  let dicht = false;
+  function gordijn(klaar) {
+    dicht = true; const el = document.createElement('div'); el.className = 'gordijn'; el.innerHTML = '<i></i><i></i><b>' + esc(GT.pick(GT.TXT.gordijn)) + '</b>'; $('shop').appendChild(el);
+    void el.offsetWidth; el.classList.add('dicht'); S.t += 0.5; if (S.t >= 24) { S.t -= 24; S.day++; }
+    setTimeout(() => { klaar(); A.sfx('ok'); el.classList.remove('dicht'); }, 2300); setTimeout(() => { el.remove(); dicht = false; }, 2900);
+  }
   let hap = null;   // wat je net besteld hebt (bier of eten) neem je mee naar buiten
-  UI.closeShop = function (silent) { if (S.state !== 'shop') return; hide('shop'); S.state = 'play'; shopId = null; if (S.p && !S.p.car && hap && !silent) S.p.hand = { k: hap, t: 14, nep: true }; hap = null; };
+  UI.closeShop = function (silent) { if (S.state !== 'shop' || dicht) return; hide('shop'); S.state = 'play'; shopId = null; if (S.p && !S.p.car && hap && !silent) S.p.hand = { k: hap, t: 14, nep: true }; hap = null; };
 
   /* ---------- gokkast ---------- */
   const SYM = [['🍟', 30, 5], ['🍺', 25, 8], ['🥔', 20, 12], ['7️⃣', 15, 25], ['💰', 10, 60]];

@@ -279,13 +279,14 @@
     cop: { n: 'Bonzende Boevenbak', l: 27, w: 13, v: 190, a: 160, t: 2.9, hp: 120, cols: ['#f2f2f2'] },
     me: { n: 'Flinke Klapperbak', l: 33, w: 15, v: 170, a: 120, t: 2.2, hp: 260, cols: ['#2d3a52'] },
     bus: { n: 'Uit de baarmoeder getrokken kutbus', l: 46, w: 13, v: 105, a: 55, t: 1.5, hp: 240, cols: ['#e07a2a'] },
-    tractor: { n: 'Ouwe Mesttrekker', l: 22, w: 13, v: 80, a: 50, t: 2.2, hp: 170, cols: ['#3fa04a'] },
+    tractor: { n: 'Ouwe Mesttrekker', l: 22, w: 13, v: 80, a: 50, t: 2.2, hp: 170, open: true, cols: ['#3fa04a'] },
     hover: { n: 'Groene Heer', l: 30, w: 18, v: 205, a: 150, t: 3.3, hp: 110, cols: ['#8fd14a'], hover: true },
     copHover: { n: 'Zwetende Blauwe Zweefmobiel', l: 30, w: 18, v: 225, a: 175, t: 3.3, hp: 150, cols: ['#f2f2f2'], hover: true },
     droom: { n: 'Vurige Droomkever', l: 22, w: 12, v: 170, a: 150, t: 3.0, hp: 130, cols: ['#ff8ad8'] },
-    scoot: { n: 'Zoemende Zorgkar', l: 15, w: 8, v: 72, a: 60, t: 2.7, hp: 70, cols: ['#c8201e'], scoot: true },
-    scootT: { n: 'Zoemende Zorgkar met Aanhanger', l: 23, w: 9, v: 66, a: 55, t: 2.3, hp: 80, cols: ['#27408a'], scoot: true },
-    bike: { n: 'Afgetrapte 180 cc', l: 15, w: 6, v: 175, a: 150, t: 3.6, hp: 40, moto: true, cols: ['#c8201e'] },
+    scoot: { n: 'Zoemende Zorgkar', l: 15, w: 8, v: 72, a: 60, t: 2.7, hp: 70, cols: ['#c8201e'], scoot: true, open: true },
+    scootT: { n: 'Zoemende Zorgkar met Aanhanger', l: 23, w: 9, v: 66, a: 55, t: 2.3, hp: 80, cols: ['#27408a'], scoot: true, open: true },
+    bike: { n: 'Afgetrapte 180 cc', l: 15, w: 6, v: 175, a: 150, t: 3.6, hp: 40, moto: true, open: true, twee: true, cols: ['#c8201e'] },
+    fiets: { n: 'Kreupele Omafiets' /* [NIEUW] */, l: 14, w: 5, v: 98, a: 85, t: 3.8, hp: 30, fiets: true, open: true, twee: true, cols: ['#c8402a', '#33303c', '#2f7a5a'] },
   };
   const carBase = {};
   function drawCarBase(type, col) {

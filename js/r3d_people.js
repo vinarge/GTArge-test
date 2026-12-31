@@ -54,6 +54,7 @@
       let a = sw * (0.74 + 0.5 * run) * amp + 0.16 * run * amp, kn = 0.1 + amp * (0.12 + Math.max(0, cs) * (0.75 + 0.95 * run) + Math.max(0, -sw) * 0.25 * run);
       let out = 0.07 + 0.07 * idle;
       if (o.sit) { a = 1.5; kn = o.legK != null ? o.legK : 0.12; out = o.legK != null ? 0.1 : 0.3; }
+      if (o.trap != null) { const w = o.trap + (s > 0 ? PI : 0); a = 1.12 + Math.sin(w) * 0.36; kn = 1.02 - Math.sin(w + 0.7) * -0.42; out = 0.06; }   // fietsen: benen draaien met de trappers mee
       if (o.legs) { a = o.legs[s < 0 ? 0 : 1]; kn = o.legK || 0; out = 0.05; }
       if (air) { a = s > 0 ? 0.95 : -0.35; kn = s > 0 ? 1.25 : 0.95; }
       if (kick) { if (s < 0) { a = mix3(a, o.kickA || 1.5, kick); kn = mix3(kn, 0.08, kick); } else { a = mix3(a, -0.18, kick); kn = mix3(kn, 0.2, kick); } }
@@ -152,6 +153,10 @@
       const lab = has('labjas'), y0 = lab ? 3.6 : 1.5, zw = Math.sin(ph * 2) * 0.12 * amp, w = 3.0 + 0.5 * amp + Math.max(0, fat) * 0.4; d.loft(B, [[0.05 + zw, y0, 0, 0, 1, 0, w * (lab ? 0.9 : 1.02), w * 1.06], [0.1, 6.4, 0, 0, 1, 0, frontX(6.6) + 0.35, rbAt(6.6) + 0.4], [mix3(0.22, 0, 0.5) + belly * 0.35, 9.6, 0, 0, 1, 0, frontX(9.6) + 0.16, rbAt(9.6) + 0.24]], 14, shirt, { c0: 0.04, c1: 0.1 });
       if (lab) { d.ow = 0; plaat(6.8, 12.9, () => 0.1, K('#8d8896'), 0.3); d.ow = 1; }
     }
+    if (has('jurk')) {   // [NIEUW] jurk tot over de knie
+      const zw = Math.sin(ph * 2) * 0.14 * amp, w = 2.55 + 0.55 * amp + Math.max(0, fat) * 0.35; d.loft(B, [[0.05 + zw, 4.0, 0, 0, 1, 0, w, w * 1.08], [0.1, 6.6, 0, 0, 1, 0, frontX(6.6) + 0.32, rbAt(6.6) + 0.42], [0.11 + belly * 0.35, 9.6, 0, 0, 1, 0, frontX(9.6) + 0.12, rbAt(9.6) + 0.18]], 14, shirt, { c0: 0.04, c1: 0.1 });
+    }
+    if (has('boa')) { const sg = hi ? 7 : 5, c = K(q.kwast || '#ff6aa8'), n = hi ? 13 : ver ? 5 : 7; for (let i = 0; i < n; i++) { const a = i / n * PI * 2; d.sph(B, 0.1 + Math.cos(a) * 2.45, 11.9 + Math.sin(i * 2.3) * 0.14, Math.sin(a) * 2.65, hi ? 0.92 : 1.3, 0.8, hi ? 0.92 : 1.3, i % 2 ? c : mulc(c, 0.88), sg, 4); } for (let i = 0; i < (hi ? 5 : 3); i++) d.sph(B, 2.75 + belly * 0.6 + i * 0.08, 11.1 - i * (hi ? 0.8 : 1.2), 1.2 + i * 0.08, 0.8, 0.74, 0.8, i % 2 ? c : mulc(c, 0.88), sg, 4); }
     if (has('bef')) { const c = K('#f8f5ea'); d.ow = 0.6; for (let s = -1; s <= 1; s += 2) plaat(10.6, 13.2, (k) => mix3(0.62, 0.4, k), c, 0.2, s * 0.55); d.ow = 1; }
     if (has('apron')) { const w = K('#f4efe4'); d.ow = 0.8; plaat(6.0, 11.6, (k) => mix3(2.55 * fk + belly * 0.25, 1.35, sm(k)), w, 0.12); d.ow = 0;
       if (hi) { [[8.4, 1.0, 0.42], [9.3, -0.9, 0.3], [7.5, -1.1, 0.35], [7.9, 0.1, 0.2]].forEach((p, i) => { tr(t, xAt(p[0], p[1]) + 0.22, p[0], p[1]); mul(B, t, E); d.sph(E, 0, 0, 0, 0.1, p[2], p[2] * 1.2, K(i % 2 ? '#c8402c' : '#d99a3a'), 7, 4); }); }

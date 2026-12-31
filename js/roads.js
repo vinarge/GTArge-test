@@ -184,6 +184,7 @@
       [[e.a, ta, 1], [e.b, len - tb, -1]].forEach((z) => { if (z[0].dood || (z[0].ends.length === 3 && ei % 2)) return; const q = langs(e, z[1] + z[2] * 2, z[2] * -32); if (!M.hit(q[0], q[1]) && !voorPui(q[0], q[1])) B.prop('stop', q[0], q[1], Math.atan2(-q[2][3] * -z[2], q[2][2] * -z[2]) + PI / 2, 3.2, { rx: q[2][3] * z[2], rz: -q[2][2] * z[2] }); });
     });
     if (D.extra) D.extra(B);
+    if (GT.zetRekken) GT.zetRekken(B);
 
     /* ---- uitvalswegen ---- */
     (D.exits || []).forEach((x) => {

@@ -323,3 +323,13 @@ body.m-car.hasitem #btns [data-btn="use"] { display: none; }   /* roken en eten 
 .item.shirt .p { grid-column: 3; }
 @media (max-height: 760px) { #shop.arge #shopItems { grid-template-columns: 1fr 1fr 1fr; } #argeEtalage { grid-row: span 2; } }
 @media (max-height: 480px) { #shop.arge #shopPort { width: 5rem; height: 5rem; } #argeEtalage { grid-row: span 2; } #argeEtalage canvas { max-width: 8rem; } .item.shirt canvas { width: 2.4rem; height: 2.4rem; } .item.shirt { grid-template-columns: 2.4rem 1fr auto; } }
+
+/* [NIEUW] gordijn voor het raam (Gordijnplein) */
+#shop { overflow-x: hidden; }
+.gordijn { position: absolute; inset: 0; overflow: hidden; z-index: 5; display: flex; align-items: center; justify-content: center; }
+.gordijn i { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #7a1228 0 1.1rem, #b01c3a 1.1rem 2.2rem, #8f1630 2.2rem 3rem); border-bottom: .5rem solid #d9a520; transition: transform .55s ease-in-out; }
+.gordijn i:first-child { left: 0; transform: translateX(-102%); }
+.gordijn i:nth-child(2) { right: 0; transform: translateX(102%); }
+.gordijn.dicht i { transform: none; }
+.gordijn b { position: relative; font-family: var(--disp); font-size: 1.8rem; color: #ffe9b0; background: #2b1620; border: .2rem solid #ffe9b0; padding: .4rem 1rem; opacity: 0; transition: opacity .2s .5s; transform: rotate(-3deg); text-align: center; }
+.gordijn.dicht b { opacity: 1; }

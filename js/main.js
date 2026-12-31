@@ -6,11 +6,16 @@
     return (window.matchMedia && matchMedia('(pointer:coarse)').matches) || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || /[?&]touch=1/.test(location.search);
   }
   let last = performance.now();
+  GT.herteken = 0; let maat = ''; const opnieuw = () => { GT.herteken = 1.2; };
   function frame(ts) {
     requestAnimationFrame(frame);
+    { const m = innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1); if (m !== maat) { if (maat) { GT.resize(); GT.fitPix && GT.fitPix(); opnieuw(); } maat = m; } }   // sommige telefoons melden de juiste maat pas later, of helemaal niet
     const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
     if (GT.feel && GT.feel.wacht(dt)) { GT.render(); return; }   // hitstop: beeld staat heel even stil, ingedrukte knoppen blijven bewaard
     if (S.p && S.state !== 'title' && S.state !== 'paused') { GT.update(dt); if (GT.feel) GT.feel.tik(dt); GT.render(); }
+    // stilstaand menu (pauze): normaal wordt er niets getekend, maar een browser gooit het beeld weg zodra het scherm van maat wisselt (volledig scherm, draaien, terug uit een andere app).
+    // Dan bleef alleen de donkergroene achtergrond over. Daarom: zolang dat net gebeurd is een paar beelden opnieuw tekenen
+    else if (S.p && S.state === 'paused' && GT.herteken > 0) { GT.herteken -= dt; GT.render(); }
     else if (S.p && S.state === 'title' && GT.gfx3d && document.body.classList.contains('t3d')) { GT.attract(dt); GT.r3d.renderTitle(dt); }
     GT.ui.tick(dt);
   }
@@ -43,6 +48,7 @@
     GT.fitPix();
     window.addEventListener('resize', () => { GT.resize(); GT.fitPix(); });
     window.addEventListener('orientationchange', () => setTimeout(() => { GT.resize(); GT.fitPix(); }, 200));
+    ['fullscreenchange', 'visibilitychange'].forEach((n) => document.addEventListener(n, opnieuw)); ['focus', 'pageshow', 'resize', 'orientationchange'].forEach((n) => window.addEventListener(n, opnieuw));
     document.addEventListener('visibilitychange', () => { if (document.hidden && S.state === 'play') GT.input.tap('pause'); });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('gesturestart', (e) => e.preventDefault());

@@ -227,14 +227,14 @@
 
     /* ===== bouwdozen naar meshes: big en small krijgen een contour, deco niet ===== */
     scene3.lijnen = []; scene3.fijn = []; let vlekN = 0;   // grasvlekken: vaste tekenvolgorde direct op het gras, dus nooit flikkeren waar ze elkaar overlappen
-    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'luif' ? MT.lijnL : k === 'small' || k === 'groen' || k === 'raam' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'luif' ? MT.luif : k === 'deco' ? MT.deco : k === 'vlek' || k === 'grond' ? MT.vlek : MT.plain); m.castShadow = !!lijn && k !== 'raam'; m.receiveShadow = true; if (k === 'deco' || k === 'raam' || k === 'small') { geo.computeBoundingSphere(); m.userData.bol = geo.boundingSphere; m.userData.k = k; scene3.fijn.push(m); } if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; if (k === 'grond') m.renderOrder = -1.6 + (vlekN++) * 0.001;   // zand, tegels en strepen op de grond: ook op volgorde in plaats van op hoogte, anders vechten gelijke hoogtes om de voorgrond
+    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'luif' ? MT.lijnL : k === 'small' || k === 'groen' || k === 'raam' ? MT.lijnK : null, geo = (c[k].geo = c[k].build(!!lijn)), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'luif' ? MT.luif : k === 'deco' ? MT.deco : k === 'vlek' || k === 'grond' ? MT.vlek : MT.plain); m.castShadow = !!lijn && k !== 'raam'; m.receiveShadow = true; if (k === 'deco' || k === 'raam' || k === 'small') { geo.computeBoundingSphere(); m.userData.bol = geo.boundingSphere; m.userData.k = k; scene3.fijn.push(m); } if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; if (k === 'grond') m.renderOrder = -1.6 + (vlekN++) * 0.001;   // zand, tegels en strepen op de grond: ook op volgorde in plaats van op hoogte, anders vechten gelijke hoogtes om de voorgrond
       group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
     if (litGeo.count) { const m = new THREE.Mesh(litGeo.build(), MT.lit); m.renderOrder = 3; group.add(m); }
     { const t = R.tex.mk(signs.canvas, { mip: true, aniso: 4 }); t.minFilter = THREE.LinearMipmapLinearFilter; MT.sign.map = t; MT.sign.needsUpdate = true; if (signGeo.count) group.add(new THREE.Mesh(signGeo.build(), MT.sign)); }
 
     /* ===== lantaarnlicht ('s nachts): harde lichtkringen op de grond ===== */
     let glowPts = null; const pg = new Geo();
-    lamps.forEach((l) => { const e = R.groundH(M, l[0], l[2]) + 0.35; for (const r of [30, 21]) { pg.obj(); pg.disc(l[0], l[2], r * l[3], r * l[3], e + (30 - r) * 0.01, 28, '#5f4a22'); } });
+    lamps.forEach((l) => { const e = R.groundH(M, l[0], l[2]) + 0.35; for (const r of [30, 21]) { pg.obj(); pg.disc(l[0], l[2], r * l[3], r * l[3], e + (30 - r) * 0.01, 28, l[4] || '#5f4a22'); } });
     if (pg.count) { const m = new THREE.Mesh(pg.build(), MT.pools); m.frustumCulled = false; m.renderOrder = 2; group.add(m); }
 
     /* draaiend reuzenspit en rookpluim: worden elk frame getekend */

@@ -1,0 +1,158 @@
+GTArge F4c-test: uitgaan in Eindje en de coffeeshops
+Volledige versie, vervangt F4b. Laat assets/sfx (pack.bin en pack.json) staan.
+
+Nieuw
+- Het Kotseind (Eindje, westkant, onder het politiebureau): voetgangersstraat met 't Overgeefluik (shotjes), De Stoeptegel (meter bier) en De Natte Broek (emmer, dansen, verzoeknummer). Er vechten altijd twee paren, en er lopen dronken mensen rond.
+- Coffeeshop in Eindje (De Rookmelder, op Het Kotseind) en in Tilly (Het Natte Filter). Geen in De Kets. De Crackschuur is niet veranderd.
+- Het Gordijnplein (Eindje, onder Het Kotseind): drie panden met ramen en rode lampen. Rooie Ria, Nuchtere Nel en Dure Dorien, elk met een eigen menu en prijzen. Het gordijn gaat dicht, er gaat een half uur voorbij en je levensbalk is aangevuld. Er lopen ook dames over het plein.
+- Testknop 'Ga naar' springt nu ook naar deze plekken.
+
+Nieuwe bestanden: js/nieuw_uitgaan.js (alles wat je kunt lezen en kopen) en js/r3d_uitgaan.js (hoe het eruitziet).
+Bestaande teksten en geluiden zijn niet veranderd.
+
+Alle nieuwe teksten [NIEUW]
+- DJ Dovemansoren
+- Wazige Wim
+- Rooie Ria
+- Nuchtere Nel
+- Dure Dorien
+- 'T OVERGEEFLUIK
+- Welkom bij 't Overgeefluik. Wat er bij ons in gaat, komt er bij de buren weer uit. Daar hebben we afspraken over.
+- DE STOEPTEGEL
+- Welkom bij De Stoeptegel. Zo heten we omdat iedereen er uiteindelijk op ligt. Met zijn gezicht. Wat mag het zijn?
+- DE NATTE BROEK
+- WAT? O. JA. NEE. IK DRAAI ALLES. BEHALVE WAT JIJ LEUK VINDT.
+- COFFEESHOP DE ROOKMELDER
+- Welkom. Of had ik dat al gezegd? Welkom. Hij gaat hier de hele dag af, die melder. Wij noemen dat muziek.
+- ROOIE RIA
+- Dertig jaar in het vak, jongen. Ik heb alles al gezien. En het viel elke keer tegen. Kom binnen, het tocht.
+- NUCHTERE NEL
+- Schoenen uit, ik heb net gedweild. De prijzen staan op de muur. Mijn verwachtingen ook. Die hangen lager.
+- DURE DORIEN
+- Ik ben duur omdat ik luister. Naar de radio. Jij mag er gewoon doorheen praten.
+- COFFEESHOP HET NATTE FILTER
+- Welkom. Mijn broer heeft er ook een, in Eindje. Of ben ik dat. Een van ons twee staat hier in elk geval.
+- Ik ben niet dronken. De straat is scheef.
+- Waar is mijn schoen? Waar is mijn voet?
+- Nog eentje. Dan ga ik naar huis. Welk huis?
+- Dat is mijn ex. Dat is ook mijn ex. Dat is een paal.
+- Ik heb een meter bier op. Ik ben nu twee meter tien.
+- Morgen begin ik een nieuw leven. Na de frikandel.
+- Ik hou van jou, man. Wie ben jij?
+- Ze zeiden dat ik genoeg had. Dat zei mijn vrouw ook. Van mij.
+- Zoek je gezelligheid? Ik ook. Al jaren.
+- Pinnen kan ook, schat.
+- Ik heb pauze. Die kost hetzelfde.
+- Loop door of betaal. Treuzelen is ook een tarief.
+- Je ziet er moe uit. Dat wordt vijf dollar extra.
+- Ik ben zevenenveertig en mijn knieën zijn zestig. Keuze genoeg.
+- Ik hield vroeger van mensen. Toen ging ik met ze werken.
+- TIK TIK TIK.
+- Niet op het glas ademen!
+- Kijken is gratis. Nog wel.
+- Doe die deur dicht, het tocht!
+- Heb jij niks te doen?
+- BEZET
+- NIET KLOPPEN
+- EVEN GEDULD
+- DE BUREN HEBBEN AL GEKLOPT
+- Shotje
+- Klein glas, groot probleem
+- Dat blauwe? Dat is blauw. Meer weet ik ook niet.
+- Niet proeven. Doorslikken. Proeven is voor mensen met een toekomst.
+- Hij zit in een vingerhoed. Dan telt hij niet. Dat is wetenschap.
+- Zes shotjes op een plankje
+- Voor zes personen. Of voor jou
+- De eerste drie herinner je je nog. De rest hoor je morgen van de politie.
+- Zes op een rij. Je zegt bij elke een naam. Bij de zesde huil je.
+- Shotjes-Sjef: "Alleen? Alle zes? Ik zal de familie bellen."
+- Brandend shotje
+- Eerst uitblazen. Eerst UITBLAZEN
+- Je hebt hem niet uitgeblazen. Shotjes-Sjef blaast jou uit.
+- Je hebt hem uitgeblazen. Iemand zingt lang zal hij leven. Niemand lacht.
+- Glas water
+- Het duurste wat we hebben. Je wordt er nuchterder van
+- Water? Daar gaan de glazen van stuk.
+- Hier. Zeg tegen niemand waar je het vandaan hebt.
+- Meter bier
+- Elf glazen op een plank. De plank moet terug. Jij niet
+- Elf glazen. Je hebt er twaalf op. Niemand weet hoe.
+- Tegel-Toos: "Een meter. Er zijn mannen die daar hun hele leven over liegen."
+- Je drinkt van links naar rechts. Halverwege is er geen links meer.
+- Halve meter bier
+- Voor als je morgen moet rijden
+- Een halve? Ben je ziek? Of ben je met je moeder?
+- De andere helft gooi ik weg. Dat wil ik dat je weet.
+- Pilsje
+- Eentje. Zeg je
+- Eentje, zegt hij. Ik zet er alvast tien klaar.
+- Proost. Op wie? Er is niemand.
+- Gehaktbal uit de vitrine
+- +25 HP, +2 vet. Hij ligt er al sinds de verbouwing
+- Tegel-Toos: "Die lag daar voor de sfeer. Jij bent de eerste."
+- Hij is koud vanbuiten en warm vanbinnen. Dat hoort niet.
+- Mixje uit een emmer
+- Vier rietjes. Je bent alleen
+- Er zit een pleister in. Hij is niet van jou.
+- Je drinkt een hele emmer leeg. De schoonmaker zoekt zijn emmer.
+- DJ Dovemansoren: "WAT? EMMER? NEE, IK HEET DENNIS."
+- Dansen
+- -3 vet. Niemand kijkt. Iedereen filmt
+- Je danst alsof er iemand kijkt. Er kijkt iemand. Hij belt een dokter.
+- Je doet een draai. Je knie doet er twee.
+- Je hebt de vloer voor jezelf. Dat was geen compliment.
+- Verzoeknummer
+- Hij luistert niet. Dat is de service
+- DJ Dovemansoren: "WAT? NEE, DIE HEB IK NET GEHAD. ZEVEN KEER."
+- Hij knikt. Hij knikt al de hele avond. Het is een aandoening.
+- Hij draait het. Achterstevoren. Je hoort je vader.
+- Voorgedraaid. Door wie weet ik niet meer. Hij was er lang mee bezig.
+- Deze is sterk. Een klant zit sinds dinsdag op het toilet. Hij zegt dat het een trein is.
+- Er zit cake in. En nog iets. Dat merk je op de fiets.
+- - je hebt er
+- Wazige Wim: "
+- " (Gebruiken: U of de GEBRUIK-knop.)
+- Kop koffie
+- +10 HP. Er zit echt koffie in. We schamen ons ervoor
+- Wazige Wim: "Koffie? In een coffeeshop? Wacht. Even de baas bellen. O. Dat ben ik."
+- Hij is sterk. Het lepeltje blijft staan. Het lepeltje is ook onder invloed.
+- Tosti
+- +25 HP, +1 vet. Hij is begonnen als broodje
+- Wazige Wim: "Ik heb hem aangezet. Weet je wat, ik zet hem nog een keer aan."
+- De kaas loopt weg. Wim loopt erachteraan. Hij komt niet terug.
+- Even buurten
+- Tien minuten. De jas mag aan blijven
+- Negen minuten heb je je schoenen gezocht. De tiende ook.
+- Gezellig. Voor een van ons twee.
+- De grote beurt
+- Met olie verversen. De APK zit er niet bij in
+- Alles nagekeken. Je uitlaat hangt los. Verder kun je de weg op.
+- Hij sloeg twee keer af. Dat heb je met die oude diesels.
+- Het volle pond
+- Drie kwartier, met koffie en een eerlijk oordeel
+- Een zes min. De koffie was voor mij.
+- Je riep mama. Ik heb ja gezegd, dan zijn we er sneller vanaf.
+- De vluggerd
+- Het afrekenen duurt langer
+- Was dat het? Ik had de eierwekker nog in mijn hand.
+- Je bent al klaar. Ik zat nog in het voorwoord.
+- Handwerk
+- Nel heeft er een diploma voor. Het hangt in de gang
+- Alsjeblieft. Een sjaal. Hij jeukt.
+- Rechts, averechts, klaar. Volgende keer doen we een muts.
+- Franse les
+- Dertig minuten. Eigen schrift meenemen
+- Je kent nu drie woorden. Eén daarvan is pardon.
+- Je uitspraak is slecht. Je inzet was ontroerend.
+- Kijken en zuchten
+- Kijken is gratis. Zuchten niet
+- Dat waren vier zuchten. En een boer. Die was van de zaak.
+- Met het licht uit
+- Dat is voor haar. Niet voor jou
+- Ik heb ondertussen de boodschappen gedaan. Je vond het heerlijk.
+- Ik was even weg. Ik hoorde dat je klaar was.
+- Alleen praten
+- Het duurste van de kaart. Dat is geen drukfout
+- Je hebt een uur over je vader gepraat. Doe de volgende keer alsjeblieft gewoon normaal.
+- Ik heb veel meegemaakt in deze kamer. Maar dit was vies.
+- HET KOTSEIND / GORDIJNPLEIN / NR 1, NR 2, NR 3

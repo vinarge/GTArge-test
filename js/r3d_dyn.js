@@ -376,7 +376,7 @@
   /* wie een helm op heeft (scooter) krijgt een tweede uiterlijk met helm */
   const helmCache = new WeakMap(); const metHelm = (look) => { let l = helmCache.get(look); if (!l) { l = Object.assign({}, look, { acc: (look.acc || []).filter((a) => ['cap', 'strawhat', 'icehat', 'paperhat'].indexOf(a) < 0).concat(look.helm === 'open' ? 'helmopen' : 'helm') }); if (l.style === 'hood') { l.style = 'short'; l.hoodie = true; } helmCache.set(look, l); } return l; };
   const cl1 = (x) => Math.max(-0.2, Math.min(0.2, x));
-  const RIJDER = { skin: '#d8a880', hair: '#2a1c14', style: 'short', shirt: '#2a2a40', pants: '#2a3a58', shoes: '#16161a', long: true };
+  const RIJDER = R.RIJDER = { skin: '#d8a880', hair: '#2a1c14', style: 'short', shirt: '#2a2a40', pants: '#2a3a58', shoes: '#16161a', long: true };
   let plKey = '', plLook = null;
   function playerLook() {
     const f = S.stats.fat, k = S.outfit + '|' + S.hood + '|' + S.hairStyle + '|' + (S.ketting === 2) + '|' + S.hairCol + '|' + (f < 35 ? 0 : f < 65 ? 1 : 2) + '|' + (S.sprayTop || '') + '|' + (S.sprayPants || '');
@@ -433,7 +433,7 @@
       { const doel = R.small ? (R.camMode === 'schuin' ? 36000 : 52000)  : 80000, q = beeldNr % 8 ? 0.7 : solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
       const ey = R.camera().position, lodP = (x, z) => { if (!tpv) return (R.camMode === 'schuin' ? 0.66 : 0.58) * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 60 ? 0.95 : a < 120 ? 0.62 : 0.45) * PLOD; };
       const lodC = (x, z) => { if (!tpv) return 0.72 * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 110 ? 1 : a < 200 ? 0.7 : 0.5) * PLOD; };
-      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !c.siren && !(c.fire > 0)) return 40; return tpv && a < 90 ? 1 : (tpv ? (a < 170 ? 2 : 4) : 2) + traag; };
+      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !(c.schok > 0) && !(c.losT > S.time - 1.5) && !c.siren && !(c.fire > 0)) return 40; return tpv && a < 90 ? 1 : (tpv ? (a < 170 ? 2 : 4) : 2) + traag; };
       const omP = (e) => { if (e.hitT > 0) return 1; const a = Math.hypot(e.x - ey.x, e.y - ey.z); return tpv && a < 75 ? 1 : (tpv ? (a < 140 ? 2 : 4) : e.atkT > 0 ? 1 : 2) + traag; };
       const pl = S.p, drawnPlayer = pl && !pl.car;
       R.pickEntities = []; // voor debug
@@ -468,6 +468,7 @@ const ZP = R.zitplek[c.type];
             if (c.star === 'hennie' || c.hasGrijper) {   // eigen klokje per ronde van 5,2 s; tijdens het rijden houdt hij het blikje gewoon vast
               const D = 5.2; let u = c._grijp == null ? 0 : c._grijp; if (!(Math.abs(c.sp) > 5 && u >= 0.4 && u < 0.6)) u += dt / D; c._grijp = u % 1; so.gun = 'grijper'; so.grijp = c._grijp; so.grijpD = D;
             }
+            if (ZP.fiets) { c._trap = ((c._trap || 0) - (Math.abs(c.sp) > 3 ? c.sp * dt * 0.16 : 0)) % (2 * PI); so.trap = c._trap; so.y = o.y + ZP.y - 2.6; so.lean = 0.02; so.rol = (v0.roll || 0) * 3 + Math.sin(S.time * 34) * 0.16 * (c.schok || 0); }
             c._zw = Math.max(0, Math.min(1, (c._zw || 0) + (wv ? dt : -dt) * 4)); if (c._zw > 0) so.wave = c._zw;   // arm gaat vloeiend omhoog en weer terug naar het stuur
             if (c.driver === 'player' && S.p.atkT > 0) so.angry = 1;
             if (c.bark && c.bark.t > 0) so.praat = 1;
@@ -493,7 +494,8 @@ const ZP = R.zitplek[c.type];
         }
         if (c.wreck) fxB.sprite(c.x, gy + 8, c.y, 18, 18, FUV('glow'), [1, 0.5, 0.15], 0.45 + 0.25 * Math.sin(S.time * 14));
         if (c.type === 'droom' && !c.wreck) { const ts = S.time * 1.6; fxB.sprite(c.x, gy + 9, c.y, 34, 34, FUV('glow'), [0.8 + 0.2 * Math.sin(ts), 0.55 + 0.35 * Math.sin(ts + 2.1), 0.9 + 0.1 * Math.sin(ts + 4.2)], 0.3 + 0.12 * Math.sin(S.time * 3)); }
-        if (night > 0.15 && !c.wreck && (c.driver === 'player' || c.driver === 'ai' || c.driver === 'cop')) {
+        if (night > 0.15 && !c.wreck && TY.fiets && c.driver) { fxB.flat(c.x + Math.cos(c.ang) * 16, gy + 0.3, c.y + Math.sin(c.ang) * 16, c.ang, 22, 12, FUV('glow'), [1, 0.95, 0.65], Math.min(0.5, night * 0.6)); }
+        else if (night > 0.15 && !c.wreck && (c.driver === 'player' || c.driver === 'ai' || c.driver === 'cop')) {
           const cs = Math.cos(c.ang), sn = Math.sin(c.ang), L = TY.l, a = Math.min(0.7, night * 0.95);
           fxB.flat(c.x + cs * (L / 2 + 17), gy + 0.3, c.y + sn * (L / 2 + 17), c.ang, 46, 30, FUV('glow'), [1, 0.95, 0.65], a);
           fxB.sprite(c.x + cs * (L / 2 + 1) - sn * 3.5, gy + 4, c.y + sn * (L / 2 + 1) + cs * 3.5, 9, 9, FUV('glow'), [1, 0.95, 0.7], a);
@@ -514,7 +516,7 @@ const ZP = R.zitplek[c.type];
         const o = { x: e.x, y: r.gy, z: e.y, ang: r.ang, swing: r.sw, flash: hurtBlink, dead: 0, gun: null, arms: null, angry: 0, scared: 0 };
         if (e.dead || (isP && S.state === 'over' && e.hp <= 0)) { e._fall = Math.min(1, (e._fall || 0) + dt * 5); o.dead = e._fall; }   // KO: de held ligt op de grond tijdens het KO-scherm
         else {
-          const vCrab = !isP && e.crab; if (e.sleeping || vCrab || e.towBy) e._fall = Math.min(1, (e._fall || 0) + dt * (vCrab ? 5 : 3)); else if (e._fall > 0) e._fall = Math.max(0, e._fall - dt * 3);
+          const vCrab = !isP && e.crab; if (e.sleeping || vCrab || e.towBy || e.valT > S.time) e._fall = Math.min(1, (e._fall || 0) + dt * (vCrab ? 5 : 3)); else if (e._fall > 0) e._fall = Math.max(0, e._fall - dt * 3);
           if (e._fall > 0) o.dead = e._fall;
           if (vCrab) { const f = e._fall || 0, w = Math.sin(S.time * 22) * 0.2; o.legs = [-1.2 * f, -1.2 * f]; o.legK = 1.2 * f; o.legSq = 1 - 0.7 * f; o.arms = { r: 2.9 + w * f, l: 2.9 - w * f }; }   // slachtoffer van de Boston crab: plat op de buik, benen gekruist en omhoog gevouwen, armen voor zich, tikt af
           if (isP) {
@@ -569,7 +571,8 @@ const ZP = R.zitplek[c.type];
             else if (e.state !== 'sit') o.arms = { r: 0.35, l: 0.5 };
           }
         }
-        if (!isP && q.vast && !e.dead && !e.sleeping && (e.state === 'walk' || e.state === 'idle') && !(e.atkT > 0) && !(e.hitT > 0) && !e.towBy && !e.earBy) o.vast = q.vast;   // boeken of laptop in de armen
+        if (e.raam) o.y += 1.5; if (e.raam && (e.raam === 1 || !q.vast)) { const z = e.zwaai || 0, w = Math.sin(S.time * 7 + e.id); o.arms = { r: 0.25 + z * (2.1 + w * 0.3), l: 0.55 + 0.05 * Math.sin(S.time * 1.3 + e.id) }; o.lean = 0.03 * Math.sin(S.time * 0.9 + e.id); }
+        if (!isP && q.vast && !e.dead && !e.sleeping && (e.raam || e.state === 'walk' || e.state === 'idle') && !(e.atkT > 0) && !(e.hitT > 0) && !e.towBy && !e.earBy) o.vast = q.vast;   // boeken of laptop in de armen
         if (!isP && e.kickT > 0 && !e.dead) {   // schop onder de kont: vooroverbuigen, armen in de lucht, even omhoog gehipt, strompelende benen
           const k = Math.min(1, e.kickT / 0.6), w = Math.sin(S.time * 30 + e.id) * 0.3;
           o.gun = null; o.sm = 0; o.sit = 0; o.lean = -0.5 * Math.min(1, k * 1.8); o.arms = { r: 2.5 + w, l: 2.3 - w };
@@ -588,6 +591,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
         if (isP) { heroD.k = R.small && !tpv && R.camMode !== 'schuin' ? 0.72 : 1; person(heroD, q, o); heroD.k = 1; } else inVak(e, o.x, o.y, o.z, o.ang, 26, omP(e), (d) => { d.k = lodP(e.x, e.y); person(d, q, o); d.k = 1; });
       };
       for (const e of S.peds) { if (!inV(e.x, e.y)) continue; drawPed(e, e.look, false, e.hitT > 0 && Math.floor(e.hitT * 40) % 2); }
+      if (M.ramen) for (const e of M.ramen) if (inV(e.x, e.y) && Math.hypot(e.x - (S.p.car || S.p).x, e.y - (S.p.car || S.p).y) < 210) drawPed(e, e.look, false, false);   // [NIEUW] achter het glas op het Gordijnplein
       if (drawnPlayer) { const look = playerLook(); drawPed(pl, look, true, pl.hurtT > 0 && Math.floor(pl.hurtT * 30) % 2); }
       /* missie-geefpersoon + pijl */
       const gv = GT.missions.giver();
@@ -701,7 +705,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       const cam = R.camera().position, sz0 = R.size(), bezet = [], L = [], TT = GT.TL, vol = (x, z) => { if (M.hit) return M.hit(x, z, true); const a = Math.floor(x / T), b = Math.floor(z / T); return a >= 0 && b >= 0 && a < M.w && b < M.h && M.solid[b * M.w + a] === 1 && M.tiles[b * M.w + a] !== TT.WATER; };
       const zicht = (x, y, z) => { const dx = cam.x - x, dy = cam.y - y, dz = cam.z - z, l = Math.hypot(dx, dz), n = Math.ceil(l / 5); for (let i = 1; i < n; i++) { const t = i / n, h = y + dy * t; if (h > 30) break; if (vol(x + dx * t, z + dz * t) && i > 1) return false; } return true; };
       const zet = (k, x, y, z, str, col, al, ver) => { const d = Math.hypot(x - cam.x, z - cam.z); if (R.camTP && d > ver) return; const p = R.project(x, y, z); if (p[2] > 1 || p[0] < -20 || p[0] > sz0.w + 20 || p[1] < 0 || p[1] > sz0.h + 20) return; if (!zicht(x, y, z)) return; L.push({ k, x: p[0], y: p[1], str, col, al, d }); };
-      for (const e of S.peds.concat(S.p && !S.p.car ? [S.p] : [])) if (e.bark && !e.dead) zet('b', e.x, gh(M, e.x, e.y) + 18, e.y, e.bark.text, null, 1, 230);
+      for (const e of S.peds.concat(S.p && !S.p.car ? [S.p] : [], M.ramen || [])) if (e.bark && !e.dead) zet('b', e.x, gh(M, e.x, e.y) + 18, e.y, e.bark.text, null, 1, 230);
       for (const c of S.cars) if (c.bark && !c.wreck) zet('b', c.x, gh(M, c.x, c.y) + 20, c.y, c.bark.text, null, 1, 230);   // tekstballon bij de bestuurder van een scooter/scootmobiel (bekende gezichten)
       for (const f of S.floats) zet('f', f.x, gh(M, f.x, f.y) + (f.h || 0), f.y, f.text, f.col, GT.clamp(1.4 - f.t, 0, 1), 200);
       L.sort((a, b) => a.d - b.d);
