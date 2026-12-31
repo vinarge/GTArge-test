@@ -1225,6 +1225,7 @@
   function startCrab(v) {
     const p = S.p, dx = v.x - p.x, dy = v.y - p.y, ang = Math.atan2(dy, dx) + GT.ligPlek(v.x, v.y, Math.atan2(dy, dx)), fx = Math.cos(ang), fy = Math.sin(ang);
     const cr = { v, t: 0, dur: 2.7, nt: 0.5, fx, fy, ang, hp0: p.hp, n: 0 };
+    v.kickT = 0; v.atkT = 0; v.stunT = 0;   // de schop van vlak ervoor is voorbij: anders bleef hij de hele klem voorovergebogen en tilde dat hem de lucht in
     p.crab = cr; v.crab = cr; p.fx = fx; p.fy = fy; p.dir = dirOf(fx, fy); p.atkT = 0; p.cd = 99;
     A.impact('kick', v); GT.puff(v.x, v.y - 8, '#ffe060', 6, 60, 0.35, 1);
     if (v.kind === 'cop' || v.kind === 'me') GT.crime('copassault', v.x, v.y, v); else if (!v.hostile) GT.crime('assault', v.x, v.y, v);

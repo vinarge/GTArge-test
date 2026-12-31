@@ -590,7 +590,7 @@ const ZP = R.zitplek[c.type];
         }
         if (e.raam) o.y += 1.5; if (e.raam && (e.raam === 1 || !q.vast)) { const z = e.zwaai || 0, w = Math.sin(S.time * 7 + e.id); o.arms = { r: 0.25 + z * (2.1 + w * 0.3), l: 0.55 + 0.05 * Math.sin(S.time * 1.3 + e.id) }; o.lean = 0.03 * Math.sin(S.time * 0.9 + e.id); }
         if (!isP && q.vast && !e.dead && !e.sleeping && (e.raam || e.state === 'walk' || e.state === 'idle') && !(e.atkT > 0) && !(e.hitT > 0) && !e.towBy && !e.earBy) o.vast = q.vast;   // boeken of laptop in de armen
-        if (!isP && e.kickT > 0 && !e.dead) {   // schop onder de kont: vooroverbuigen, armen in de lucht, even omhoog gehipt, strompelende benen
+        if (!isP && e.kickT > 0 && !e.dead && !e.crab) {   // schop onder de kont: vooroverbuigen, armen in de lucht, even omhoog gehipt, strompelende benen
           const k = Math.min(1, e.kickT / 0.6), w = Math.sin(S.time * 30 + e.id) * 0.3;
           o.gun = null; o.sm = 0; o.pils = null; o.sit = 0; o.lean = -0.5 * Math.min(1, k * 1.8); o.arms = { r: 2.5 + w, l: 2.3 - w };
           o.legs = [0.55 * k, -0.75 * k]; o.y += Math.sin(Math.min(1, (1 - k) * 2.2) * PI) * 1.4; o.scared = 1;

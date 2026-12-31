@@ -24,7 +24,7 @@
 
   /* ---------- tafel (alles in tafelmaten; het scherm wordt er één keer op geschaald) ---------- */
   const VW = 1240, VH = 700, X0 = 110, Y0 = 158, TW = 900, TH = 450, X1 = X0 + TW, Y1 = Y0 + TH, R = 13.5, MAXV = 1650, H = 1 / 360;
-  const GAT = [[X0 - 9, Y0 - 9, 27], [X0 + TW / 2, Y0 - 17, 23], [X1 + 9, Y0 - 9, 27], [X0 - 9, Y1 + 9, 27], [X0 + TW / 2, Y1 + 17, 23], [X1 + 9, Y1 + 9, 27]], HK = 27, MD = 25;   // gaten; HK/MD = halve opening in de band
+  const GAT = [[X0 - 9, Y0 - 9, 27], [X0 + TW / 2, Y0 - 17, 23], [X1 + 9, Y0 - 9, 27], [X0 - 9, Y1 + 9, 27], [X0 + TW / 2, Y1 + 17, 23], [X1 + 9, Y1 + 9, 27]], HK = 32, MD = 28;   // gaten; HK/MD = halve opening in de band
   const HOEK = [[X0 + HK, Y0], [X0 + TW / 2 - MD, Y0], [X0 + TW / 2 + MD, Y0], [X1 - HK, Y0], [X0 + HK, Y1], [X0 + TW / 2 - MD, Y1], [X0 + TW / 2 + MD, Y1], [X1 - HK, Y1], [X0, Y0 + HK], [X0, Y1 - HK], [X1, Y0 + HK], [X1, Y1 - HK]];
   const KLEUR = ['#fbf6e6', '#f2b51d', '#2a5fd0', '#d8281e', '#6a3ab0', '#f07a1a', '#1f8a4a', '#8a2430', '#1c1822'], kl = (n) => KLEUR[n > 8 ? n - 8 : n], half = (n) => n > 8;
   const INKT = '#1c1424', PLEK = [[X0 + TW * 0.37, Y0 + 66], [X0 + TW * 0.63, Y1 - 60]], GR = 20;   // de twee vaasjes
@@ -69,8 +69,9 @@
       if (b.x < X0 - 45 || b.x > X1 + 45 || b.y < Y0 - 45 || b.y > Y1 + 45) { b.uit = true; b.vx = b.vy = 0; if (e) e.gat(b, GAT.slice().sort((p, q) => hyp(b.x - p[0], b.y - p[1]) - hyp(b.x - q[0], b.y - q[1]))[0]); continue; }
       for (const g of G.glas) if (g.ok) { const k = vast(b, g.x, g.y, R + GR, 0.55); if (k && e) e.glas(g, k, b); }
     }
-    for (let i = 0; i < L.length; i++) { const b = L[i]; if (b.uit) continue; for (let j = i + 1; j < L.length; j++) { const c = L[j]; if (c.uit || (b.vx === 0 && b.vy === 0 && c.vx === 0 && c.vy === 0)) continue; const dx = c.x - b.x, dy = c.y - b.y; if (Math.abs(dx) >= 2 * R || Math.abs(dy) >= 2 * R) continue; const d = hyp(dx, dy); if (d >= 2 * R || d === 0) continue;
-      const nx = dx / d, ny = dy / d, over = (2 * R - d) / 2; b.x -= nx * over; b.y -= ny * over; c.x += nx * over; c.y += ny * over; const vn = (b.vx - c.vx) * nx + (b.vy - c.vy) * ny; if (vn <= 0) continue; const p = vn * 0.975; b.vx -= p * nx; b.vy -= p * ny; c.vx += p * nx; c.vy += p * ny; leeft = true; if (e) e.tik(b, c, vn); } }
+    for (let i = 0; i < L.length; i++) { const b = L[i]; if (b.uit) continue; for (let j = i + 1; j < L.length; j++) { const c = L[j]; if (c.uit || (b.vx === 0 && b.vy === 0 && c.vx === 0 && c.vy === 0)) continue; let dx = c.x - b.x, dy = c.y - b.y; if (Math.abs(dx) >= 2 * R || Math.abs(dy) >= 2 * R) continue; let d = hyp(dx, dy); if (d >= 2 * R || d === 0) continue;
+      { const wx = c.vx - b.vx, wy = c.vy - b.vy, A2 = wx * wx + wy * wy, B2 = dx * wx + dy * wy; if (B2 < 0 && A2 > 1) { const u = Math.max(0, Math.min(H * 1.5, (Math.sqrt(Math.max(0, B2 * B2 - A2 * (d * d - 4 * R * R))) + B2) / A2)); b.x -= b.vx * u; b.y -= b.vy * u; c.x -= c.vx * u; c.y -= c.vy * u; dx = c.x - b.x; dy = c.y - b.y; d = hyp(dx, dy) || 1; } }   // terug naar het echte raakpunt: dan klopt de hulplijn ook bij harde stoten
+      const nx = dx / d, ny = dy / d, over = Math.max(0, 2 * R - d) / 2; b.x -= nx * over; b.y -= ny * over; c.x += nx * over; c.y += ny * over; const vn = (b.vx - c.vx) * nx + (b.vy - c.vy) * ny; if (vn <= 0) continue; const p = vn * 0.975; b.vx -= p * nx; b.vy -= p * ny; c.vx += p * nx; c.vy += p * ny; leeft = true; if (e) e.tik(b, c, vn); } }
     return leeft;
   }
   function vast(b, x, y, r, k) { const dx = b.x - x, dy = b.y - y, d = hyp(dx, dy); if (d >= r || d === 0) return 0; const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny; b.x = x + nx * r; b.y = y + ny * r; if (vn >= 0) return 0; b.vx -= (1 + k) * vn * nx; b.vy -= (1 + k) * vn * ny; return -vn; }
@@ -93,26 +94,29 @@
   function kies(x, y, wie) {   // beste stoot vanaf hier
     let best = null; const L = G.L, w = L[0];
     for (const b of L) if (!b.uit && mag(b, wie)) for (const g of GAT) {
-      const mx = cl(g[0], X0 + 8, X1 - 8), my = cl(g[1], Y0 + 4, Y1 - 4), d = hyp(mx - b.x, my - b.y), ux = (mx - b.x) / d, uy = (my - b.y) / d, sx = b.x - ux * 2 * R, sy = b.y - uy * 2 * R, e = hyp(sx - x, sy - y) || 1, cos = ((sx - x) * ux + (sy - y) * uy) / e;
-      if (cos < 0.3 || sx < X0 + R || sx > X1 - R || sy < Y0 + R || sy > Y1 - R) continue; const mid = g[1] < Y0 - 12 || g[1] > Y1 + 12; if (mid && Math.abs(uy) < 0.55) continue;
+      const mid = g[1] < Y0 - 12 || g[1] > Y1 + 12, mx = mid ? g[0] : cl(g[0], X0 + HK / 2, X1 - HK / 2), my = mid ? cl(g[1], Y0, Y1) : cl(g[1], Y0 + HK / 2, Y1 - HK / 2), d = hyp(mx - b.x, my - b.y), ux = (mx - b.x) / d, uy = (my - b.y) / d, sx = b.x - ux * 2 * R, sy = b.y - uy * 2 * R, e = hyp(sx - x, sy - y) || 1, cos = ((sx - x) * ux + (sy - y) * uy) / e;
+      if (cos < 0.3 || sx < X0 + R || sx > X1 - R || sy < Y0 + R || sy > Y1 - R) continue; if (mid && Math.abs(uy) < 0.6) continue;
       if (!baan(L, b.x, b.y, mx, my, 0, [b, w]) || !baan(L, x, y, sx, sy, 0, [b, w])) continue; const s = cos * cos * 900 / (180 + d) * 600 / (260 + e);
-      if (!best || s > best.s) best = { s, a: Math.atan2(sy - y, sx - x), k: cl(Math.sqrt(2 * 260 * (d / 0.8 + 60) / (cos * cos) + 2 * 260 * e) / MAXV * 1.12, 0.2, 0.92) };
+      const nat = G.plas.some((q) => langs(x, y, sx, sy, q) || langs(b.x, b.y, mx, my, q)) ? 1.22 : 1, tol = (mid ? 13 * Math.abs(uy) : 9) / d * 2 * R * cos / e;   // tol = hoeveel hij ernaast mag richten
+      if (!best || s > best.s) best = { s, tol, a: Math.atan2(sy - y, sx - x), k: cl(Math.pow((Math.sqrt(2 * 300 * (d + 110) / (cos * cos) + 2 * 300 * e) * 1.08 * nat - 40) / MAXV, 0.8), 0.2, 0.95) };
     }
     return best;
   }
-  function krijnDenkt() {
+  const langs = (x, y, tx, ty, q) => { const d = hyp(tx - x, ty - y) || 1, p = cl(((q.x - x) * (tx - x) + (q.y - y) * (ty - y)) / d, 0, d); return hyp(x + (tx - x) * p / d - q.x, y + (ty - y) * p / d - q.y) < q.r; };
+  const VAST = 0.0085;   // hoe vast zijn hand is: simpele ballen gaan er bijna altijd in, bij lange en schuine is hij twee keer zo onrustig (hoger = makkelijker te verslaan)
+  function denkt(wie, hand) {
     const w = G.L[0];
-    if (G.hand) { let b = null; for (let i = 0; i < 60; i++) { const x = X0 + 30 + Math.random() * (TW - 60), y = Y0 + 30 + Math.random() * (TH - 60); if (!vrij(G.L, x, y, w)) continue; const k = kies(x, y, 1); if (!b || (k && (!b.k || k.s > b.k.s))) b = { x, y, k }; } if (b) { w.x = b.x; w.y = b.y; } G.hand = false; }
-    let k = kies(w.x, w.y, 1);
-    if (!k) { const M = []; for (let i = 0; i < 180; i++) { const a = i / 180 * 2 * PI, s = straal(G.L, w.x, w.y, a, w); if (s.wat && s.wat.n != null && mag(s.wat, 1)) M.push(a); } k = { a: M.length ? pick(M) : Math.random() * 2 * PI, k: 0.45 + Math.random() * 0.25 }; }
-    const g = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; G.richt = k.a + g * 0.034; G.kracht = cl(k.k * (0.94 + Math.random() * 0.14), 0.15, 1);
+    if (G.hand) { let b = null; for (let i = 0; i < 60; i++) { const x = X0 + 30 + Math.random() * (TW - 60), y = Y0 + 30 + Math.random() * (TH - 60); if (!vrij(G.L, x, y, w)) continue; const k = kies(x, y, wie); if (!b || (k && (!b.k || k.s > b.k.s))) b = { x, y, k }; } if (b) { w.x = b.x; w.y = b.y; } G.hand = false; }
+    let k = kies(w.x, w.y, wie);
+    if (!k) { const M = []; for (let i = 0; i < 180; i++) { const a = i / 180 * 2 * PI, s = straal(G.L, w.x, w.y, a, w); if (s.wat && s.wat.n != null && mag(s.wat, wie)) M.push(a); } k = { a: M.length ? pick(M) : Math.random() * 2 * PI, k: 0.45 + Math.random() * 0.25 }; }
+    const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2; G.tol = k.tol || 0; G.richt = k.a + g * hand * (G.tol > 0.012 || wie === 0 ? 1 : 2); G.kracht = cl(k.k * (0.94 + Math.random() * 0.14), 0.15, 1);
   }
 
   /* ---------- verloop van het potje ---------- */
   const zeg = (L, wie) => { G.tekst = pick(L); G.wie = wie || 'krijn'; };
   function begin(kort) {
     const inzet = kort ? 10 : 25, om = S.money >= inzet ? inzet : 0; if (om) { S.money -= om; A.sfx('cash'); }
-    G = { kort, om, L: null, glas: PLEK.map((p) => ({ x: p[0], y: p[1], ok: true })), plas: [], beurt: 0, groep: [null, null], fase: 'richt', hand: false, richt: 0, kracht: 0, t: 0, breek: true, tekst: '', wie: 'krijn', scherm: [], pot: [], eerste: null, wissel: 0 };
+    G = { kort, om, L: null, glas: PLEK.map((p) => ({ x: p[0], y: p[1], ok: true })), plas: [], vallen: [], beurt: 0, groep: [null, null], fase: 'richt', hand: false, richt: 0, kracht: 0, t: 0, breek: true, tekst: '', wie: 'krijn', scherm: [], pot: [], eerste: null, wissel: 0 };
     G.L = rek(kort); zeg(TX.start); menu(false); hint();
   }
   function stoot() {
@@ -123,9 +127,8 @@
     band(v) { tik(700, 0.09, v / 2600, 'band'); },
     tik(b, c, v) { tik(1500 + Math.random() * 180, 0.045, v / 1500); if (G.eerste == null && (b.n === 0 || c.n === 0)) G.eerste = b.n === 0 ? c : b; },
     glas(g, v, b) {
-      tik(3100, 0.16, Math.min(0.4, v / 900)); g.wie = b; g.tril = 0.4; if (v < 420) return; g.ok = false; const u = hyp(b.vx, b.vy) || 1; g.val = [-b.vx / u, -b.vy / u]; G.omver = (G.omver || 0) + 1;
-      A.sfx('clank'); G.plas.push({ x: cl(g.x + g.val[0] * 30, X0 + 50, X1 - 50), y: cl(g.y + g.val[1] * 26, Y0 + 40, Y1 - 40), r: 6, R: 50, z: Math.random() * 9 });
-    },
+      tik(3100, 0.16, Math.min(0.4, v / 900)); g.wie = b; g.tril = 0.4; if (v < 420) return; g.ok = false; const u = hyp(b.vx, b.vy) || 1; const vx = -b.vx / u, vy = -b.vy / u, h = (vx < 0 ? -1 : 1) * cl(Math.abs(Math.atan2(vx, -vy)), 1.15, 2); G.vallen.push({ x: g.x, y: g.y, h, t: 0, op: false }); G.omver = (G.omver || 0) + 1;
+      A.sfx('clank');    },
   };
   function klaar() {   // alles ligt stil: wie mag er nu, en is het afgelopen?
     const ik = G.beurt, L = G.L, w = L[0], pot = G.pot.filter((b) => b.n), acht = G.pot.some((b) => b.n === 8), g0 = G.groep[ik], had = G.breek; G.breek = false; let fout = w.uit;
@@ -141,8 +144,6 @@
     if (!G.bierT && !G.net) { if (fout) zeg(ik === 0 ? TX.foutJij : TX.foutKrijn); else if (door) zeg(ik === 0 ? TX.potJij : TX.potKrijn); else if (!had && Math.random() < 0.7) zeg(ik === 0 ? TX.mis : TX.misKrijn); }
     if (!G.bierT && !fout && door && G.groep[ik] && !rest(L, G.groep[ik])) zeg(ik === 0 ? TX.acht : TX.achtKrijn);
     G.bierT = G.net = false; if (!door) G.beurt = 1 - ik; G.hand = fout; G.fase = 'richt'; G.kracht = 0; G.t = 0; G.wissel = 1; G.klaarT = false;
-    for (const q of G.plas) q.R *= 0.72; G.plas = G.plas.filter((q) => q.R > 16);
-    for (let i = 0; i < 2; i++) { const q = G.glas[i]; if (q.ok) continue; const z = [0, 40, -40, 80, -80, 120, -120, 170, -170].map((d) => PLEK[i][0] + d).find((x) => !L.some((b) => !b.uit && hyp(b.x - x, b.y - PLEK[i][1]) < R + GR + 3)); if (z) G.glas[i] = { x: z, y: PLEK[i][1], ok: true, in: 0 }; }   // er staan er altijd weer twee
     if (G.beurt === 0) { const s = L.filter((b) => !b.uit && mag(b, 0)).sort((a, b) => hyp(a.x - w.x, a.y - w.y) - hyp(b.x - w.x, b.y - w.y))[0]; if (s) G.richt = Math.atan2(s.y - w.y, s.x - w.x); } hint();
   }
   function einde(gewonnen, zwart) {
@@ -219,10 +220,15 @@
     return (b.beeld = k);
   }
   function tekenBal(c, b, x, y, s, plat) { const k = b.beeld || balBeeld(b), q = 2 * R * (s || 1) * k.width / (2 * R * U); if (!plat) { c.fillStyle = 'rgba(14,40,36,.45)'; cirk(c, x + 5, y + 7, R * (s || 1)); c.fill(); } c.drawImage(k, x - q / 2, y - q / 2, q, q); c.lineWidth = 2.6; c.strokeStyle = INKT; cirk(c, x, y, R * (s || 1)); c.stroke(); }
+  /* omgegooid vaasje: kantelt, stuitert na, loopt leeg en wordt dan van tafel gepakt */
+  function valGlas(c, g) {
+    const a = g.t < 0.32 ? Math.pow(g.t / 0.32, 2) : 1 - 0.13 * Math.abs(Math.sin((g.t - 0.32) * 13)) * Math.exp(-(g.t - 0.32) * 6), weg = cl((g.t - 1.7) / 0.35, 0, 1);
+    c.save(); c.globalAlpha = 1 - weg; c.translate(g.x, g.y - weg * 46); c.rotate(g.h * a); glas(c, { x: 0, y: 0, vol: 1 - cl((g.t - 0.2) / 0.55, 0, 1), plat: a }); c.restore();
+  }
   function glas(c, g) {   // vaasje, iets schuin van boven gezien
-    const s = 1 + (g.in != null && g.in < 1 ? (1 - g.in) * 0.7 : 0), w = g.tril > 0 ? Math.sin(g.tril * 70) * g.tril * 7 : 0; c.save(); c.translate(g.x, g.y); if (g.in != null && g.in < 1) c.globalAlpha = g.in; c.fillStyle = 'rgba(14,40,36,.45)'; c.beginPath(); c.ellipse(13, 9, 27, 18, 0.35, 0, 2 * PI); c.fill(); c.scale(s, s); c.lineWidth = 3.4; c.strokeStyle = INKT;
-    c.fillStyle = '#d9ecec'; c.beginPath(); c.ellipse(0, 6, 15, 12, 0, 0, 2 * PI); c.fill(); c.stroke(); c.fillStyle = '#f0a01c'; c.beginPath(); c.moveTo(-15, 5); c.lineTo(-GR + w, -26); c.lineTo(GR + w, -26); c.lineTo(15, 5); c.quadraticCurveTo(0, 16, -15, 5); c.fill(); c.stroke(); c.fillStyle = '#ffc94a'; c.beginPath(); c.moveTo(-11, 5); c.lineTo(-15 + w, -20); c.lineTo(-7 + w, -20); c.lineTo(-5, 8); c.fill();
-    c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(w, -28, GR, 14, 0, 0, 2 * PI); c.fill(); c.stroke(); c.fillStyle = '#e8dcc0'; for (const p of [[-7, -30, 3], [5, -26, 4], [1, -34, 2.4]]) { cirk(c, p[0] + w, p[1], p[2]); c.fill(); } c.restore();
+    const s = 1 + (g.in != null && g.in < 1 ? (1 - g.in) * 0.7 : 0), w = g.tril > 0 ? Math.sin(g.tril * 70) * g.tril * 7 : 0; c.save(); c.translate(g.x, g.y); if (g.in != null && g.in < 1) c.globalAlpha = g.in; const vol = g.vol == null ? 1 : g.vol, al = c.globalAlpha; if (!g.plat) { c.fillStyle = 'rgba(14,40,36,.45)'; c.beginPath(); c.ellipse(13, 9, 27, 18, 0.35, 0, 2 * PI); c.fill(); } c.scale(s, s); c.lineWidth = 3.4; c.strokeStyle = INKT;
+    c.fillStyle = '#d9ecec'; c.beginPath(); c.ellipse(0, 6, 15, 12, 0, 0, 2 * PI); c.fill(); c.stroke(); c.fillStyle = '#d9ecec'; c.beginPath(); c.moveTo(-15, 5); c.lineTo(-GR + w, -26); c.lineTo(GR + w, -26); c.lineTo(15, 5); c.quadraticCurveTo(0, 16, -15, 5); c.fill(); c.globalAlpha = al * vol; c.fillStyle = '#f0a01c'; c.fill(); c.globalAlpha = al; c.stroke(); c.fillStyle = vol > 0.5 ? '#ffc94a' : '#fff'; c.beginPath(); c.moveTo(-11, 5); c.lineTo(-15 + w, -20); c.lineTo(-7 + w, -20); c.lineTo(-5, 8); c.fill();
+    c.fillStyle = '#b9d2d4'; c.beginPath(); c.ellipse(w, -28, GR, 14, 0, 0, 2 * PI); c.fill(); c.globalAlpha = al * vol; c.fillStyle = '#fffaf0'; c.fill(); c.globalAlpha = al; c.stroke(); c.globalAlpha = al * vol; c.fillStyle = '#e8dcc0'; for (const p of [[-7, -30, 3], [5, -26, 4], [1, -34, 2.4]]) { cirk(c, p[0] + w, p[1], p[2]); c.fill(); } c.restore();
   }
   function plas(c, q) { c.fillStyle = 'rgba(246,184,50,.88)'; c.beginPath(); for (let i = 0; i <= 26; i++) { const a = i / 26 * 2 * PI, r = q.r * (1 + 0.13 * Math.sin(a * 3 + q.z) + 0.07 * Math.sin(a * 5 + q.z * 2)); c.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * 0.8); } c.fill(); c.fillStyle = 'rgba(255,250,235,.75)'; for (let i = 0; i < 5; i++) { const a = q.z + i * 1.3; cirk(c, q.x + Math.cos(a) * q.r * 0.6, q.y + Math.sin(a) * q.r * 0.45, 2 + (i % 3) * 1.4); c.fill(); } }
   function keu(c, w, a, trek) {
@@ -247,6 +253,7 @@
         if (jou) { c.lineWidth = 2.6; cirk(c, s.x, s.y, R); c.stroke(); if (s.wat && s.wat.n != null) { const d = hyp(s.wat.x - s.x, s.wat.y - s.y) || 1, nx = (s.wat.x - s.x) / d, ny = (s.wat.y - s.y) / d, goed = mag(s.wat, 0), cs = Math.cos(G.richt) * nx + Math.sin(G.richt) * ny; c.strokeStyle = goed ? '#ffe13c' : '#ff5a4a'; c.lineWidth = 4; c.beginPath(); c.moveTo(s.wat.x + nx * R, s.wat.y + ny * R); c.lineTo(s.wat.x + nx * (R + 22 + 70 * cs), s.wat.y + ny * (R + 22 + 70 * cs)); c.stroke(); if (!goed) { F(c, 26); c.textAlign = 'center'; c.fillStyle = '#ff5a4a'; c.fillText('X', s.x, s.y + 8); } } } }
     }
     const L = G.L.filter((b) => !b.uit).map((b) => [b.y, b]).concat(G.glas.filter((g) => g.ok).map((g) => [g.y, g])); L.sort((a, b) => a[0] - b[0]); for (const [, b] of L) if (b.n != null) tekenBal(c, b, b.x, b.y); else glas(c, b);
+    for (const q of G.vallen) valGlas(c, q);
     if (G.hand && G.beurt === 0 && G.fase === 'richt') { c.strokeStyle = '#ffd23f'; c.lineWidth = 4; cirk(c, w.x, w.y, R + 9 + Math.sin(G.t * 6) * 3); c.stroke(); }
     if (!w.uit && (G.fase === 'richt' && (G.beurt === 0 || G.klaarT) || G.fase === 'stoot')) keu(c, w, G.richt, G.kracht);
     // kracht: keu rechts
@@ -262,12 +269,13 @@
   const SN = GT.snooker = { bezig: false,
     open() { if (!el) maak(); S.state = 'shop'; SN.bezig = true; G = null; P.id = null; el.classList.remove('hidden'); maat(); hint(); menu(true); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(lus); if (A.quiet && A.ctx) { A.setEngine(false); A.setSiren(false); } },
     tik(dt) {
-      if (!G) return; G.t += dt; for (const q of G.scherm) q.t += dt; G.scherm = G.scherm.filter((q) => q.t < 0.28); for (const g of G.glas) { if (g.tril > 0) g.tril -= dt; if (g.in != null) g.in = Math.min(1, g.in + dt * 3); } for (const q of G.plas) q.r += (q.R - q.r) * Math.min(1, dt * 3);
-      if (G.fase === 'richt' && G.beurt === 1) { if (!G.klaarT && G.t > 0.9) { krijnDenkt(); G.klaarT = true; G.doel = G.kracht; G.kracht = 0; G.t = 0; } else if (G.klaarT) { G.kracht = G.doel * cl((G.t - 0.35) / 0.7, 0, 1); if (G.t > 1.25) stoot(); } }
+      if (!G) return; G.t += dt; for (const q of G.scherm) q.t += dt; G.scherm = G.scherm.filter((q) => q.t < 0.28); for (const g of G.glas) { if (g.tril > 0) g.tril -= dt; if (g.in != null) g.in = Math.min(1, g.in + dt * 3); } for (const q of G.plas) q.r += (q.R - q.r) * Math.min(1, dt * 2.6);
+      for (const q of G.vallen) { q.t += dt; if (!q.op && q.t > 0.24) { q.op = true; const m = Math.sin(q.h) * 46, n = -Math.cos(q.h) * 40; G.plas.push({ x: cl(q.x + m, X0 + 46, X1 - 46), y: cl(q.y + n, Y0 + 38, Y1 - 38), r: 5, R: 54, z: Math.random() * 9 }); } } G.vallen = G.vallen.filter((q) => q.t < 2.05);   // de plas blijft het hele potje liggen
+      if (G.fase === 'richt' && G.beurt === 1) { if (!G.klaarT && G.t > 0.9) { denkt(1, VAST); G.klaarT = true; G.doel = G.kracht; G.kracht = 0; G.t = 0; } else if (G.klaarT) { G.kracht = G.doel * cl((G.t - 0.35) / 0.7, 0, 1); if (G.t > 1.25) stoot(); } }
       else if (G.fase === 'stoot') { G.kracht = G.k0 * Math.max(0, 1 - G.t / 0.07); if (G.t >= 0.07) { const w = G.L[0], v = MAXV * Math.pow(G.k0, 1.25) + 40; w.vx = Math.cos(G.richt) * v; w.vy = Math.sin(G.richt) * v; tik(900, 0.05, 0.12 + G.k0 * 0.3); G.fase = 'rol'; G.kracht = 0; rst = 0; hint(); } }
       else if (G.fase === 'rol') { rst += dt; let leeft = true; while (rst >= H && leeft) { rst -= H; leeft = stap(G.L, E); } if (!leeft && !G.scherm.length) klaar(); }
     },
-    get spel() { return G; }, begin, stoot, dicht: () => dicht(), waarOp: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + (x * U + OX) / cv.width * r.width, r.top + (y * U + OY) / cv.height * r.height]; },
+    get spel() { return G; }, begin, stoot, denkt, VAST, dicht: () => dicht(), waarOp: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + (x * U + OX) / cv.width * r.width, r.top + (y * U + OY) / cv.height * r.height]; },
   };
   function dicht() { if (!SN.bezig) return; SN.bezig = false; cancelAnimationFrame(raf); el.classList.add('hidden'); G = null; S.state = 'play'; A.sfx('ok'); }
 })();

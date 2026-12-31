@@ -169,7 +169,7 @@ Repository → *Settings → Pages* → *Deploy from a branch* → `main` / `/ (
 
 Na de eindversie erbij gekomen: Het Snooker in De Kets met een speelbare pooltafel (`js/nieuw_snooker.js`, eigen 2D-scherm, de 3D-wereld staat dan stil), Jan Smit staat altijd buiten naast de deur van Café Smitje, voetbalclub Berndijk met veld en kantine in De Kets (`js/nieuw_voetbal.js`, `js/r3d_voetbal.js`), een nieuwe combo (slag, slag met de andere arm, kopstoot, twee trappen, Boston crab), de grijpstok van Hennie in de Zoemende Zorgkar (aanvalstoets = slaan, remmen met Shift of achteruit), twee raketjes achterop diezelfde kar (F, Q of de knop TURBO: vijf seconden keihard, zes seconden bijkomen; `X.turbo` in `js/nieuw_fietsen.js`) en geen radio meer op de fiets.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v21` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v23` met één ophogen.
 
 ## Aanpassen
 
