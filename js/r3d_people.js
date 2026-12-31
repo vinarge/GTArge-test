@@ -146,6 +146,13 @@
       const k = sm(o.sm), g = [mix3(1.4, mond[0] + 1.3, k), mix3(9.2, mond[1] - 0.55, k), mix3(-3.2, -1.0, k)]; armTo(-1, g, [-0.1, -0.8, -0.9]); doneR = true;
       if (k > 0.25) { tr(t, g[0] + (mond[0] - g[0]) * 0.35, g[1] + 0.75, g[2] + 0.45); mul(B, t, G); rook(d, G, o.smK, o.fire, id, hi, K); }
     }
+    if (o.pils != null) {   // [NIEUW] Smitje: vol vaasje in de rechtervuist voor zijn borst (o.pils 0..1 = naar de mond), linkerhand zichtbaar in zijn broekzak
+      const k = sm(o.pils), h = armTo(-1, [mix3(frontX(10.4) + 1.7, mond[0] + 2.0, k), mix3(10.5, mond[1] - 1.1, k), mix3(-3.5, -1.3, k)], [-0.2, -0.7, -0.9]); doneR = true;
+      tr(t, h[0] + 0.75, h[1] + 0.25, h[2] + 0.15); mul(B, t, G); rotZ(rm, -lean + 0.75 * k); mul(G, rm, G); d.ow = 0.7;
+      d.tube(G, 0, 0, -1.9, -1.45, 0.86, 0.86, 0.88, 0.88, K('#fff3cf'), null, 12, false, true); d.tube(G, 0, 0, -1.45, 2.0, 0.88, 0.88, 1.16, 1.16, K('#f5a81c'), null, 12, false, false); d.tube(G, 0, 0, 2.0, 2.75, 1.2, 1.2, 1.26, 1.26, K('#fffaf0'), null, 12, false, false); d.sph(G, 0, 2.7, 0, 1.24, 0.5, 1.24, K('#fffaf0'), 12, 5); d.ow = 1;
+      const zz = rbAt(6.4) + 0.35, br0 = K(q.pants); armTo(1, [0.5, 5.35, zz], [-0.9, 0, 0.8]); doneL = true;
+      d.loft(B, [[0.5, 3.0, zz - 0.5, 0, 1, 0, 1.0, 0.7], [0.5, 4.2, zz - 0.15, 0, 1, 0, 1.35, 1.15], [0.5, 5.35, zz, 0, 1, 0, 1.42, 1.22]], 12, br0, { c0: 0.4 }); d.ow = 0.5; d.loft(B, [[0.5, 5.2, zz, 0, 1, 0, 1.5, 1.3], [0.5, 5.6, zz, 0, 1, 0, 1.5, 1.3]], 12, mixc(br0, WHITE, 0.16)); d.ow = 1;
+    }
     if (o.gun && !(o.sm > 0)) { wapen(d, o, B, ar, K, armTo, arm, hi, id, doneL); doneR = true; if (o.gun === 'shotgun' || o.gun === 'rpg') doneL = true; }
     if (o.bord) { const h = armTo(1, [3.6, 13.2, 4.6], [0, -1, 0.6]); doneL = true; const zw = Math.sin(T * 2.3 + id) * 0.07; tr(t, h[0], h[1], h[2]); mul(B, t, G); rotX(rm, 0.1 + zw); mul(G, rm, G); d.ow = 0.6; d.tube(G, 0, 0, -2.2, 6.5, 0.2, 0.2, 0.2, 0.2, K('#a5824a'), null, 6, true, true); tr(t, 0.15, 8.6, 0); mul(G, t, E); d.ow = 1; d.box(E, 0.14, 2.35, 5.0, K('#fbf8ee'), R.faces.bord, true); rotY(rm, PI); mul(E, rm, E); d.ow = 0; tr(t, 0.02, 0, 0); mul(E, t, E); d.box(E, 0.14, 2.35, 5.0, K('#fbf8ee'), R.faces.bord, true); d.ow = 1; }
     if (o.vast && !doneR && !doneL && !o.arms && !sc && !o.angry) {   // [NIEUW] studenten en geleerden: stapel boeken tegen de borst of een opengeklapte laptop

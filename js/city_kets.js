@@ -31,6 +31,7 @@
   });
   D.pois = OUD.pois.map((p) => Object.assign({}, p, extra[p.id] || {}));
   D.id = 'kets';
+  D.pois.push({ id: 'snooker', w: 6, h: 4, kind: 'shop', sign: 'HET SNOOKER' /* [NIEUW] */, signCol: '#ffe13c', awning: '#1f6b45', wall: '#8a4a3a', roof: '#2a2430', b: 88, diep: 58, rang: -5 }); D.ankers.snooker = [33.5, 41.5];
 
   /* oprit naast een gebouw: strook tegels van de gevel tot de stoep; geeft de parkeerplek terug */
   function oprit(B, o, kant, diep) {

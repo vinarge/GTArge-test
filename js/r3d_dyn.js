@@ -577,7 +577,7 @@ const ZP = R.zitplek[c.type];
           if (!isP && e.star === 'jan' && !e.dead && !e.sleeping && e.state !== 'flee' && e.state !== 'fight' && !(e.atkT > 0)) {   // loopt met een uitgestoken hand (als een bedelaar), iets voorovergebogen
             o.lean = -0.12; o.swing *= 0.7; o.open = 1; o.arms = { r: 1.5 + Math.sin(S.time * 2.4 + e.id) * 0.06, l: -r.sw * 0.6 };
           }
-          if (e.post && e.opPost) { const l = e.lachT > 0 ? Math.min(1, e.lachT * 3) : 0, w = Math.sin(S.time * 17) * l; o.sm = 0.3 + 0.02 * w; o.smK = 'bier'; o.arms = { r: 0, l: 0.35 + 0.5 * l }; o.lean = 0.05 + 0.14 * l + 0.035 * w; o.knik = 0.16 * l; o.y += Math.max(0, w) * 0.18; }   // Jan Smit: pilsje in de hand, schudt van het lachen
+          if (e.post && e.opPost) { const l = e.lachT > 0 ? Math.min(1, e.lachT * 3) : 0, w = Math.sin(S.time * 17) * l; const u = l ? 0 : GT.clamp((-e.lachT - 0.7) / 0.5, 0, 1) * GT.clamp((2.9 + e.lachT) / 0.5, 0, 1); o.pils = u + 0.05 * Math.max(0, w); o.lean = 0.05 + 0.14 * l + 0.035 * w; o.knik = 0.16 * l; o.y += Math.max(0, w) * 0.18; }   // Jan Smit: vol vaasje in de hand, neemt tussen het lachen een slok, andere hand in de zak
           if (e.vb === 'jaag' && e.state === 'walk') { const w = Math.sin(S.time * 13); o.arms = { r: 2.5 + w * 0.4, l: 1.5 }; o.angry = 1; }
           if (e.vb === 'scheids' && e.state === 'walk') { const w = Math.sin(S.time * 15); o.arms = { r: 2.6 + w * 0.3, l: 2.6 - w * 0.3 }; o.scared = 1; }
           if (e.vb === 'kaal' && e.state === 'walk') o.angry = 1;
@@ -592,14 +592,14 @@ const ZP = R.zitplek[c.type];
         if (!isP && q.vast && !e.dead && !e.sleeping && (e.raam || e.state === 'walk' || e.state === 'idle') && !(e.atkT > 0) && !(e.hitT > 0) && !e.towBy && !e.earBy) o.vast = q.vast;   // boeken of laptop in de armen
         if (!isP && e.kickT > 0 && !e.dead) {   // schop onder de kont: vooroverbuigen, armen in de lucht, even omhoog gehipt, strompelende benen
           const k = Math.min(1, e.kickT / 0.6), w = Math.sin(S.time * 30 + e.id) * 0.3;
-          o.gun = null; o.sm = 0; o.sit = 0; o.lean = -0.5 * Math.min(1, k * 1.8); o.arms = { r: 2.5 + w, l: 2.3 - w };
+          o.gun = null; o.sm = 0; o.pils = null; o.sit = 0; o.lean = -0.5 * Math.min(1, k * 1.8); o.arms = { r: 2.5 + w, l: 2.3 - w };
           o.legs = [0.55 * k, -0.75 * k]; o.y += Math.sin(Math.min(1, (1 - k) * 2.2) * PI) * 1.4; o.scared = 1;
         }
         // gezichtsuitdrukking: boos bij vechten/achtervolgen/slaan, bang bij vluchten
         if (isP) { if (e.atkT > 0 && !e.dead) o.angry = 1; else if (e.hurtT > 0) o.scared = 1; }
         else if (!e.dead && !e.sleeping) { if (e.state === 'fight' || e.state === 'chase' || e.angry > 0) o.angry = 1; else if (e.state === 'flee') o.scared = 1; }
-        if (!isP && e.towBy && !e.dead) { o.scared = 1; o.gun = null; o.sm = 0; const w = Math.sin(S.time * 14 + e.id) * 0.5; o.arms = { r: 2.7 + w, l: 2.5 - w }; }   // vastgebonden aan de tractor: ligt op zijn rug en zwaait wanhopig met zijn armen
-        if (!isP && e.earBy) { o.gun = null; o.sm = 0; o.sit = 0; o.lean = 0; const w = Math.sin(S.time * 16 + e.id) * 0.25; o.arms = { r: 2.5 + w, l: 2.2 - w }; }   // aan zijn oor getrokken: armen in de lucht
+        if (!isP && e.towBy && !e.dead) { o.scared = 1; o.gun = null; o.sm = 0; o.pils = null; const w = Math.sin(S.time * 14 + e.id) * 0.5; o.arms = { r: 2.7 + w, l: 2.5 - w }; }   // vastgebonden aan de tractor: ligt op zijn rug en zwaait wanhopig met zijn armen
+        if (!isP && e.earBy) { o.gun = null; o.sm = 0; o.pils = null; o.sit = 0; o.lean = 0; const w = Math.sin(S.time * 16 + e.id) * 0.25; o.arms = { r: 2.5 + w, l: 2.2 - w }; }   // aan zijn oor getrokken: armen in de lucht
         if (e.dead) { const a = e.t > 8 ? Math.max(0, 1 - (e.t - 8) / 4) : 1; if (a <= 0.02) return; }
         /* liggend lijf: volgt de grond van voeten tot hoofd (stoeprand, talud), zodat er niets in de grond zakt of boven de weg zweeft */
         if (o.dead > 0) {

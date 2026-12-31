@@ -329,3 +329,14 @@ body.m-car.hasitem #btns [data-btn="use"] { display: none; }   /* roken en eten 
 .gordijn.dicht i { transform: none; }
 .gordijn b { position: relative; font-family: var(--disp); font-size: 1.8rem; color: #ffe9b0; background: #2b1620; border: .2rem solid #ffe9b0; padding: .4rem 1rem; opacity: 0; transition: opacity .2s .5s; transform: rotate(-3deg); text-align: center; }
 .gordijn.dicht b { opacity: 1; }
+
+/* [NIEUW] Het Snooker: pooltafel over het hele scherm */
+#pool { position: absolute; inset: 0; z-index: 38; background: #5a3226; overflow: hidden; }
+#poolCv { position: absolute; inset: 0; width: 100% !important; height: 100% !important; image-rendering: auto !important; touch-action: none; cursor: crosshair; }
+#poolWeg { position: absolute; right: .5rem; bottom: .3rem; margin: 0; padding: .35rem .8rem; z-index: 2; min-height: 40px; }
+#poolHint { position: absolute; left: 1rem; right: 9rem; bottom: .55rem; text-align: center; font-size: 1.1rem; pointer-events: none; text-shadow: .1rem .1rem 0 #1c1424; }
+#poolMenu { width: min(94vw, 42rem); }
+#poolMenu .ph { text-align: left; }
+#poolPort { position: static !important; flex: 0 0 auto; width: 4.6rem !important; height: 4.6rem !important; border: .18rem solid #f3ead2; }
+#poolMenu .row { flex-wrap: wrap; }
+#poolMenu small { font-weight: 400; opacity: .85; }

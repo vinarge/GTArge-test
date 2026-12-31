@@ -177,6 +177,7 @@
   UI.shop = function (id) {
     sprayMode = null;
     if (id === 'casino') { return UI.slots(); }
+    if (id === 'snooker') return GT.snooker.open();   // [NIEUW] pooltafel, zie nieuw_snooker.js
     shopId = id; S.state = 'shop'; show('shop'); drawShop(id === 'frietkot' && S.city === 'tilly' ? 'Ik ben de neef van Gekke Ahmet. Zelfde menu. Zelfde saus. Andere neef. Hij is ook gek, maar op een nettere manier. Wat mag het zijn?' : (GT.shopKop && GT.shopKop(id) || {}).hello || (GT.SHOPS[id] ? GT.SHOPS[id].hello : 'Welkom thuis, schat.'));
   };
   function drawShop(msg) {
@@ -382,6 +383,7 @@
     if (IN.hit('pause')) {
       if (S.state === 'play') pause(true);
       else if (S.state === 'paused') pause(false);
+      else if (GT.snooker && GT.snooker.bezig) GT.snooker.dicht();
       else if (S.state === 'shop' && shopId !== undefined) { UI.closeShop(); hide('slots'); }
     }
     // audio volgt de situatie
