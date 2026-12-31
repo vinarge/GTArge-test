@@ -102,6 +102,7 @@
       add('Bankdrukken', '+8 spieren, -4 vet', 50, () => { S.stats.muscle = Math.min(100, S.stats.muscle + 8); fat(-4); return 'Trainer Tjeerd: "Nog één! Je vader zei dat ook. Toen ging hij weg."'; });
       add('Hardlopen', '-8 vet', 30, () => { fat(-8); return 'Je bent buiten adem. Zo voelt dus leven.'; });
       add('Eiwitshake', '+20 HP, +2 spieren', 20, () => { heal(20); S.stats.muscle = Math.min(100, S.stats.muscle + 2); return 'Smaakt naar krijt en ambitie. Meer krijt.'; });
+      if (!S.wep.handdoek) add('Natte handdoek', 'Wapen. Puntje nat, pols los. Wat in de kleedkamer gebeurt, blijft niet in de kleedkamer', 60, () => { S.wep.handdoek = 1; S.cur = 'handdoek'; return 'Trainer Tjeerd: "Mik op het zachte deel. Bij mij is dat alles."'; });   // [NIEUW]
     } else if (id === 'wapens') {
       [['pistol', 200, 30, 40], ['uzi', 500, 100, 80], ['shotgun', 700, 16, 60]].forEach((w) => {
         const have = S.wep[w[0]];

@@ -68,6 +68,10 @@
       case 'towdrop':
         if (!ms.tow || ms.tow.rm || !S.cars.includes(ms.tow)) { ms.i--; return begin(); }   // het voertuig is weg (stad verlaten): opnieuw aanhaken
         break;
+      case 'oor': {   // iemand bij zijn oor pakken en meeslepen
+        const o = poiPos(st.at), sp = GT.findSpot(M, o.x, o.y + 6, 16, { walk: true }), e = GT.spawnPed('civ', sp.x, sp.y, { state: 'guard', mission: true, noCrime: true, look: GT.CAST[st.who].look });
+        e.hp = e.maxHp = 1e6; e.story = st.who; e.praatT = 2; ms.oor = e; ms.ents.push(e); break;
+      }
       case 'collect': {
         for (let i = 0; i < st.n; i++) {
           let sp = null;
@@ -97,6 +101,7 @@
     const m = S.mission.m, tw = S.mission.tow;
     GT.ui.dialog(m.outro, () => {
       if (tw) tw.mission = false;
+      const oe = S.mission.oor; if (oe && !oe.dead) { oe.mission = false; oe.hp = oe.maxHp = 60; oe.state = 'flee'; oe.t = 6; oe.fx = S.p.x; oe.fy = S.p.y; }
       S.mission = null;
       GT.addMoney(m.reward, true);
       S.mIdx++;
@@ -116,6 +121,8 @@
     S.mission = null;
     setTimeout(() => { toast('MISSIE MISLUKT: ' + msg, 4500); }, 300);
   };
+  /* wie moet er nu bij zijn oor gepakt worden? (null = niemand) */
+  MS.oorDoel = function () { const st = cur(), ms = S.mission; return st && st.t === 'oor' && ms.oor && !ms.oor.dead && !ms.oor.rm ? ms.oor : null; };
   MS.onCity = function () { if (S.mission && stepCity(cur()) === S.city) begin(); };
   MS.onKill = function (e) { if (S.mission && cur() && cur().t === 'kill') { S.mission.n++; } };
   MS.onCollect = function () {
@@ -163,6 +170,14 @@
         }
         if (S.p.car === ms.car && ms.car) next();
         break;
+      case 'oor': {
+        const e = ms.oor, o = poiPos(st.to), vast = S.p.ear && S.p.ear.v === e;
+        if (!e || e.dead || e.rm || !S.peds.includes(e)) { begin(); break; }   // kwijt (stad verlaten): hij staat weer bij het begin
+        if (!vast) { e.state = 'guard'; e.hostile = false; }
+        else { e.praatT -= dt; if (e.praatT <= 0) { e.praatT = 4.2; const L = GT.TXT.wethouderOor; ms.oorZin = ((ms.oorZin == null ? -1 : ms.oorZin) + 1) % L.length; GT.bark(e, L[ms.oorZin], 3.2); } }
+        if (vast && Math.hypot(e.x - o.x, e.y - o.y) < (st.r || 40)) next();
+        break;
+      }
       case 'collect': if (ms.n >= st.n) next(); break;
       case 'garage': if (ms.garaged) next(); break;   // zet de missie-auto in je garagebox (zie GT.missions.onGarage)
       case 'tow': { const pc = S.p.car; if (ms.tow && pc && pc.tow && pc.tow.car === ms.tow) next(); break; }
@@ -193,6 +208,7 @@
     if (st.t === 'ram') t += ' (' + ms.hits + '/' + st.n + ')';
     if (st.t === 'collect') t += ' (' + ms.n + '/' + st.n + ')';
     if (st.t === 'goto' && st.needCar && !(S.p.car && (!ms.car || S.p.car === ms.car))) t = ms.car ? 'Stap terug in de missie-auto' : 'Stap in een auto en ' + t.toLowerCase();
+    if (st.t === 'oor' && S.p.ear && S.p.ear.v === ms.oor) t = st.sleep || t;
     if (st.t === 'ram' && !S.p.car) t += ' - pak een auto!';
     if (st.t === 'garage' && !(S.p.car && S.p.car === ms.car)) t = 'Stap terug in de gestolen auto en zet hem in je garagebox';
     if (st.t === 'tow' && !(S.p.car && S.p.car.type === 'tractor')) t = 'Stap in de tractor en ' + t.charAt(0).toLowerCase() + t.slice(1);
@@ -217,6 +233,7 @@
     }
     if (st.t === 'goto') { const o = poiPos(st.at); return { x: o.x, y: o.y, kind: 'goto' }; }
     if (st.t === 'garage') { if (ms.car && S.p.car !== ms.car && !ms.car.rm) return { x: ms.car.x, y: ms.car.y, kind: 'car' }; const o = poiPos(st.at); return { x: o.x, y: o.y, kind: 'goto' }; }
+    if (st.t === 'oor' && ms.oor) { if (S.p.ear && S.p.ear.v === ms.oor) { const o = poiPos(st.to); return { x: o.x, y: o.y, kind: 'goto' }; } return { x: ms.oor.x, y: ms.oor.y, kind: 'start' }; }
     if (st.t === 'tow' && ms.tow) return { x: ms.tow.x, y: ms.tow.y, kind: 'car' };
     if (st.t === 'towdrop') { const t2 = ms.tow, o = poiPos(st.at); if (t2 && !t2.towBy) return { x: t2.x, y: t2.y, kind: 'car' }; return { x: o.x, y: o.y, kind: 'goto' }; }
     if ((st.t === 'ram' || st.t === 'getcar') && ms.car && !(S.p.car === ms.car)) return { x: ms.car.x, y: ms.car.y, kind: 'car' };

@@ -197,7 +197,7 @@
     const scene3 = {};
     const stad = R.stadBouw({ M, G, rr, pick, rnd, signs, signGeo, litGeo, lamps, raam, bord, group, MT, COL }); if (M.net) { stad.zones(); stad.wegen(); } else stad.oud();
     M.gebouwen.forEach((b) => (b.soort === 'eettent' ? eettent(b) : b.soort === 'huis' ? huis(b) : b.soort === 'winkel' ? stad.winkel(b) : stad.tilly[b.soort] ? stad.tilly[b.soort](b) : stad.flat(b)));
-    if (M.net && M.C.gracht) stad.tilly.gracht();
+    if (M.net && M.C.gracht) { stad.tilly.gracht(); stad.tilly.muren(); }
     M.statics.forEach((q) => { if (q.k === 't') boom(q); else if (q.kind === 'bush') struik(q); else if (q.k === 'p') ding(q); });
 
     stad.verte();
@@ -211,10 +211,24 @@
       const geo = g.build(true), m = new THREE.Mesh(geo, MT.rond), l = new THREE.Mesh(geo, MT.lijnK); m.castShadow = m.receiveShadow = true; l.renderOrder = 1.2; hydG.add(m, l);
     }
     buildHyd();
+    /* houten poort bij de fabriek: dicht of in stukken */
+    const poortG = new THREE.Group(); group.add(poortG);
+    function buildPoort() {
+      poortG.children.slice().forEach((m) => { m.geometry.dispose(); poortG.remove(m); }); const P = M.poort; if (!P) return; const g = new Geo(), W = P.w / 2, n = 6, st = P.w / n; let z = 7;
+      if (P.open) { for (let i = 0; i < 7; i++) { z = (z * 37 + 11) % 97; g.at(P.x - W + 4 + i * 4.4, 0.05 + i * 0.09, P.z + 6 + z / 97 * 16, z); g.box(-7, 0, -1.6, 7, 0.9, 1.6, i % 2 ? '#a5673a' : '#c08a50'); } for (const k of [-1, 1]) { g.at(P.x + k * (W - 1.6), 0, P.z, 0); g.box(-1.6, 0, -1.8, 1.6, k > 0 ? 14 : 9, 1.8, '#a5673a'); } }
+      else {
+        for (let i = 0; i < n; i++) { g.at(P.x - W + (i + 0.5) * st, 0, P.z, 0); g.box(-st / 2 + 0.15, 0.4, -1, st / 2 - 0.15, 17.5 + (i * 5 % 3) * 0.8, 1, i % 2 ? '#a5673a' : '#b9773f'); }
+        for (const y of [4, 13.4]) { g.at(P.x, 0, P.z, 0); g.box(-W, y, 1, W, y + 2, 1.8, '#7d4a28'); }
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.at(P.x + Math.cos(a) * 2.6, 9.6 + Math.sin(a) * 2.6 - 1.4, P.z + 1.2, 0); g.box(-1.5, 0, 0, 1.5, 2.8, 0.5, '#ff8ad8'); } g.at(P.x, 8.4, P.z + 1.4, 0); g.box(-1.2, 0, 0, 1.2, 2.4, 0.6, '#ffce3a');   // geverfde bloem, dezelfde als op de Droomkever
+      }
+      const geo = g.build(true), m = new THREE.Mesh(geo, MT.plain), l = new THREE.Mesh(geo, MT.lijnK); m.castShadow = m.receiveShadow = true; l.renderOrder = 1.2; poortG.add(m, l);
+    }
+    buildPoort();
 
     /* ===== bouwdozen naar meshes: big en small krijgen een contour, deco niet ===== */
     scene3.lijnen = []; scene3.fijn = []; let vlekN = 0;   // grasvlekken: vaste tekenvolgorde direct op het gras, dus nooit flikkeren waar ze elkaar overlappen
-    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'luif' ? MT.lijnL : k === 'small' || k === 'groen' || k === 'raam' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'luif' ? MT.luif : k === 'deco' ? MT.deco : k === 'vlek' ? MT.vlek : MT.plain); m.castShadow = !!lijn && k !== 'raam'; m.receiveShadow = true; if (k === 'deco' || k === 'raam' || k === 'small') { geo.computeBoundingSphere(); m.userData.bol = geo.boundingSphere; m.userData.k = k; scene3.fijn.push(m); } if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
+    chunks.forEach((c) => { for (const k in c) { if (!c[k].count) continue; const lijn = k === 'big' ? MT.lijnG : k === 'luif' ? MT.lijnL : k === 'small' || k === 'groen' || k === 'raam' ? MT.lijnK : null, geo = c[k].build(!!lijn), m = new THREE.Mesh(geo, k === 'groen' ? MT.rond : k === 'luif' ? MT.luif : k === 'deco' ? MT.deco : k === 'vlek' || k === 'grond' ? MT.vlek : MT.plain); m.castShadow = !!lijn && k !== 'raam'; m.receiveShadow = true; if (k === 'deco' || k === 'raam' || k === 'small') { geo.computeBoundingSphere(); m.userData.bol = geo.boundingSphere; m.userData.k = k; scene3.fijn.push(m); } if (k === 'gras') m.renderOrder = -3; if (k === 'vlek') m.renderOrder = -2 + (vlekN++) * 0.001; if (k === 'grond') m.renderOrder = -1.6 + (vlekN++) * 0.001;   // zand, tegels en strepen op de grond: ook op volgorde in plaats van op hoogte, anders vechten gelijke hoogtes om de voorgrond
+      group.add(m); if (lijn) { const l = new THREE.Mesh(geo, lijn); l.renderOrder = 1.2; group.add(l); geo.computeBoundingSphere(); l.userData.bol = geo.boundingSphere; scene3.lijnen.push(l); } } });
     if (litGeo.count) { const m = new THREE.Mesh(litGeo.build(), MT.lit); m.renderOrder = 3; group.add(m); }
     { const t = R.tex.mk(signs.canvas, { mip: true, aniso: 4 }); t.minFilter = THREE.LinearMipmapLinearFilter; MT.sign.map = t; MT.sign.needsUpdate = true; if (signGeo.count) group.add(new THREE.Mesh(signGeo.build(), MT.sign)); }
 
@@ -235,6 +249,6 @@
       d.ow = 1;
     };
     R.scene3 = scene3;
-    return { group, lamps, glowPts, rebuildHydrants: buildHyd, dispose() { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (MT.sign.map) MT.sign.map.dispose(); } };
+    return { group, lamps, glowPts, rebuildHydrants: buildHyd, rebuildPoort: buildPoort, dispose() { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (MT.sign.map) MT.sign.map.dispose(); } };
   };
 })();

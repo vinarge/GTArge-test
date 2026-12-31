@@ -63,11 +63,15 @@
       [['#ff4a8a', -62, 0], ['#7fffd4', -52, 1], ['#ffce3a', -42, 0]].forEach((c) => { for (let k = 0; k < 9; k++) { const x = c[1] + k * 2.6, y = 6 + Math.sin(k * 0.9 + c[2]) * 2.6; q(x, y, x + 3, y + 3.4, 0.24 + c[2] * 0.03, c[0]); } });
       lamps.push([b.x, 14, b.z + 14, 1.6]);
     }
+    /* ommuurde binnenplaats */
+    function muren() {
+      (M.muren || []).forEach((m, i) => { const g = G('big', m[0], m[1]), s = G('small', m[0], m[1]); g.at(); g.box(m[0], 0, m[1], m[2], 21, m[3], i % 2 ? '#9c4f39' : '#a8553d'); s.at(); s.box(m[0] - 0.8, 21, m[1] - 0.8, m[2] + 0.8, 22.6, m[3] + 0.8, '#d9cdb8'); });
+    }
     /* kademuren langs de gracht en leuningen op de bruggen */
     function gracht() {
       M.water.forEach((p) => p.forEach((a, i) => {
         const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.5 || Math.min(M.road(a[0], a[1]), M.road(b[0], b[1])) < 1 || a[0] < -30 || a[1] < -30 || a[0] > M.pw + 30 || a[1] > M.ph + 30) return; const an = Math.atan2(b[1] - a[1], b[0] - a[0]), g = G('small', a[0], a[1]);
-        g.at(a[0], 0, a[1], an); g.box(-0.4, 0, -1.6, l + 0.4, 1.5, 1.6, i % 2 ? '#b9afa0' : '#aca292');
+        g.at(a[0], 0, a[1], an); g.box(-0.4, 0, -1.6, l + 0.4, i % 2 ? 1.62 : 1.5, 1.6, i % 2 ? '#b9afa0' : '#aca292');
       }));
       M.net.edges.forEach((e) => [1, -1].forEach((sd) => {
         let vorig = null; for (let q = 0; q <= e.len; q += 7) {
@@ -94,6 +98,6 @@
     }
     const cirkelP = (x, y, r, n) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * PI2; o.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } return o; };
     void rr; void pick;
-    return { pand, schouwburg, fabriek, gracht, ding };
+    return { pand, schouwburg, fabriek, gracht, muren, ding };
   };
 })();

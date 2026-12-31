@@ -10,10 +10,11 @@
     uzi: { n: 'Uzi', dmg: 9, rate: 0.085, spd: 360, spread: 0.11, life: 0.6, sfx: 'uzi', max: 400 },
     shotgun: { n: 'Jachtgeweer', dmg: 12, rate: 0.85, spd: 300, spread: 0.28, life: 0.36, pellets: 5, sfx: 'shotgun', max: 60 },
     durum: { n: 'Vergeelde Dürüm Döner', dmg: 0, rate: 0.56, melee: true, unique: true },   // knuppel-wapen: alleen te krijgen door alle dürüm döners van een stad te vinden
+    handdoek: { n: 'Natte Handdoek', dmg: 0, rate: 0.52, melee: true },   // [NIEUW] te koop in de gym: groot bereik, zweepslag met het natte puntje
     klapper: { n: 'Klapperjonko', dmg: 0, rate: 1.0, sfx: 'klapper', max: 24, smoke: true },
     rpg: { n: 'Bazooka', dmg: 0, rate: 1.5, sfx: 'rpg', max: 8, rocket: true },
   });
-  const WORDER = ['fist', 'durum', 'pistol', 'uzi', 'shotgun', 'klapper', 'rpg'];
+  const WORDER = ['fist', 'handdoek', 'durum', 'pistol', 'uzi', 'shotgun', 'klapper', 'rpg'];
   const LEVELS = [0, 1, 3, 6, 10, 15];
 
   function fresh() {
@@ -655,6 +656,7 @@
     const D = GT.CARS[c.type], hl = D.l * 0.42, solidAt = D.hover ? hoverSolid : (x, y) => GT.solidAt(S.M, x, y);
     const px = c.x + Math.cos(c.ang) * hl, py = c.y + Math.sin(c.ang) * hl;
     if (!carFreeAt(D, c.x, c.y, c.ang, solidAt)) {
+      if (Math.abs(c.sp) > 25) GT.extras.poortKlap(c.x + Math.cos(c.ang) * D.l * 0.5 * Math.sign(c.sp), c.y + Math.sin(c.ang) * D.l * 0.5 * Math.sign(c.sp), Math.abs(c.sp) * 1.4, 9);
       if (!carFreeAt(D, ox, oy, oa != null ? oa : c.ang, solidAt)) { c.x = ox; c.y = oy; if (oa != null) c.ang = oa; carUnstick(c, D); return false; }   // zat al vast (bv. weggeduwd): eerst loswrikken in plaats van terug te zetten
       const imp0 = Math.abs(c.sp);
       if (imp0 < 70) {
@@ -1067,6 +1069,7 @@
     GT.puff(x, y, '#ffb030', big ? 34 : 22, big ? 150 : 120, 0.6, 3); GT.puff(x, y, '#ff5a20', big ? 22 : 14, big ? 110 : 90, 0.7, 3); GT.puff(x, y, '#444', big ? 18 : 12, 50, 1.2, 4, 1);
     for (let i = 0; i < (big ? 18 : 10); i++) { const a = Math.random() * 7, sp = 40 + Math.random() * 90, l = 0.35 + Math.random() * 0.3; S.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: l, max: l, col: '#ffa020', size: 1, g: 0, fl: true }); }
     const R = big ? 66 : 48, RC = big ? 72 : 56;
+    if (GT.extras && GT.extras.poortKlap) GT.extras.poortKlap(x, y, 999, big ? 40 : 30);
     if (GT.extras && GT.extras.hydrantsBlast) GT.extras.hydrantsBlast(x, y, big ? 40 : 30);
     S.peds.forEach((e) => { if (!e.dead && dist(e.x, e.y, x, y) < R) GT.hurtPed(e, big ? 140 : 90, 'boom', (e.x - x) * 3, (e.y - y) * 3); });
     // auto's in de buurt: schade neemt af met de afstand; wie het overleeft vat vlam en ontploft even later (kettingreactie)
@@ -1177,7 +1180,9 @@
     pl: { dur: 0.32, rate: 0.36, mul: 0.3, kb: 25, reach: 11, rad: 14 },
     k1: { dur: 0.42, rate: 0.42, mul: 0.45, kb: 40, reach: 14, rad: 16 },
     k2: { dur: 0.46, rate: 0.46, mul: 0.55, kb: 55, reach: 15, rad: 17 },
-    dw: { dur: 0.5, rate: 0.58, mul: 2.2, kb: 85, reach: 16, rad: 20 },   // zwaai met de vergeelde dürüm döner: zwaar, groot bereik, flinke terugslag
+    dw: { dur: 0.5, rate: 0.58, mul: 2.2, kb: 85, reach: 16, rad: 20 },
+    hd: { dur: 0.46, rate: 0.52, mul: 1.6, kb: 60, reach: 23, rad: 17 },   // natte handdoek: tikt met de punt, dus van verder weg dan een vuist
+      // zwaai met de vergeelde dürüm döner: zwaar, groot bereik, flinke terugslag
   };
   function crabTarget() {
     const p = S.p; let best = null, bd = 24;
@@ -1224,7 +1229,7 @@
   }
   /* aan de oren trekken: G (of OOR) vasthouden; lopen sleept het slachtoffer mee; loslaten = 'Au, vuile kutlul!' */
   function earTarget() {
-    const p = S.p; let best = null, bd = 15.5;
+    const p = S.p; let best = null, bd = 15.5; const q = GT.missions.oorDoel(); if (q && dist(q.x, q.y, p.x, p.y) < 19) return q;   // missie: altijd de juiste persoon
     for (const e of S.peds) {
       if (e.dead || e.inCar || e.rm || e.crab || e.earBy || e.sleeping) continue;
       const d = dist(e.x, e.y, p.x, p.y); if (d < bd) { bd = d; best = e; }
@@ -1256,27 +1261,29 @@
   /* de eigenlijke klap of trap (wordt een fractie na het begin van de animatie uitgedeeld, als de voet/vuist er is) */
   function doMelee(mk, n) {
     const p = S.p, wd = WEAPONS.fist, mv = MOVES[mk], kick = mk.charAt(0) === 'k';
-    let hit = false;
+    let hit = false, raak = null;
     const px = p.x + p.fx * mv.reach, py = p.y - 6 + p.fy * (mv.reach - 3);
     const base = wd.dmg * (1 + S.stats.muscle / 100 * 0.9);
     S.peds.forEach((e) => {
       if (e.dead || e.crab || e.earBy) return;
       if (dist(e.x, e.y - 6, px, py) < mv.rad) {
-        hit = true;
+        hit = true; raak = raak || e;
         // eerste klap telt vol; de rest van de combo is een stuk zachter en maakt het slachtoffer nooit af, zodat de Boston crab altijd nog kan
         let dmg = base * mv.mul; if (n >= 1) dmg = Math.min(dmg, Math.max(0, e.hp - 2));
-        GT.hurtPed(e, dmg, 'p', p.fx * mv.kb, p.fy * mv.kb, kick ? 'kick' : mk === 'pl' || mk === 'dw' ? 'slap' : 'punch'); GT.puff(e.x, e.y - (kick ? 6 : 10), mk === 'dw' ? '#e8d27a' : '#ffe060', kick ? 6 : mk === 'dw' ? 8 : 4, 50, 0.3, 1);
+        GT.hurtPed(e, dmg, 'p', p.fx * mv.kb, p.fy * mv.kb, kick ? 'kick' : mk === 'pl' || mk === 'dw' || mk === 'hd' ? 'slap' : 'punch'); GT.puff(e.x, e.y - (kick ? 6 : 10), mk === 'dw' ? '#e8d27a' : '#ffe060', kick ? 6 : mk === 'dw' ? 8 : 4, 50, 0.3, 1);
         if (!e.mission && !e.dead) {
           e.stunT = 0.62;   // even beduusd: blijft binnen bereik voor de volgende klap
-          if (kick) { e.kickT = 0.6; e.kv = [p.fx * 55, p.fy * 55]; e.poseAng = Math.atan2(p.fy, p.fx); e._kp = true; }   // schop onder de kont: draait zich om, sprint naar voren
+          if (kick || mk === 'hd') { e.kickT = 0.6; e.kv = [p.fx * 55, p.fy * 55]; e.poseAng = Math.atan2(p.fy, p.fx); e._kp = true; }   // schop onder de kont: draait zich om, sprint naar voren
         }
         if (e.kind === 'cop' || e.kind === 'me') GT.crime('copassault', e.x, e.y, e); else if (!e.hostile) GT.crime('assault', e.x, e.y, e);
       }
     });
+    if (!hit) GT.extras.poortKlap(p.x + p.fx * 12, p.y + p.fy * 12, base * mv.mul, 10);
+    if (mk === 'hd') GT.extras.zwiep(px, py, raak);
     if (hit) { p.combo = n + 1; p.comboT = 1.05; } else { p.combo = 0; p.comboT = 0; }
   }
   /* opschrift van de aanraak-aanvalsknop: wat er bij de volgende druk gebeurt (kort, zodat het in de knop past) */
-  const ATK_LABEL = { durum: 'SLA', pistol: 'SCHIET', uzi: 'SCHIET', shotgun: 'SCHIET', klapper: 'KLAPPERPOF', rpg: 'RAKET' }, HAND_LABEL = { bier: 'ZUIP', wiet: 'POF', hasj: 'HIJS', edible: 'KANEN', eten: 'KANEN' };
+  const ATK_LABEL = { durum: 'SLA', handdoek: 'ZWIEP', pistol: 'SCHIET', uzi: 'SCHIET', shotgun: 'SCHIET', klapper: 'KLAPPERPOF', rpg: 'RAKET' }, HAND_LABEL = { bier: 'ZUIP', wiet: 'POF', hasj: 'HIJS', edible: 'KANEN', eten: 'KANEN' };
   GT.atkLabel = function () {
     const p = S.p; if (!p) return 'SLAPS'; const hk = p.useT > 0 ? p.useK : p.hand && p.hand.k; if (hk && HAND_LABEL[hk]) return HAND_LABEL[hk];
     if (p.crab) return 'KLEM';
@@ -1290,22 +1297,22 @@
   function attack() {
     const p = S.p, wd = WEAPONS[S.cur];
     if (S.cur === 'klapper') { GT.extras.klapper(); return; }
-    if (S.cur === 'fist' || S.cur === 'durum') {
+    if (S.cur === 'fist' || S.cur === 'durum' || S.cur === 'handdoek') {
       if (p.crab || p.ear) return;
-      const dw = S.cur === 'durum';
+      const hd = S.cur === 'handdoek', dw = S.cur === 'durum' || hd;   // dw = wapen in de vuist, dus geen combo
       let n = dw ? 0 : p.combo | 0;
       if (!dw && n >= COMBO.length) {   // lange combo: Boston crab op wie er vlakbij staat
         const v = crabTarget();
         if (v) { startCrab(v); return; }
         n = 0;
       }
-      const mk = dw ? 'dw' : COMBO[n], mv = MOVES[mk], kick = mk.charAt(0) === 'k';
+      const mk = hd ? 'hd' : dw ? 'dw' : COMBO[n], mv = MOVES[mk], kick = mk.charAt(0) === 'k';
       p.atkK = mk; p.atkDur = mv.dur; p.atkT = mv.dur; A.sfx('whoosh');
       // de klap/trap landt pas als de voet of vuist er is (zelfde moment als de animatie); eerst een uitvalspas naar het dichtstbijzijnde slachtoffer
       let tv = null, bd = 1e9; const px = p.x + p.fx * mv.reach, py = p.y - 6 + p.fy * (mv.reach - 3);
       for (const e of S.peds) { if (e.dead || e.crab || e.earBy || e.inCar || e.rm) continue; const d = dist(e.x, e.y - 6, px, py); if (d < mv.rad && d < bd) { bd = d; tv = e; } }
       if (tv) { const dx = tv.x - p.x, dy = tv.y - p.y, dd = Math.hypot(dx, dy) || 1; p.fx = dx / dd; p.fy = dy / dd; p.dir = dirOf(p.fx, p.fy); p.lunge = { v: tv, t: 0.16 }; }
-      p.mel = { mk, n, t: kick ? 0.17 : dw ? 0.24 : 0.075 };   // de dürüm landt pas na de uithaal
+      p.mel = { mk, n, t: kick ? 0.17 : hd ? 0.2 : dw ? 0.24 : 0.075 };   // de dürüm landt pas na de uithaal
       p.cd = mv.rate;
     } else {
       if ((S.ammo[S.cur] || 0) <= 0) { A.sfx('empty'); p.cd = 0.3; toast('Geen kogels meer. Je staat er als een idioot bij. Ammu-Piet heeft meer.', 1800); return; }
@@ -1538,6 +1545,7 @@
     }
     A.setEngine(false);
     if (p.crab) { updateCrab(dt); return; }
+    if (IN.hit('ear') && S.cur !== 'fist') { const q = GT.missions.oorDoel(); if (q && dist(q.x, q.y, p.x, p.y) < 19) S.cur = 'fist'; }   // wapen weg, oor vast
     if (IN.hit('ear') && !p.ear && S.cur === 'fist' && GT.airZ(p) < 3 && !p.stand) { const v = earTarget(); if (v) startEar(v); }
     const sw = GT.scr2world(IN.ax(), IN.ay()), ax = sw.x, ay = sw.y;   // scherm-relatief (schuine camera): joystick omhoog = schermboven
     const sprint = IN.down.sprint;
@@ -1812,7 +1820,7 @@
   function updateBullets(dt) {
     S.bullets.forEach((b) => {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (solidAt(b.x, b.y + 8)) { b.life = 0; GT.puff(b.x, b.y, '#ffd070', 2, 30, 0.2, 1); return; }
+      if (solidAt(b.x, b.y + 8)) { if (b.own === 'p') GT.extras.poortKlap(b.x, b.y + 8, b.dmg, 5); b.life = 0; GT.puff(b.x, b.y, '#ffd070', 2, 30, 0.2, 1); return; }
       if (b.own === 'p') {
         for (const e of S.peds) {
           if (e.dead) continue;

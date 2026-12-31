@@ -59,6 +59,11 @@
   D.naPois = function (B) {
     const M = B.M, o = { x: 32.6 * T, z: 74.4 * T, a: 0, w: 178, d: 124, id: null, soort: 'fabriek', key: { wall: '#a8553d', roof: '#5b5f6c' } };
     M.gebouwen.push(o); B.blok(o.x, o.z, 0, -o.w / 2 - 1, -o.d - 1, o.w / 2 + 1, 1, 2); M.blds.push({ x: o.x, y: o.z, a: 0, w: o.w, d: o.d, poi: null }); M.fabriek = o; B.houVrij(30 * T, 79 * T, 62); B.houVrij(33 * T, 63.6 * T, 20);
+    /* ommuurde binnenplaats naast de fabriek: de Droomkever staat erachter, de houten poort moet eerst kapot (js/nieuw_acties.js) */
+    { const x0 = o.x + 90, x1 = x0 + 80, z0 = o.z - 108, z1 = o.z - 8, px = x0 + 40, pw = 34, m = (a, b, c, d) => { B.blok(0, 0, 0, a, b, c, d, 2); M.muren.push([a, b, c, d]); }; M.muren = [];
+      m(x0, z0 - 5, x1 + 5, z0); m(x1, z0, x1 + 5, z1); m(x0, z1 - 5, px - pw / 2, z1); m(px + pw / 2, z1 - 5, x1 + 5, z1); B.houVrij((x0 + x1) / 2, (z0 + z1) / 2, 62); B.houVrij(px, z1 + 26, 26);
+      const cel = []; for (let i = Math.floor((px - pw / 2) / 4); i <= Math.floor((px + pw / 2) / 4); i++) for (let j = Math.floor((z1 - 5) / 4); j <= Math.floor((z1 - 1) / 4); j++) { const k = j * M.rasterW + i; if (!M.raster[k]) { M.raster[k] = 2; cel.push(k); } }
+      M.poort = { x: px, z: z1 - 2.5, w: pw, hp: 100, cel }; M.plek.droom = { x: px, y: z0 + 40, ang: PI / 2 }; }
     M.plek['van@kade'] = { x: 91.2 * T, y: 70.9 * T, ang: 0 }; B.houVrij(91.2 * T, 70.9 * T, 26); B.houVrij(91 * T, 67.4 * T, 24);
   };
   D.naPand = function (B, o) {
@@ -78,7 +83,7 @@
     P('kruik', 73.6, 58, 0, 13); B.rond(73.6 * T, 58 * T, 8, 2); B.houVrij(70.6 * T, 60.6 * T, 24); B.houVrij(74 * T, 55 * T, 12);
     P('picnic', 67.6, 57.2, -0.3, 9); P('picnic', 67.2, 60.6, 0.4, 9); P('picnic', 77.6, 61.6, 0.2, 9); for (const q of [[70.4, 55.6, 0.5], [76.8, 57.4, -1.3], [73.4, 62, PI]]) P('bench', q[0], q[1], q[2], 7); P('bin', 71.6, 62.6, 0, 3.4); P('fietsen', 75.4, 62.9, 0.1, 6);
     /* fabrieksterrein: containers, pallets en een hek dat op een kier staat */
-    for (const q of [[40.6, 77.4, 0.12, '#c8553f'], [40.9, 80.4, 0.02, '#2f6d9b'], [41, 70.8, 1.45, '#d99a3a'], [23.4, 65, 1.2, '#5a7a5a']]) { P('container', q[0], q[1], q[2], 0, { c: q[3] }); B.blok(q[0] * T, q[1] * T, q[2], -20, -9, 20, 9, 2); }
+    for (const q of [[43.4, 78.6, 0.12, '#c8553f'], [40.9, 80.4, 0.02, '#2f6d9b'], [41.4, 65.6, 0.06, '#d99a3a'], [23.4, 65, 1.2, '#5a7a5a']]) { P('container', q[0], q[1], q[2], 0, { c: q[3] }); B.blok(q[0] * T, q[1] * T, q[2], -20, -9, 20, 9, 2); }
     for (const q of [[37, 81.8, 0.3], [27.8, 75.8, -0.2], [36.6, 76, 0.1]]) P('pallets', q[0], q[1], q[2], 7);
     /* kade: bolders, kratten en een lantaarn; de vrachtschuiten liggen in de gracht */
     for (const x of [91.6]) for (const y of [65.2, 69.6]) P('bolder', x, y, 0, 2); P('pallets', 95.4, 62.9, 0.1, 7); P('container', 98.4, 71, 0.02, 0, { c: '#5a4a8a' }); B.blok(98.4 * T, 71 * T, 0.02, -20, -9, 20, 9, 2);

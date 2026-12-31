@@ -69,6 +69,9 @@
     janBeg: ['Halven euro!', 'Halven euro?', 'HALVEN EURO!', 'Halven euro...', 'Heb je een halven euro?', 'Halven euro, alsjeblieft!'],
     keesShout: ['Stervende hoere kk kachel', 'Ik dacht wat is het koud in die douche man, kut kachel man', 'Pallets sorteren', 'Ik ga meestal naar een Spaanse, maar die is nu op vakantie', 'Lang geleden dat ik zo fijn heb genaaid zeg', 'Die Spaanse, echt een lekkerding he', 'Ik doe meestal 50 euro en dat vind ik eigenlijk zat he', 'Oh man, ze was wel goed nat, zeg. Echt gruwelijk nat.', 'Ik dacht dan maar anders proberen, dan maar achter in die kont'],
     /* [NIEUW] de tokkie die in alle drie de steden rondloopt; kan verder niks zeggen */
+    handdoek: ['Au! Mijn reet!', 'Was die NAT?!', 'Precies op de naad!', 'Dit deed mijn vader ook. Die had geen handdoek.'],   // [NIEUW] geraakt door de natte handdoek
+    /* [NIEUW] wethouder Wanbeleid, aan zijn oor door Eindje gesleept (missie 'Het Gemeentehuis') */
+    wethouderOor: ['Dat oor is gemeentelijk eigendom!', 'Ik eis een inspraakavond! Voor mijn oor!', 'Pak het andere! Met dit oor luister ik naar mijn zwager!', 'Mijn vrouw trekt harder! En zonder reden!', 'Niet zo hard! Straks hoor ik nog wat de burger wil!', 'Au! Dit komt in de notulen!'],
     denkte: ['WA DENKTE', 'WA DENKTEE', 'WA DENKTEEEE'], denkteZeldzaam: 'WA DENKTEEEEEEEEE',
     /* Café Smitje: de twee mannen voor de deur, en de gevolgen van een vaasje */
     brawlBark: ['Zeg dat nog eens!', 'Hij begon!', 'Mijn bier! MIJN BIER!', 'Kom maar op dan!', 'Ik ken jouw moeder!', 'Dat was mijn kruk!', 'Niet in mijn gezicht!', 'Ik had een vaasje te veel!', 'Wie is Henk dan?!'],
@@ -125,7 +128,7 @@
   GT.SPRAYCOLS = [['Zwart', '#1c1c24', 'zwarte'], ['Wit', '#f2f2f2', 'witte'], ['Rood', '#d02a2a', 'rode'], ['Oranje', '#f08a2a', 'oranje'], ['Geel', '#f2cf2e', 'gele'], ['Groen', '#3aa84a', 'groene'], ['Blauw', '#2a64d0', 'blauwe'], ['Paars', '#8a3ad0', 'paarse'], ['Roze', '#ff6aa8', 'roze'], ['Goud', '#e8b830', 'gouden']];
 
   /* ---------- missies ---------- */
-  /* stap-types: goto, kill, ram, getcar, garage, tow, towdrop, collect, escape, rap, wait, wanted */
+  /* stap-types: goto, kill, oor, ram, getcar, garage, tow, towdrop, collect, escape, rap, wait, wanted */
   GT.MISSIONS = [
     {
       id: 'm1', city: 'kets', start: 'frietkot', giver: 'dolf', title: 'Dürüm Speciaal', reward: 300,
@@ -209,6 +212,7 @@
       steps: [
         { t: 'goto', at: 'gemeentehuis', text: 'Ga naar het Gemeentehuis', r: 60 },
         { t: 'kill', n: 8, who: 'security', at: 'gemeentehuis', text: 'Schakel de lijfwachten uit', hostile: true },
+        { t: 'oor', who: 'wethouder', at: 'gemeentehuis', to: 'club', r: 44, text: 'Pak wethouder Wanbeleid bij zijn oor (G of OOR vasthouden)', sleep: 'Sleep de wethouder aan zijn oor naar Club Neon (niet loslaten)' },   // [NIEUW]
         { t: 'escape', text: 'Schud de politie af', level: 3 },
         { t: 'goto', at: 'club', text: 'Terug naar Club Neon', r: 36 },
       ],

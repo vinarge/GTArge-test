@@ -1,0 +1,29 @@
+GTArge F3b2-test: verbeterronde na de Tilly-test
+
+STARTEN
+Zet alle bestanden over de oude heen in de repository GTArge-test (assets/sfx blijft staan, dat zit niet in deze zip) en ververs met Ctrl+F5.
+In het tabblad van de browser hoort dan "GTArge F3b2-test" te staan.
+
+VERBETERD EN NIEUW
+Flikkeren: vlekken, strepen en tegels op de grond lagen op dezelfde hoogte over elkaar. Ze hebben nu een vaste volgorde, in Tilly en in De Kets.
+Droomkever: staat op een ommuurde binnenplaats naast de oude fabriek. De houten poort moet eerst kapot: slaan, schieten, rammen of opblazen.
+Natte handdoek: nieuw wapen, te koop in de gym voor 60 dollar. Raakt van verder weg dan een vuist.
+Missie "Het Gemeentehuis": na de lijfwachten pak je wethouder Wanbeleid bij zijn oor en sleep je hem naar Club Neon.
+
+ONGEWIJZIGD
+Alle bestaande teksten en geluiden. Eindje staat nog op zijn oude plattegrond (F3c).
+
+NIEUW OF GEWIJZIGD
+Nieuw: js/nieuw_acties.js
+Gewijzigd: index.html, js/: audio.js, city_tilly.js, content.js, extras.js, game.js, missions.js, r3d_dyn.js, r3d_people.js, r3d_stad.js, r3d_tilly.js, r3d_world.js, sprites.js, ui.js
+
+NIEUWE TEKSTEN (in de code gemarkeerd met [NIEUW])
+Wapen: Natte Handdoek. Knop: ZWIEP.
+Gym: Natte handdoek. "Wapen. Puntje nat, pols los. Wat in de kleedkamer gebeurt, blijft niet in de kleedkamer"
+Trainer Tjeerd: "Mik op het zachte deel. Bij mij is dat alles."
+Geraakt: "Au! Mijn reet!" / "Was die NAT?!" / "Precies op de naad!" / "Dit deed mijn vader ook. Die had geen handdoek."
+Opdracht: "Pak wethouder Wanbeleid bij zijn oor (G of OOR vasthouden)" / "Sleep de wethouder aan zijn oor naar Club Neon (niet loslaten)"
+Wethouder: "Dat oor is gemeentelijk eigendom!" / "Ik eis een inspraakavond! Voor mijn oor!" / "Pak het andere! Met dit oor luister ik naar mijn zwager!" / "Mijn vrouw trekt harder! En zonder reden!" / "Niet zo hard! Straks hoor ik nog wat de burger wil!" / "Au! Dit komt in de notulen!"
+
+NIEUW GELUID
+Alleen de tik van de natte handdoek.

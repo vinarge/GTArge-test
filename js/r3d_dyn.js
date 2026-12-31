@@ -525,6 +525,10 @@ const ZP = R.zitplek[c.type];
                 o.lean = 0.32 * Math.sin(Math.min(1, Math.max(0, (u - 0.25) / 0.45)) * PI);
               }
               o.arms = { r: ar, l: -r.sw * 0.4 };
+            } else if (S.cur === 'handdoek') {   // zweepslag: pols naar achter, dan vooruit; de handdoek volgt met vertraging (zie wapen())
+              o.gun = 'handdoek'; o.zw = e.atkT > 0 && e.atkK === 'hd' ? Math.min(1, 1 - e.atkT / (e.atkDur || 0.46)) : -1; const u = o.zw, sm = (x) => x * x * (3 - 2 * x);
+              const ar = u < 0 ? 0.75 : u < 0.28 ? 0.75 + 1.7 * sm(u / 0.28) : u < 0.45 ? 2.45 - 1.05 * sm((u - 0.28) / 0.17) : 1.4 - 0.65 * sm((u - 0.45) / 0.55);
+              if (u >= 0) o.lean = 0.26 * Math.sin(Math.min(1, u / 0.8) * PI); o.arms = { r: ar, l: -r.sw * 0.4 };
             } else if (S.cur !== 'fist') { o.gun = S.cur; o.arms = { r: PI / 2 * 0.95, l: -r.sw * 0.4 }; }
             else if (e.crab) {   // Boston crab: staat gespreid boven het slachtoffer (gezicht naar zijn voeten), leunt achterover en trekt zijn enkels naar zich toe
               const v = e.crab.v, vr = v && v._r;

@@ -266,6 +266,7 @@
   X.droomSpot = function (M, city) {
     if (city !== 'tilly' || M._droom !== undefined) return;
     M._droom = null;
+    if (M.plek && M.plek.droom) { const q = M.plek.droom; M._droom = { type: 'droom', color: '#ff8ad8', x: q.x, y: q.y, ang: q.ang }; M.parked.push(M._droom); return; }   // de stad wijst zelf een verborgen plek aan
     const f = M.pois && M.pois.fabriek; if (!f) return;
     const ok = (x, y) => { // vrij vlak voor een auto (± 22 x 12)
       for (const o of [[-12, -7], [12, -7], [-12, 7], [12, 7], [0, 0]]) { const tx = Math.floor((x + o[0]) / T), ty = Math.floor((y + o[1]) / T); if (GT.solidAt(M, x + o[0], y + o[1])) return false; const t = M.tiles[ty * M.w + tx]; if (t === GT.TL.WATER || t === GT.TL.ROAD) return false; }
