@@ -1495,7 +1495,7 @@
       if (c.tow && Math.abs(c.sp) < 60) { S.prompt = 'Druk op {K} om los te koppelen: ' + tName(c.tow.car); S.promptBtn = 'KOPPEL'; S.act = () => towRelease(c); return; }
       if (c.type === 'tractor' && !c.tow && Math.abs(c.sp) < 45) { const tc = towCandidate(c); if (tc) { S.prompt = 'Druk op {K} om aan te koppelen: ' + tName(tc); S.promptBtn = 'KOPPEL'; S.act = () => towAttach(c, tc); return; } }
       if (gp && !c.tow && Math.abs(c.sp) < 60 && dist(c.x, c.y, gp.x, gp.y) < 30 && !c.wreck) {   // bij de garagedeur: ACTIE = auto stallen (of wisselen)
-        S.prompt = gslot ? 'Garagebox: wissel met ' + gName(gslot) : 'Auto in de garagebox zetten'; S.act = () => garageStore(c); return;
+        S.prompt = gslot ? 'Garagebox: wissel met ' + gName(gslot) : 'Auto in de garagebox zetten'; S.promptBtn = gslot ? 'WISSEL' : 'STAL'; S.act = () => garageStore(c); return;
       }
       if (Math.abs(c.sp) < 60) { S.prompt = 'Uitstappen'; S.act = exitCar; }
       return;

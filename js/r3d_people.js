@@ -140,9 +140,19 @@
     }
     if (o.gun && !(o.sm > 0)) { wapen(d, o, B, ar, K, armTo, arm, hi, id, doneL); doneR = true; if (o.gun === 'shotgun' || o.gun === 'rpg') doneL = true; }
     if (o.bord) { const h = armTo(1, [3.6, 13.2, 4.6], [0, -1, 0.6]); doneL = true; const zw = Math.sin(T * 2.3 + id) * 0.07; tr(t, h[0], h[1], h[2]); mul(B, t, G); rotX(rm, 0.1 + zw); mul(G, rm, G); d.ow = 0.6; d.tube(G, 0, 0, -2.2, 6.5, 0.2, 0.2, 0.2, 0.2, K('#a5824a'), null, 6, true, true); tr(t, 0.15, 8.6, 0); mul(G, t, E); d.ow = 1; d.box(E, 0.14, 2.35, 5.0, K('#fbf8ee'), R.faces.bord, true); rotY(rm, PI); mul(E, rm, E); d.ow = 0; tr(t, 0.02, 0, 0); mul(E, t, E); d.box(E, 0.14, 2.35, 5.0, K('#fbf8ee'), R.faces.bord, true); d.ow = 1; }
+    if (o.vast && !doneR && !doneL && !o.arms && !sc && !o.angry) {   // [NIEUW] studenten en geleerden: stapel boeken tegen de borst of een opengeklapte laptop
+      const bk = (x, y, z, X, Y, Z, c, a, b) => { tr(t, x, y, z); mul(B, t, E); if (b) { rotY(rm, b); mul(E, rm, E); } if (a) { rotZ(rm, a); mul(E, rm, E); } d.box(E, X, Y, Z, typeof c === 'string' ? K(c) : c); }, fx = frontX(9.6) + Math.max(0, belly) * 0.4;
+      if (o.vast === 'laptop') { armTo(1, [fx + 1.9, 8.9, 2.1]); armTo(-1, [fx + 1.9, 9.1 + Math.sin(T * 9 + id) * 0.18, -2.1]); d.ow = 0.7; bk(fx + 2.0, 9.55, 0, 1.5, 0.16, 2.3, '#c9ced8'); bk(fx + 3.7, 11.0, 0, 0.14, 1.55, 2.3, '#aab0bc', -0.28); d.ow = 0; bk(fx + 3.5, 11.0, 0, 0.08, 1.3, 2.05, '#7fe0ff', -0.28); d.ow = 1; doneR = doneL = true; }
+      else { armTo(1, [fx + 1.5, 7.6, 0.9], [0, -0.6, 1]); doneL = true; d.ow = 0.7; [['#c8402c', 0, 0.08], ['#2f6fb8', 1.05, -0.1], ['#e0a83a', 2.1, 0.05]].forEach((c, i) => { bk(fx + 1.15, 8.8 + c[1], 0.7, 1.25 - i * 0.08, 0.46, 2.0 - i * 0.12, c[0], 0, c[2]); if (hi) { d.ow = 0; bk(fx + 1.22, 8.8 + c[1], 0.7, 1.25 - i * 0.08, 0.3, 2.06 - i * 0.12, '#f6f1e0', 0, c[2]); d.ow = 0.7; } }); d.ow = 1; }
+    }
     if (!doneR) arm(-1, ar, bR, spr, sc || o.open); if (!doneL) arm(1, al, bL, spr, sc || o.wave);
 
     /* ---- kleding en spullen op het lijf ---- */
+    if (has('toga') || has('labjas')) {   // [NIEUW] wijd gewaad of witte jas over de benen
+      const lab = has('labjas'), y0 = lab ? 3.6 : 1.5, zw = Math.sin(ph * 2) * 0.12 * amp, w = 3.0 + 0.5 * amp + Math.max(0, fat) * 0.4; d.loft(B, [[0.05 + zw, y0, 0, 0, 1, 0, w * (lab ? 0.9 : 1.02), w * 1.06], [0.1, 6.4, 0, 0, 1, 0, frontX(6.6) + 0.35, rbAt(6.6) + 0.4], [mix3(0.22, 0, 0.5) + belly * 0.35, 9.6, 0, 0, 1, 0, frontX(9.6) + 0.16, rbAt(9.6) + 0.24]], 14, shirt, { c0: 0.04, c1: 0.1 });
+      if (lab) { d.ow = 0; plaat(6.8, 12.9, () => 0.1, K('#8d8896'), 0.3); d.ow = 1; }
+    }
+    if (has('bef')) { const c = K('#f8f5ea'); d.ow = 0.6; for (let s = -1; s <= 1; s += 2) plaat(10.6, 13.2, (k) => mix3(0.62, 0.4, k), c, 0.2, s * 0.55); d.ow = 1; }
     if (has('apron')) { const w = K('#f4efe4'); d.ow = 0.8; plaat(6.0, 11.6, (k) => mix3(2.55 * fk + belly * 0.25, 1.35, sm(k)), w, 0.12); d.ow = 0;
       if (hi) { [[8.4, 1.0, 0.42], [9.3, -0.9, 0.3], [7.5, -1.1, 0.35], [7.9, 0.1, 0.2]].forEach((p, i) => { tr(t, xAt(p[0], p[1]) + 0.22, p[0], p[1]); mul(B, t, E); d.sph(E, 0, 0, 0, 0.1, p[2], p[2] * 1.2, K(i % 2 ? '#c8402c' : '#d99a3a'), 7, 4); }); }
       d.ow = 1; for (let s = -1; s <= 1; s += 2) d.loft(B, [[xAt(11.5, 1.1) + 0.05, 11.5, s * 1.15, 0, 1, 0, 0.14, 0.2], [0.9, 13.5, s * 1.35, -0.6, 1, 0, 0.14, 0.2]], 5, w); }
@@ -188,7 +198,7 @@
       const hb = Math.abs(Math.sin(ph)) * 0.15 * amp;
       d.loft(C, [[2.05, 17.05, 0, -1, 0.04, 0, 3.0, 2.62], [1.3, 17.15, 0, -1, 0.04, 0, 3.4, 3.02], [0.1, 17.25, 0, -1, 0.02, 0, 3.68, 3.3], [-1.3, 17.2 + hb, 0, -1, -0.1, 0, 3.5, 3.15], [-2.6, 16.9 + hb, 0, -1, -0.3, 0, 2.7, 2.5], [-3.5, 16.45 + hb, 0, -1, -0.45, 0, 1.55, 1.5]], 18, shirt, { c1: 0.75, sq: 2.1 });
       const rp = [], n = hi ? 20 : 12; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; rp.push(2.0 + 0.22 * Math.cos(a), 17.05 + 3.05 * Math.cos(a), 2.66 * Math.sin(a)); }
-      d.ow = 0.7; d.loop(C, rp, 0.52, rib, 7); d.ow = 1;
+      d.ow = 0.7; d.loop(C, rp, 0.52, rib, 7); d.ow = 1; if (q.held) haar(d, q, hair, has, hi, amp, ph);
     } else {
       if (!helm && !me) { d.ow = 0.8; if (!ver) for (let s = -1; s <= 1; s += 2) { d.sph(C, -0.05, 16.75, s * 2.62, 0.62, 0.92, 0.36, skinH, 8, 5); if (hi) d.sph(C, 0.08, 16.7, s * 2.86, 0.34, 0.55, 0.16, mulc(skinH, 0.8), 6, 4); } d.ow = 1; haar(d, q, hair, has, hi, amp, ph); }
       hoed(d, q, K, has, hi, helm, me);
@@ -238,9 +248,22 @@
 
   /* ---------- kapsels: schalen die schuin over de schedel vallen, plus losse plukken ---------- */
   function haar(d, q, c, has, hi, amp, ph) {
-    const st = q.style, hat = has('helmopen') || has('cap') || has('strawhat') || has('paperhat') || has('icehat') || st === 'beanie', v = q.v;
+    const st = q.style, hat = has('helmopen') || has('cap') || has('strawhat') || has('paperhat') || has('icehat') || has('baret') || st === 'beanie', v = q.v;
     const schaal = (tilt, lat, rx, ry, rz, x, y) => { tr(t, x || 0, y || 17.35, 0); mul(C, t, V); rotZ(rm, tilt); mul(V, rm, V); d.sph(V, 0, 0, 0, rx, ry, rz, c, 16, 8, { lat0: lat }); };
     const pluk = (x, y, z, dx, dy, dz, r, col) => d.loft(C, [[x, y, z, dx, dy, dz, r, r], [x + dx * 0.55, y + dy * 0.55, z + dz * 0.55, dx, dy, dz, r * 0.75, r * 0.75], [x + dx, y + dy, z + dz, dx, dy + 0.1, dz, r * 0.12, r * 0.12]], 7, col || c, { c0: 0.2, up: Math.abs(dz) > Math.abs(dx) + Math.abs(dy) ? [1, 0, 0] : null });
+    if (q.held && (st === 'short' || st === 'hood')) {   // de hoofdpersoon: opgeschoren zijkanten, bovenop voller en opzij gekamd, volle lage haarlijn met losse plukjes
+      const kam = q.haarKam || (q.haarKam = mulc(q.hair, 0.86)), lok = (x, y, z, dx, dy, dz, r) => d.loft(C, [[x, y, z, dx, dy, dz, r, r * 0.8], [x + dx * 0.6 + 0.12, y + dy * 0.55, z + dz * 0.4, dx * 0.6, dy, dz, r * 0.72, r * 0.6], [x + dx, y + dy, z + dz, dx * 0.2, dy, dz * 1.4, 0.06, 0.06]], 6, kam, { up: [1, 0, 0], c0: 0.2 });
+      if (st === 'hood') {   // onder de capuchon: alleen de voorste lok
+        d.ow = 0.5; d.loft(C, [[1.5, 19.15, -1.75, 0.5, 0.35, 1, 0.3, 0.5], [2.05, 19.6, -0.9, 0.3, 0.2, 1, 0.5, 0.62], [2.2, 19.7, 0.1, 0, 0, 1, 0.5, 0.66], [2.0, 19.45, 1.0, -0.4, -0.3, 1, 0.45, 0.62], [1.5, 18.85, 1.85, -0.5, -0.5, 1, 0.2, 0.35]], 9, c, { up: [1, 0, 0], c0: 0.3, c1: 0.3 }); d.ow = 0.4; lok(2.5, 19.35, 0.45, 0.25, -0.55, 0.45, 0.2); lok(2.55, 19.4, -0.1, 0.2, -0.45, 0.4, 0.18); d.ow = 1; return;
+      }
+      const k1 = q.haarKort || (q.haarKort = mixc(q.skin, q.hair, 0.55)), k2 = q.haarKort2 || (q.haarKort2 = mixc(q.skin, q.hair, 0.28));
+      d.ow = 0.4; tr(t, -0.32, 17.3, 0); mul(C, t, V); rotZ(rm, 0.42); mul(V, rm, V); d.sph(V, 0, 0, 0, 2.8, 2.9, 2.82, k1, 18, 5, { lat0: -0.12, lat1: 0.9 }); d.ow = 0; d.sph(V, 0, 0, 0, 2.77, 2.87, 2.79, k2, 18, 2, { lat0: -0.36, lat1: -0.11 });   // opgeschoren, naar onderen steeds korter
+      d.ow = 0; for (let k = -1; k <= 1; k += 2) d.loft(C, [[1.25, 19.5, k * 1.75, 0, -1, k * 0.3, 0.34, 0.9], [1.05, 18.5, k * 2.2, 0, -1, k * 0.2, 0.32, 0.9], [0.65, 17.5, k * 2.45, -0.2, -1, 0.05, 0.28, 0.6], [0.45, 16.7, k * 2.5, 0, -1, 0, 0.16, 0.3]], 9, k1, { up: [1, 0, 0], c1: 0.1 });   // slapen en bakkebaard: geen inhammen
+      d.ow = 1; tr(t, -0.12, 18.35, 0); mul(C, t, V); rotZ(rm, 0.26); mul(V, rm, V); d.sph(V, 0, 0, 0, 2.72, 2.3, 2.74, c, 20, 8, { lat0: 0.1 }); if (hat) return;
+      d.loft(C, [[1.15, 19.35, -2.3, 0.35, 0.5, 1, 0.3, 0.4], [1.75, 20.15, -1.45, 0.25, 0.3, 1, 0.72, 0.8], [2.0, 20.45, -0.4, 0, 0, 1, 0.8, 0.9], [1.95, 20.2, 0.75, -0.1, -0.3, 1, 0.72, 0.85], [1.55, 19.55, 1.8, -0.3, -0.7, 1, 0.5, 0.65], [1.0, 18.95, 2.45, -0.4, -0.9, 0.8, 0.12, 0.2]], 11, c, { up: [1, 0, 0], c0: 0.3, c1: 0.2 });   // voorkant: vol en opzij gekamd
+      d.ow = 0; for (let i = 0; i < (hi ? 6 : 3); i++) { const x = 1.9 - i * (hi ? 0.72 : 1.4), L = []; for (let j = 0; j <= 7; j++) { const a = -0.72 + 1.75 * j / 7, X = x / 2.72 - 0.05 * j / 7, w = Math.sqrt(Math.max(0, 1 - X * X)), yy = 2.33 * w * Math.cos(a), k = Math.sin(j / 7 * PI); L.push([X * 2.74, yy, 2.77 * w * Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0.03 + 0.07 * k, 0.03 + 0.09 * k]); } if (i) d.loft(V, L, 5, kam, { up: [1, 0, 0] }); }   // kamstrepen
+      d.ow = 0.4; lok(2.5, 19.75, 0.45, 0.3, -0.75, 0.5, 0.24); lok(2.45, 19.7, 0.95, 0.3, -0.6, 0.5, 0.2); d.ow = 1; return;
+    }
     if (st === 'bald') { if (hi) { d.ow = 0; d.gl = 1; d.gl = 0; d.ow = 1; } return; }
     if (st === 'comb') {   // kale kop met een rand en drie haren die eroverheen gelegd zijn
       tr(t, -0.15, 17.2, 0); mul(C, t, V); rotZ(rm, 0.42); mul(V, rm, V); d.sph(V, 0, 0, 0, 2.85, 2.7, 2.85, c, 16, 4, { lat0: -0.45, lat1: 0.3 });
@@ -296,6 +319,10 @@
       d.ow = 0.8; d.gl = 0.8; d.loft(V, [[2.2, 0.15, 0, 1, -0.25, 0, 0.16, 2.35], [3.4, -0.2, 0, 1, -0.35, 0, 0.14, 2.0], [4.1, -0.5, 0, 1, -0.4, 0, 0.1, 1.2]], 12, K('#0e0f16'), { c1: 0.2 }); tr(t, 3.3, 1.55, 0); mul(V, t, E); rotZ(rm, -PI / 2 + 0.5); mul(E, rm, E); d.tube(E, 0, 0, -0.1, 0.16, 0.6, 0.6, 0.45, 0.45, K('#f2c530'), null, 6, true, false); d.gl = 0; d.ow = 1;
     } else if (has('cap')) {   // gewone pet
       fr(-0.05, 17.9, 0.12); d.sph(V, 0, 0, 0, 2.95, 2.75, 2.92, cap, 16, 7, { lat0: 0.08 }); d.ow = 0.85; d.loft(V, [[2.2, 0.45, 0, 1, 0.02, 0, 0.2, 2.45], [3.7, 0.38, 0, 1, -0.1, 0, 0.18, 2.25], [4.7, 0.2, 0, 1, -0.2, 0, 0.14, 1.45]], 12, mulc(cap, 0.78), { c1: 0.3 }); if (hi) { d.ow = 0.4; d.sph(V, 0, 2.8, 0, 0.4, 0.22, 0.4, mulc(cap, 0.78), 7, 4); } d.ow = 1;
+    }
+    if (has('baret')) {   // [NIEUW] vierkante afstudeerhoed met kwastje
+      const c = K('#1d1a26'); fr(-0.1, 18.3, 0.1); d.loft(V, [[0, -0.5, 0, 0, 1, 0, 2.95, 2.95], [0, 1.0, 0, 0, 1, 0, 2.85, 2.85], [0, 1.9, 0, 0, 1, 0, 2.4, 2.4]], 14, c, { c1: 0.1 }); tr(t, 0, 2.15, 0); mul(V, t, E); rotY(rm, PI / 4 + 0.12); mul(E, rm, E); d.box(E, 3.5, 0.26, 3.5, c, null, true);
+      const g = K(q.kwast || '#ffce3a'), zw = Math.sin((S.time || 0) * 3 + (q.v.neus || 0) * 9) * 0.25; d.ow = 0.5; d.sph(V, 0, 2.55, 0, 0.42, 0.28, 0.42, g, 7, 4); d.loft(V, [[0, 2.55, 0, 0.5, 0, 1, 0.16, 0.16], [2.2, 2.6, 2.7, 0.5, -0.2, 0.6, 0.16, 0.16], [2.6, 1.6, 3.3 + zw * 0.4, 0, -1, 0, 0.16, 0.16], [2.6, 0.3, 3.35 + zw, 0, -1, 0, 0.16, 0.16]], 5, g); d.loft(V, [[2.6, 0.4, 3.35 + zw, 0, -1, 0, 0.26, 0.26], [2.6, -1.3, 3.4 + zw * 1.5, 0, -1, 0, 0.5, 0.5]], 7, g, { c0: 0.1, c1: 0.1 }); d.ow = 1;
     }
     if (has('strawhat')) { const c = K('#e8cc70'); fr(-0.1, 18.7, 0.1); d.loft(V, [[0, -0.1, 0, 0, 1, 0, 5.0, 4.9], [0, 0.12, 0, 0, 1, 0, 5.1, 5.0], [0, 0.4, 0, 0, 1, 0, 3.2, 3.2], [0, 1.9, 0, 0, 1, 0, 2.7, 2.7], [0, 2.5, 0, 0, 1, 0, 2.1, 2.1]], 18, c, { c0: 0.05, c1: 0.25 }); d.ow = 0.6; d.loft(V, [[0, 0.4, 0, 0, 1, 0, 3.24, 3.24], [0, 1.15, 0, 0, 1, 0, 3.02, 3.02]], 16, K('#8a3a30')); d.ow = 1; }
     if (has('paperhat')) { fr(-0.1, 18.7, 0.1); d.loft(V, [[0, 0, 0, 0, 1, 0, 2.75, 2.75], [0, 2.4, 0, 0, 1, 0, 2.95, 2.6]], 16, K('#fafafa'), { c1: 0.15 }); d.ow = 0; d.loft(V, [[0, 0.25, 0, 0, 1, 0, 2.8, 2.8], [0, 0.85, 0, 0, 1, 0, 2.85, 2.78]], 16, K('#d33')); d.ow = 1; }

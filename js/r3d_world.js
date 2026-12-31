@@ -197,7 +197,7 @@
     const scene3 = {};
     const stad = R.stadBouw({ M, G, rr, pick, rnd, signs, signGeo, litGeo, lamps, raam, bord, group, MT, COL }); if (M.net) { stad.zones(); stad.wegen(); } else stad.oud();
     M.gebouwen.forEach((b) => (b.soort === 'eettent' ? eettent(b) : b.soort === 'huis' ? huis(b) : b.soort === 'winkel' ? stad.winkel(b) : stad.tilly[b.soort] ? stad.tilly[b.soort](b) : stad.flat(b)));
-    if (M.net && M.C.gracht) { stad.tilly.gracht(); stad.tilly.muren(); }
+    if (M.net && M.C.gracht) { stad.tilly.gracht(); stad.tilly.muren(); if (stad.tilly.schotel) { stad.tilly.schotel(); stad.tilly.horizon(); } }
     M.statics.forEach((q) => { if (q.k === 't') boom(q); else if (q.kind === 'bush') struik(q); else if (q.k === 'p') ding(q); });
 
     stad.verte();

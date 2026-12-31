@@ -19,7 +19,7 @@
     },
     {
       id: 'weetnietwat', file: 'assets/music/arge-weetnietwat-schets31.mp3', title: 'Weet Niet Wat', artist: 'Vin Arge', cat: 'onuitgebracht', gain: 1.2,
-      unlock: { city: 'eindje', anchor: [10, 50], hint: 'Een bandje ligt op een rustig grasveldje in het westen van Eindje, ver van de drukte.' },
+      unlock: { city: 'eindje', anchor: [23, 64], hint: 'Een bandje ligt op een rustig grasveldje in het westen van Eindje, ver van de drukte.' },
     },
     {
       /* alleen te horen als je in de zeldzame auto ('droom') rijdt; staat pas in de lijst nadat je hem hebt gehoord */

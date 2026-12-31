@@ -365,7 +365,7 @@
       skin: hx(look.skin || '#e0ac82'), hair: hx(look.hair || '#222222'), shirt: hx(look.shirt || '#888888'), pants: hx(look.pants || '#2a4a8a'), shoes: hx(look.shoes || '#eeeeee'),
       cap: hx(look.cap || '#223a8a'), acc: look.acc || [], fat: look.thin ? -0.55 : look.fat | 0, style: look.style || 'short', long: look.long !== false, hoodie: !!look.hoodie, logo: !!look.logo,
     };
-    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held;
+    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held; q.vast = look.vast || null; q.kwast = look.kwast || '#ffce3a';
     q.mouth = look.mouth != null ? look.mouth : (() => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.6 ? 2 : r < 0.8 ? 3 : r < 0.9 ? 4 : 5; })();
     // eigen trekken per uiterlijk: altijd dezelfde voor hetzelfde personage
     let h = 7; const ks = (look.skin || '') + (look.hair || '') + (look.shirt || '') + (look.pants || '') + (look.style || ''); for (let i = 0; i < ks.length; i++) h = (h * 31 + ks.charCodeAt(i)) >>> 0; const rn = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8 & 1023) / 1023; };
@@ -568,6 +568,7 @@ const ZP = R.zitplek[c.type];
             else if (e.state !== 'sit') o.arms = { r: 0.35, l: 0.5 };
           }
         }
+        if (!isP && q.vast && !e.dead && !e.sleeping && (e.state === 'walk' || e.state === 'idle') && !(e.atkT > 0) && !(e.hitT > 0) && !e.towBy && !e.earBy) o.vast = q.vast;   // boeken of laptop in de armen
         if (!isP && e.kickT > 0 && !e.dead) {   // schop onder de kont: vooroverbuigen, armen in de lucht, even omhoog gehipt, strompelende benen
           const k = Math.min(1, e.kickT / 0.6), w = Math.sin(S.time * 30 + e.id) * 0.3;
           o.gun = null; o.sm = 0; o.sit = 0; o.lean = -0.5 * Math.min(1, k * 1.8); o.arms = { r: 2.5 + w, l: 2.3 - w };

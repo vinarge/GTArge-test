@@ -1,0 +1,45 @@
+GTArge F3c2-test: Eindje in 3D
+
+STARTEN
+Zet alle bestanden over de oude heen in de repository GTArge-test (assets/sfx blijft staan, dat zit niet in deze zip) en ververs met Ctrl+F5.
+In het tabblad van de browser hoort dan "GTArge F3c2-test" te staan.
+Zonder missies naar Eindje: knop "Stad" bovenin (alleen in de testversie).
+
+NIEUW
+Eindje heeft een eigen stratenplan: een ringweg om het centrum, een riviertje met bruggen, een plein, twee parken en woonstraten aan de westkant.
+Stadion met tribunes, veld en lichtmasten. Gemeentehuis met klokkentoren. Club Neon met discobal.
+Glazen kantoren, bakstenen fabriekspanden en flats met verlichte ramen in de avond.
+Campus met een universiteit (zuilen, klok, toren met een reuzenafstudeerhoed), een schoolbord buiten en een vliegende schotel op poten. Op het stadsplein staat een reuzengloeilamp.
+Studenten met afstudeerhoed en kwastje, en geleerden in toga of witte jas. Ze lopen rond met boeken of een laptop en roepen af en toe iets.
+Garage: de actieknop heet STAL als de garagebox leeg is en WISSEL als er al iets in staat. In alle drie de steden.
+Hoofdpersoon: nieuw kapsel met opgeschoren zijkanten, bovenop vol en opzij gekamd. Ook onder de capuchon zie je nu haar.
+
+VERPLAATST
+Het onuitgebrachte bandje van Eindje ligt nog steeds op een rustig grasveldje in het westen, nu in het park.
+
+ONGEWIJZIGD
+Alle bestaande teksten en geluiden.
+
+NIEUW OF GEWIJZIGD SINDS F3b2
+Nieuw: js/city_eindje.js, js/r3d_eindje.js, js/nieuw_campus.js
+Gewijzigd: index.html, js/: f3_test.js, game.js, r3d_dyn.js, r3d_people.js, r3d_stad.js, r3d_world.js, tracks.js
+
+NIEUWE TEKSTEN (in de code gemarkeerd met [NIEUW])
+Knoppen: STAL / WISSEL. Bord: UNIVERSITEIT EINDJE
+Studenten:
+- Achtste jaar. Ik begin het gebouw te vinden.
+- Mijn scriptie gaat over waarom mijn scriptie niet af is.
+- Ik heb een tien voor aanwezigheid. Ik was er niet.
+- Veertigduizend euro schuld. Maar wel een kwastje.
+- Die hoed mag pas af als ik een baan heb. Ik douche ermee.
+- Negenhonderd bladzijden. Ik gebruik hem tegen de wind.
+- Mijn laptop is leeg. Ik ook.
+- Ik studeer rechten. Voor als jij klaar bent.
+Geleerden:
+- Ik heb bewezen dat de maandag bestaat. Niemand was blij.
+- Volgens mijn berekening sta jij hier niet. Rot op.
+- Veertig jaar onderzoek naar de reet van de mier. Hij is klein.
+- Ik ben professor in iets. Vraag niet door.
+- Die schotel? Daar hadden we een werkgroep voor. Die is opgestegen.
+- Mijn vrouw zei: ik of de wetenschap. Ik mis haar. Statistisch gezien.
+- Ik heb de Nobelprijs bijna gewonnen. Ik stond er vlakbij.
