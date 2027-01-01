@@ -68,16 +68,16 @@
     const rr = (a, b) => a + rnd() * (b - a), pk = (a) => a[(rnd() * a.length) | 0];
 
     /* afstandsveld tot het hart van de weg, met afgeronde hoeken op kruispunten (raster 4 px) */
-    const gw = W / C4 + 1, gh = H / C4 + 1, df = new Float32Array(gw * gh).fill(120), t2 = new Float32Array(gw * gh);
+    const gw = W / C4 + 1, gh = H / C4 + 1, df = new Float32Array(gw * gh).fill(120), t2 = new Float32Array(gw * gh), goed = new Float32Array(gw * gh).fill(120), welk = new Int32Array(gw * gh);
     N.lines.forEach((L, ri) => {
       t2.fill(120); const n = L.length - 1, u0 = [L[0][3], -L[0][2]], u1 = [L[n][3], -L[n][2]], b0 = L[0], b1 = L[n], kop0 = N.edges.find((e) => e.road === ri && e.i0 === 0).a.dood, kop1 = N.edges.find((e) => e.road === ri && e.i1 === n).b.dood;
       const ext = (p, u, s) => { const o = []; for (let k = 1; k < 24; k++) o.push([p[0] + u[0] * s * k * 4, p[1] + u[1] * s * k * 4]); return o; };
       const A = L.concat(kop0 ? ext(b0, u0, -1) : [], kop1 ? ext(b1, u1, 1) : []);
-      for (const p of A) { const r = 104, i0 = Math.max(0, Math.ceil((p[0] - r) / C4)), i1 = Math.min(gw - 1, Math.floor((p[0] + r) / C4)), j0 = Math.max(0, Math.ceil((p[1] - r) / C4)), j1 = Math.min(gh - 1, Math.floor((p[1] + r) / C4)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = i * C4 - p[0], y = j * C4 - p[1], d = x * x + y * y, k = j * gw + i; if (d < t2[k] * t2[k]) t2[k] = Math.sqrt(d); } }
+      A.forEach((p, pi) => { const r = 104, i0 = Math.max(0, Math.ceil((p[0] - r) / C4)), i1 = Math.min(gw - 1, Math.floor((p[0] + r) / C4)), j0 = Math.max(0, Math.ceil((p[1] - r) / C4)), j1 = Math.min(gh - 1, Math.floor((p[1] + r) / C4)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = i * C4 - p[0], y = j * C4 - p[1], d = x * x + y * y, k = j * gw + i; if (d < t2[k] * t2[k]) { t2[k] = Math.sqrt(d); welk[k] = pi; } } });
       for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-        const k = j * gw + i; let a = t2[k]; if (a >= 119) continue; const x = i * C4, y = j * C4;
-        if (!kop0 && hyp(x - b0[0], y - b0[1]) < 125) { const b = -((x - b0[0]) * u0[0] + (y - b0[1]) * u0[1]); if (b > 0) a += 1.5 * b; } if (!kop1 && hyp(x - b1[0], y - b1[1]) < 125) { const b = (x - b1[0]) * u1[0] + (y - b1[1]) * u1[1]; if (b > 0) a += 1.5 * b; }   // aansluitende weg: geen bult aan de overkant van een T-splitsing
-        const q = df[k], K = 30, m = Math.max(K - Math.abs(a - q), 0) / K; df[k] = Math.min(a, q) - m * m * K * 0.25;
+        const k = j * gw + i; let a = t2[k], g = a; if (a >= 119) continue; const kop = welk[k] < n / 2, staart = !kop && welk[k] <= n; const x = i * C4, y = j * C4;
+        if (!kop0 && hyp(x - b0[0], y - b0[1]) < 125) { const b = -((x - b0[0]) * u0[0] + (y - b0[1]) * u0[1]); if (b > 0) { a += 1.5 * b; if (kop) g += 1.5 * b; } } if (!kop1 && hyp(x - b1[0], y - b1[1]) < 125) { const b = (x - b1[0]) * u1[0] + (y - b1[1]) * u1[1]; if (b > 0) { a += 1.5 * b; if (staart) g += 1.5 * b; } }   // aansluitende weg: geen bult aan de overkant van een T-splitsing
+        const q = df[k], K = 30, m = Math.max(K - Math.abs(a - q), 0) / K; df[k] = Math.min(a, q) - m * m * K * 0.25; const q2 = goed[k], m2 = Math.max(K - Math.abs(g - q2), 0) / K; goed[k] = Math.min(g, q2) - m2 * m2 * K * 0.25;
       }
     });
     M.veld = (x, z) => { const X = clamp(x / C4, 0, gw - 1.001), Y = clamp(z / C4, 0, gh - 1.001), i = X | 0, j = Y | 0, u = X - i, v = Y - j, k = j * gw + i; return (df[k] * (1 - u) + df[k + 1] * u) * (1 - v) + (df[k + gw] * (1 - u) + df[k + gw + 1] * u) * v; };
@@ -205,6 +205,12 @@
       M.gebouwen = M.gebouwen.filter((b) => { if (b.id || b.soort !== 'huis' || !bijOp(b.x, b.z, 100)) return true; leeg(b.x, b.z, b.a, -b.w / 2 - 8, -b.d - 10, b.w / 2 + 8, 40); M.blds = M.blds.filter((o) => o.x !== b.x || o.y !== b.z); const erf = (x, z) => { const c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c; return Math.abs(u) < b.w / 2 + 26 && v > -b.d - 6 && v < 34; }; M.vlakken = M.vlakken.filter((v) => !(Math.abs(v.x - b.x) < 60 && Math.abs(v.z - b.z) < 60)); M.statics = M.statics.filter((o) => { if (o.k === 't' || !erf(o.x, o.y)) return true; leeg(o.x, o.y, 0, -10, -10, 10, 10); return false; }); M.parked = M.parked.filter((o) => !erf(o.x, o.y)); return false; });
       for (let u = -q.R; u <= q.R; u += 2) for (const s of [-1, 1]) for (const v of [37.5, 40]) { const x = q.x + q.tx * u - q.tz * v * s, z = q.z + q.tz * u + q.tx * v * s, k = ((z / C4) | 0) * hw + ((x / C4) | 0); if (M.bult(x, z) > 2.5 && hit[k] !== 4) hit[k] = Math.max(hit[k], 1); }
     });
+
+    /* Een weg die bij zijn eigen begin weer uitkomt (de ring van Tilly) kreeg daar een gat van zo'n 100 punten: de uitloop van het ene eind gumde het begin van het andere uit.
+       Het goede veld gaat er pas hier in, zodat alle gebouwen, bomen en lantaarns precies op hun oude plek blijven staan */
+    const gat = new Set(); for (let k = 0; k < df.length; k++) if (goed[k] < RAND && df[k] - goed[k] > 2) gat.add(k); df.set(goed);
+    if (gat.size) M.statics = M.statics.filter((q) => { if ((q.k !== 't' && q.kind !== 'bush') || M.veld(q.x, q.y) > RAND + 2 || !gat.has(Math.round(q.y / C4) * gw + Math.round(q.x / C4))) return true;   // een boom die in het gat was geplant staat nu op straat: weg ermee
+      for (let b = ((q.y - 9) / C4) | 0; b <= (q.y + 9) / C4; b++) for (let a = ((q.x - 9) / C4) | 0; a <= (q.x + 9) / C4; a++) { const k = b * hw + a; if (hit[k] === 1 || hit[k] === 2) hit[k] = 0; } return false; });
 
     /* ---- tegels voor de bestaande logica ---- */
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

@@ -11,6 +11,7 @@
   GT.CAST.rinus = { name: 'Roadie Rinus' /* [NIEUW] */, look: { skin: '#d9a07c', hair: '#4a3a30', style: 'krans', shirt: '#201d26', pants: '#3a3d4a', shoes: '#16161a', acc: ['beard'], fat: 2 }, port: { skin: '#d9a07c', hair: '#4a3a30', style: 'krans', shirt: '#201d26', acc: ['beard'], fat: 1, mouth: 'grin', brows: 'raised', bg: '#5a3a7a' } };
   O.TX = { deur: 'O13 binnengaan', nog: 'Nog een keer optreden in O13', over: 'Overslaan' };
   O.MISSIE = {
+    vrijNa: 'm6',   // pas te spelen na deze verhaalmissie ('Het Decor Moet Mee'); andere missie? Vul hier het id uit content.js in
     id: 'o13', zij: true, mod: O, city: 'tilly', start: 'rinus', giver: 'rinus', title: 'Uitverkocht', reward: 700,
     intro: [['rinus', 'Capuchon. Jij kan rappen, hè?'], ['ketser', 'Wie zegt dat?'], ['rinus', 'Niemand. Maar de hoofdact zit met zijn lul vast in de rookmachine en ik heb binnen achthonderd man staan die al aan de muren likken.'], ['ketser', 'Achthonderd?'], ['rinus', 'Veertig. Maar ze stinken voor achthonderd.'], ['ketser', 'En de soundcheck?'], ['rinus', 'Die was goed. Niks deed het, maar het klonk fantastisch. Hup, naar binnen. Zevenhonderd dollar en een handdoek. De handdoek moet terug.']],
     steps: [{ t: 'o13in', text: 'Ga O13 binnen en breek de tent af' }, { t: 'o13show', text: 'Breek de tent af' }],
@@ -100,7 +101,7 @@
     if (q.fase === 'show') {
       const k = q.X.findIndex((s) => q.t < s.t0 + s.len); if (k < 0) { q.fase = 'uit'; q.t = 0; stil(0.15); A.beat(false); titel.className = ''; A.sfx('zaal'); A.sfx('juich1', { delay: 0.2 }); S.flash = 0.25; return; }
       const s = q.X[k]; if (k !== q.i) {
-        q.i = k; q.s = s; if (k) A.sfx('scratch', { v: 0.55 }); speel(s); q.puls = 1; S.shake = Math.max(S.shake, s.snel ? 3 : 4.5); S.flash = 0.1; if (s.duik) { A.sfx('zaal'); A.sfx('juich0', { delay: 0.5 }); } else if (!s.snel && k % 2) A.sfx('juich' + (k % 4), { v: 0.5, delay: 0.3 });
+        q.i = k; q.s = s; speel(s); q.puls = 1; S.shake = Math.max(S.shake, s.snel ? 3 : 4.5); S.flash = 0.1; if (s.duik) { A.sfx('zaal'); A.sfx('juich0', { delay: 0.5 }); } else if (!s.snel && k % 2) A.sfx('juich' + (k % 4), { v: 0.5, delay: 0.3 });
         if (s.r) { titel.children[0].textContent = s.r.t.title; titel.children[1].textContent = s.r.t.artist; titel.className = ''; void titel.offsetWidth; titel.className = 'aan k' + (k % 4) + (s.snel ? ' snel' : ''); }
       }
       const b = (q.t - s.t0) / s.T; if (Math.floor(b) !== q.slag) q.puls = Math.max(q.puls, 0.75); q.slag = Math.floor(b); q.b = b; return;
@@ -114,7 +115,8 @@
 
   /* ---------- missie ---------- */
   const deur = () => S.M && S.M.pois.o13;
-  O.gever = () => { const o = S.M && S.M.pois.rinus; return o && S.city === 'tilly' && !S.mission && !S.o13 && S.state !== 'over' ? { id: 'rinus', x: o.x, y: o.y } : null; };
+  O.vrij = () => S.mIdx > GT.MISSIONS.findIndex((m) => m.id === O.MISSIE.vrijNa);
+  O.gever = () => { const o = S.M && S.M.pois.rinus; return o && S.city === 'tilly' && O.vrij() && !S.mission && !S.o13 && S.state !== 'over' ? { id: 'rinus', x: o.x, y: o.y } : null; };
   O.staat = () => { const o = S.M && S.M.pois.rinus; return S.mission && S.mission.m === O.MISSIE && S.city === 'tilly' ? o : O.gever(); };   // Rinus blijft bij de deur tot de klus klaar is
   O.actie = function (p, bd) {
     const g = O.gever(); if (g) { const d = hyp(p.x - g.x, p.y - g.y) - 3; if (d < bd) return { d, prompt: 'Praten met ' + GT.CAST.rinus.name + ' - missie: ' + O.MISSIE.title, act: () => { O.voorbereid(); GT.missions.start(O.MISSIE); } }; }
