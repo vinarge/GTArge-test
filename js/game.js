@@ -1537,6 +1537,7 @@
       if (Math.abs(c.sp) < 60) { S.prompt = 'Uitstappen'; S.act = exitCar; }
       return;
     }
+    if (GT.extras.dribbelt && GT.extras.dribbelt()) { S.prompt = 'Schiet'; S.promptBtn = 'SCHIET'; return; }   // [NIEUW] bal aan de voet: loslaten is schieten
     let best = null, bd = 28;
     if (gp) { const d = dist(p.x, p.y, gp.x, gp.y); if (d < bd) { bd = d; best = gslot ? { d, prompt: 'Auto uit de garagebox halen: ' + gName(gslot), act: garageTake } : { d, prompt: 'Garagebox (leeg)', act: () => toast('Rij met een auto naar de garagedeur en druk op ACTIE: dan staat hij veilig in je garagebox.', 3200) }; } }
     // missiestart
@@ -1559,7 +1560,8 @@
       if (d >= 26 && GT.carEdgeDist(c, p.x, p.y) < 10) d = 24;   // tegen de neus of staart van een lange auto
       if (d < 26 && d < bd) { bd = d; best = { d, prompt: 'Instappen: ' + (c.name || GT.CARS[c.type].n), act: () => enterCar(c) }; }
     }
-    { const f = GT.extras.fietsActie(p, bd); if (f) best = f; }
+    { const f = GT.extras.fietsActie(p, bd); if (f) { best = f; if (f.d != null) bd = f.d; } }
+    { const f = GT.extras.balActie && GT.extras.balActie(p, bd); if (f) best = f; }   // [NIEUW] voetbal: Dribble
     if (best) { S.prompt = best.prompt; S.act = best.act; if (best.knop) S.promptBtn = best.knop; }
   }
 

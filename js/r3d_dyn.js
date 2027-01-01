@@ -582,6 +582,9 @@ const ZP = R.zitplek[c.type];
           if (e.vb === 'jaag' && e.state === 'walk') { const w = Math.sin(S.time * 13); o.arms = { r: 2.5 + w * 0.4, l: 1.5 }; o.angry = 1; }
           if (e.vb === 'scheids' && e.state === 'walk') { const w = Math.sin(S.time * 15); o.arms = { r: 2.6 + w * 0.3, l: 2.6 - w * 0.3 }; o.scared = 1; }
           if (e.vb === 'kaal' && e.state === 'walk') o.angry = 1;
+          if (e.vb === 'keepT' && !e.dead) { const u = (e.shag || 0) / 3.4; o.sm = 0.72 + 0.28 * Math.max(0, Math.sin(Math.min(1, u / 0.55) * PI)); o.smK = 'shag'; o.fire = u > 0.15 && u < 0.42; o.arms = { r: 0, l: 0.1 }; }   // keeper van Berndijk: altijd een zware shag
+          if (e.bang > S.time) { o.scared = 1; o.lean = -0.45; o.arms = { r: 2.7, l: 2.7 }; }
+          if (e.juich > S.time && !(e.valT > S.time)) { const w = S.time * 11 + e.id; o.y += Math.abs(Math.sin(w)) * 3.2; o.arms = { r: 2.75 + Math.sin(w * 1.3) * 0.3, l: 2.75 - Math.sin(w * 1.3) * 0.3 }; o.angry = 0; o.praat = 1; o.lean = 0.1; }
           if (!isP && e.junk) {
             o.lean = e.state === 'sit' ? -0.3 : -0.2; o.swing *= 0.55;
             if (e.state === 'sit') { o.sit = 1; o.swing = 0; if (!(e.smk > 0)) o.arms = { r: 1.0, l: 1.0 }; }

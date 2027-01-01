@@ -71,7 +71,8 @@
     function gracht() {
       M.water.forEach((p) => p.forEach((a, i) => {
         const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.5 || Math.min(M.road(a[0], a[1]), M.road(b[0], b[1])) < 1 || a[0] < -30 || a[1] < -30 || a[0] > M.pw + 30 || a[1] > M.ph + 30) return; const an = Math.atan2(b[1] - a[1], b[0] - a[0]), g = G('small', a[0], a[1]);
-        g.at(a[0], 0, a[1], an); g.box(-0.4, 0, i % 2 ? -1.6 : -1.54, l + 0.4, i % 2 ? 1.62 : 1.5, i % 2 ? 1.6 : 1.54, i % 2 ? '#b9afa0' : '#aca292');
+        const muur = (u, w) => { if (w - u < 0.5) return; g.at(a[0], 0, a[1], an); g.box(u - 0.4, 0, i % 2 ? -1.6 : -1.54, w + 0.4, i % 2 ? 1.62 : 1.5, i % 2 ? 1.6 : 1.54, i % 2 ? '#b9afa0' : '#aca292'); };
+        const nat = (u) => M.water.some((w) => w !== p && GT.inVlak(a[0] + (b[0] - a[0]) * u / l, a[1] + (b[1] - a[1]) * u / l, w)); let van = null; for (let u = 0; u < l; u += 0.5) { const n = nat(u); if (!n && van == null) van = u; if (n && van != null) { muur(van, u); van = null; } } if (van != null) muur(van, l);   // geen kademuur waar twee grachten in elkaar overlopen
       }));
       if (M.steiger) {   // [NIEUW] houten steiger met stapel gebittendozen: hier lever je de smokkelwaar af
         const q = M.steiger, xf = [q.x, 0, q.y, Math.atan2(q.ny, q.nx) - PI / 2], s = G('small', q.x, q.y), d = G('deco', q.x, q.y); for (let i = 0; i < 8; i++) { s.at(...xf); s.box(-20 + i * 5, 2.2, -13, -15.4 + i * 5, 3.2, 6, i % 2 ? '#b98a5a' : '#a5774a', { skip: '' }); } for (const x of [-19, 0, 19]) { s.at(...xf); s.lathe(x, 6.4, [[1.4, -2], [1.4, 7.4], [0, 8]], 8, '#6b4426'); }

@@ -175,7 +175,7 @@ Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstap
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v27` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v29` met één ophogen.
 
 ## Aanpassen
 
@@ -218,3 +218,7 @@ Puur statisch: `index.html`, `style.css`, `manifest.webmanifest`, `sw.js` (offli
 ## Savegames
 
 Savegames uit oudere versies laden gewoon. Geld, missies, wapens, kleren, döners, garage en ontgrendelde steden blijven staan. Je begint altijd bij het vaste beginpunt van de stad waar je was.
+
+- Voetbal bij Berndijk: bij de bal wordt de actieknop Dribble (E of de knop vasthouden), tijdens het dribbelen Schiet (loslaten). Het schot gaat op hoofdhoogte, ook op straat; wie hem tegen zijn hoofd krijgt valt om. Twee keepers, juichende spelers en wissels. Raakt de bal kwijt, dan ligt hij vanzelf weer op de middenstip.
+- Tilly: de splitsing van de grachten is open water; kademuren staan alleen nog langs de oever.
+- Dansmodus rustiger: alleen de neus van de Groene Heer gaat op en neer op de maat, de achterkant blijft liggen. Bij snelle nummers eens per twee tellen.

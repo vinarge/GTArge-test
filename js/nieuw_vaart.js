@@ -7,12 +7,14 @@
   /* ---------- waar is water? alles rekent met de echte vorm van de gracht, zodat de romp netjes langs de kade schuurt ---------- */
   const laagBrug = (M, x, y) => M.veld(x, y) < 38 && !(M.bult && M.bult(x, y) > 14);   // bruggen die niet opgehoogd zijn: daar past geen schuit onder
   const RAND = 12;
-  V.water = (x, y) => { const M = S.M; return !!M.net && x > RAND && y > RAND && x < M.pw - RAND && y < M.ph - RAND && M.water.some((p) => GT.inVlak(x, y, p)) && !laagBrug(M, x, y); };
+  const bijSteiger = (M, x, y) => { const q = M.steiger; if (!q) return false; const n = (x - q.x) * q.nx + (y - q.y) * q.ny; return n > -4 && n < 8.2 && Math.abs((x - q.x) * q.ny - (y - q.y) * q.nx) < 21 && n; };   // de palen van de steiger staan in het water
+  V.water = (x, y) => { const M = S.M; return !!M.net && x > RAND && y > RAND && x < M.pw - RAND && y < M.ph - RAND && M.water.some((p) => GT.inVlak(x, y, p)) && !laagBrug(M, x, y) && bijSteiger(M, x, y) === false; };
   V.vast = (x, y) => !V.water(x, y);
   /* kortste weg terug het water in voor een punt van de romp; null = ligt al in het water */
   function terug(x, y) {
     const M = S.M; if (V.water(x, y)) return null;
     if (x <= RAND || y <= RAND || x >= M.pw - RAND || y >= M.ph - RAND) return [x <= RAND ? RAND + 0.3 - x : x >= M.pw - RAND ? M.pw - RAND - 0.3 - x : 0, y <= RAND ? RAND + 0.3 - y : y >= M.ph - RAND ? M.ph - RAND - 0.3 - y : 0];
+    { const n = bijSteiger(M, x, y); if (n !== false) return [M.steiger.nx * (8.5 - n), M.steiger.ny * (8.5 - n)]; }
     if (M.water.some((p) => GT.inVlak(x, y, p))) { const g = [M.veld(x + 3, y) - M.veld(x - 3, y), M.veld(x, y + 3) - M.veld(x, y - 3)], l = hyp(g[0], g[1]) || 1, d = 38.4 - M.veld(x, y); return [g[0] / l * d, g[1] / l * d]; }
     let bd = 1e9, bx = 0, by = 0;
     for (const p of M.water) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], t = GT.clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), qx = a[0] + dx * t, qy = a[1] + dy * t, d = hyp(qx - x, qy - y); if (d < bd) { bd = d; bx = qx; by = qy; } }

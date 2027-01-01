@@ -240,7 +240,7 @@
     if (M.net) {
       const ZK = { stad: '#e2d5bd', fabriek: '#c9b08a', kade: '#cfc6b8', park: '#8ed05a', veld: '#4f9f3e', zand: '#f2dc9c', plein: '#d98a62', parkeer: '#75707f', akker: '#a9b850' };
       M.zones.forEach((z) => vl(z.p, ZK[z.soort] || '#8ed05a', z.soort === 'park' ? 0 : 5));
-      M.water.forEach((p) => { if (!M.C.gracht) vl(p, '#e9d9a4', 20); vl(p, '#35a9b8', 5); golf(() => { pad(p); g.closePath(); }); });
+      M.water.forEach((p) => { if (!M.C.gracht) vl(p, '#e9d9a4', 20); vl(p, '#35a9b8', 5); }); if (M.water.length > 1) M.water.forEach((p) => vl(p, '#35a9b8', 0)); M.water.forEach((p) => { golf(() => { pad(p); g.closePath(); }); });
       const lijn = (b, k, st) => { g.strokeStyle = k; g.lineWidth = b; g.setLineDash(st || []); M.net.lines.forEach((L) => { pad(L); g.stroke(); }); g.setLineDash([]); };
       lijn(RAND * 2 + 7, INK); lijn(RAND * 2, '#ead9b4'); lijn(HALF * 2 + 5, INK); lijn(HALF * 2, '#5d5768'); g.lineCap = 'butt'; lijn(3.4, '#ffe9a8', [14, 13]); g.lineCap = 'round';
     } else {   // tussenversie voor steden die nog op tegels staan
