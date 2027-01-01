@@ -81,7 +81,7 @@
     /* zandvlakte: tenten, parasols, het bord TE HUUR */
     const zand = [['tent', 113, 51, 0.2, 17], ['tent', 119, 57, -0.4, 17], ['tent', 117, 81, 0.5, 17], ['parasol', 100.5, 57.5, 0, 3], ['parasol', 118.5, 66, 0, 3], ['parasol', 104, 78.5, 0, 3], ['picnic', 109, 81, 0.3, 9], ['palm', 98.8, 66.8, 0, 3], ['palm', 117.4, 71.5, 1, 3], ['palm', 111.5, 77.2, 2, 3], ['palm', 121.5, 48.5, 2.6, 3], ['palm', 100.4, 84, 4, 3], ['palm', 122, 76, 5, 3], ['palmpot', 112, 54.5, 0, 4], ['tesign', 97.8, 52.5, 0, 0]];
     zand.forEach((q) => { P(q[0], q[1], q[2], q[3], q[4]); B.houVrij(q[1] * T, q[2] * T, 20); }); B.blok(97.8 * T, 52.5 * T, 0, -15, -2, 15, 2, 1); B.houVrij(106 * T, 53 * T, 60);
-    /* reclamebord Durum Speciaal langs de weg bij Gekke Ahmet */
+    /* reclamebord langs de weg bij Gekke Ahmet */
     { const f = M.gebouwen.find((o) => o.id === 'frietkot'); let z = null; for (const q of B.kand.slice().sort((a, b) => Math.hypot(a.p[0] - f.x - 150, a.p[1] - f.z - 60) - Math.hypot(b.p[0] - f.x - 150, b.p[1] - f.z - 60))) { const s = q.p[3] < 0 ? 1 : -1, o = Object.assign(B.gevel(q.p, s, 50), { w: 44, d: 8 }); if (q.vrij && B.past(o, 8)) { z = o; break; } } if (z) { B.prop('billboard', z.x, z.z, z.a, 0); B.blok(z.x, z.z, z.a, -20, -3, 20, 3, 1); B.houVrij(z.x, z.z, 26); } }
     /* parkeerplaats: vakken en auto's; de inrit blijft vrij */
     for (const rij of [[77.9, 1], [83.2, -1]]) for (let i = 0; i < 8; i++) { const x = (30 + i * 1.75) * T; if (rnd() > 0.55) { const c = B.pk(['hatch', 'sedan', 'van', 'hatch', 'sport']); M.parked.push({ type: c, color: B.pk(GT.CARS[c].cols), x, y: rij[0] * T, ang: rij[1] * PI / 2 }); } }

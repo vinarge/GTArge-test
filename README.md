@@ -175,7 +175,7 @@ Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstap
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v30` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v31` met één ophogen.
 
 ## Aanpassen
 
@@ -223,3 +223,4 @@ Savegames uit oudere versies laden gewoon. Geld, missies, wapens, kleren, döner
 - Tilly: de splitsing van de grachten is open water; kademuren staan alleen nog langs de oever.
 - Dansmodus rustiger: alleen de neus van de Groene Heer gaat op en neer op de maat, de achterkant blijft liggen. Bij snelle nummers eens per twee tellen.
 - Ouwe Mesttrekker: in elke stad staat er nu altijd een (De Kets bij het park, Tilly en Eindje op de parkeerplaats). Wat achter je staat krijgt een gele ring, groen als je kunt koppelen; de camera gaat omhoog zodat je het ziet, en mensen blijven staan. Nieuwe tekst bij het instappen: Rij achteruit tegen een voertuig of een persoon en haak hem aan.
+- Reclamebord bij Gekke Ahmet: Van dürüm word je niet döner.
