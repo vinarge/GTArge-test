@@ -101,7 +101,7 @@
       const opts = [[hl - u + 0.05, 1, 0], [hl + u + 0.05, -1, 0], [hw - v + 0.05, 0, 1], [hw + v + 0.05, 0, -1]].sort((a, b) => a[0] - b[0]);
       for (const o of opts) {
         const nu = u + o[1] * o[0], nv = v + o[2] * o[0], nx = c.x + nu * co - nv * si, ny = c.y + nu * si + nv * co;
-        if (!blockedC(nx, ny, r)) { e.x = nx; e.y = ny; if (ped) wijk(e, o[1] * co - o[2] * si, o[1] * si + o[2] * co); break; }
+        if (!blockedC(nx, ny, r)) { e.x = nx; e.y = ny; if (ped && !GT.trekWacht(e)) wijk(e, o[1] * co - o[2] * si, o[1] * si + o[2] * co); break; }
       }
     }
   }
@@ -216,6 +216,7 @@
     // zeldzame wagens die in een garagebox staan, staan niet ook nog eens buiten; wat je net over de weg meebrengt ook niet
     const pk = M.parked.filter((c) => !((c.type === 'droom' || c.type === 'hover') && ((carKeep && carKeep.car && carKeep.car.type === c.type) || GT.garageHas(c.type))));
     pk.filter((c) => c.type === 'droom' || c.type === 'hover' || c.type === 'boot').forEach((c) => GT.spawnCar(c.type, c.color, c.x, c.y, c.ang, { parked: true, free: true }));
+    { const q = { kets: M.plek && M.plek['tractor@park'], tilly: { x: 76 * 16, y: 31 * 16, ang: Math.PI / 2 }, eindje: { x: 88 * 16, y: 28 * 16, ang: Math.PI / 2 } }[id]; if (q && M.net) GT.spawnCar('tractor', undefined, q.x, q.y, q.ang, { parked: true, free: true }).trek = true; }   // [NIEUW] in elke stad staat altijd een Ouwe Mesttrekker klaar
     pk.filter((c) => c.type !== 'droom' && c.type !== 'hover' && c.type !== 'boot').forEach((c) => GT.spawnCar(c.type, c.color, c.x, c.y, c.ang, { parked: true, guard: true }));
     M.collect.forEach((c) => { if (!S.collected[id].includes(c.id)) S.pickups.push({ x: c.x, y: c.y, kind: 'gold', cid: c.id, t: Math.random() * 6 }); });
     if (id === 'tilly' && !S.rpgFound && GT.radio) {   // verstopt: achter de oude fabriek
@@ -1389,6 +1390,7 @@
     c.driver = 'player'; c.ai = null; c.parked = false; c.siren = false; p.car = c; c.sp = Math.max(0, c.sp * 0.3); c.om = 0; c.rider = null;
     A.sfx(GT.CARS[c.type].fiets ? 'clank' : 'carDoor'); GT.missions && GT.missions.onEnterCar(c);
     GT.ui && GT.ui.carName(c.name || GT.CARS[c.type].n);
+    if (c.type === 'tractor' && !c.tow && !(S.trekKan >= 3)) { S.trekKan = (S.trekKan || 0) + 1; toast('Rij achteruit tegen een voertuig of een persoon en haak hem aan (' + (document.body.classList.contains('touch') ? 'KOPPEL' : 'E') + ').', 4200); }   // [NIEUW] uitleg, tot je het een keer hebt gedaan
   }
   function exitCar() {
     const c = S.p.car, p = S.p; if (!c) return;
@@ -1411,9 +1413,18 @@
   const tName = (o) => o.type ? (o.name || GT.CARS[o.type].n) : (o.dead ? 'lijk' : o.kind === 'cop' || o.kind === 'me' ? 'agent' : 'voetganger');
   const towDim = (o) => { if (o.type) { const L = GT.CARS[o.type].l; return { ae: L / 2, ax: L * 0.2, gap: TGAP, ped: false }; } return { ae: 8, ax: 0, gap: 4, ped: true }; };
   function hitchPt(c) { const d = GT.CARS[c.type].l / 2 + THITCH; return [c.x - Math.cos(c.ang) * d, c.y - Math.sin(c.ang) * d]; }
+  /* [NIEUW] wat staat er achter de trekker? Voor de camera, de pijl erboven, en zodat mensen blijven staan in plaats van weg te lopen */
+  const haakbaar = (o, c) => !(o === c || o.rm || o.towBy || o.noHook || (o.type ? o.tow || o.driver || o.ai || GT.CARS[o.type].boot : o.snel || o.inCar || o.crab || o.earBy || o.mission));
+  function trekMik(c) {
+    S.trekMik = null; if (!c || c.type !== 'tractor' || c.tow || c.wreck || c.sp > 45) return; const h = hitchPt(c), cs = Math.cos(c.ang), sn = Math.sin(c.ang); let bd = 82;
+    const kijk = (o) => { if (!haakbaar(o, c)) return; const dx = o.x - h[0], dy = o.y - h[1], u = -(dx * cs + dy * sn), v = Math.abs(dy * cs - dx * sn); if (u > -4 && u < bd && v < 12 + u * 0.3) { bd = u; S.trekMik = o; } };
+    for (const o of S.cars) if (Math.abs(o.x - c.x) < 110 && Math.abs(o.y - c.y) < 110) kijk(o); for (const e of S.peds) if (Math.abs(e.x - c.x) < 110 && Math.abs(e.y - c.y) < 110) kijk(e);
+    S.trekAf = bd;
+  }
+  GT.trekWacht = (e) => { const c = S.p.car; return e === S.trekMik && !!c && c.type === 'tractor' && !c.tow && S.trekAf < 55 && e.state === 'walk' && !e.hostile && (c.sp < -1 || S.trekAf < 16 && Math.abs(c.sp) < 45); };   // staat te kijken hoe die trekker achteruit komt
   function towCandidate(c) {
     if (c.type !== 'tractor' || c.tow || c.wreck) return null;
-    const h = hitchPt(c); let best = null, bd = 9.5;
+    const h = hitchPt(c); let best = null, bd = 12;
     for (const o of S.cars) {
       if (o === c || o.rm || o.towBy || o.tow || o.driver || o.ai) continue;
       const d = GT.carEdgeDist(o, h[0], h[1]);
@@ -1440,7 +1451,7 @@
     const rx = o.x - e * Math.cos(ang) * dm.ax, ry = o.y - e * Math.sin(ang) * dm.ax;   // wielas-punt: aan de kant die van de haak af wijst
     o.towEnd = e; o.towBy = c; o.sp = 0; o.sl = 0;
     c.tow = { car: o, k: 0, blockT: 0, rx, ry, d0: Math.hypot(h[0] - rx, h[1] - ry), a0: ang, dust: 0 };
-    A.sfx('clank');
+    A.sfx('clank'); S.trekKan = 9;
     if (dm.ped) {
       o.state = o.state === 'sit' ? 'walk' : o.state; o.stunT = 0; o.smk = 0; o.hostile = false; o.poseAng = ang;
       if (!o.dead) GT.bark(o, pick(['HÉ! WAT DOE JE?!', 'Haal dat touw eraf!', 'Ik ben geen aanhanger!']), 2.2);
@@ -1521,7 +1532,7 @@
   function interactions() {
     const p = S.p, M = S.M;
     S.prompt = ''; S.act = null; S.promptBtn = '';
-    if (S.state !== 'play' || S.p.jat) return;
+    if (S.state !== 'play' || S.p.jat) return; trekMik(p.car);
     const gp = M.pois.garagebox, gslot = S.garage && S.garage[S.city];
     if (gp && !S.garageHint[S.city] && !S.mission && dist(p.x, p.y, gp.x, gp.y) < 75) {   // eenmalig per stad: wat is dat blauwe gebouwtje?
       S.garageHint[S.city] = true;
@@ -1774,6 +1785,7 @@
     if (e.junk && GT.extras.junkTick(e, dt, d)) return;
     if (e.brawl && GT.extras.brawlTick(e, dt)) return;
     if (e.post && GT.extras.postTick(e, dt)) return;
+    if (GT.trekWacht(e)) { const a = Math.atan2(S.p.car.y - e.y, S.p.car.x - e.x); e.hd = e.ha = (e.hd == null ? a : e.hd + GT.angDiff(e.hd, a) * Math.min(1, dt * 6)); e.haD = e.dir; return; }
     if (e.vb && GT.extras.voetbalTick(e, dt)) return;
     let vx = 0, vy = 0, spd = 0;
     if (e.kind === 'cop' || e.kind === 'me') {

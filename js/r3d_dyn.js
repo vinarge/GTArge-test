@@ -685,6 +685,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       /* grondmarkeringen */
       const tg = GT.missions.target(), pulse = Math.sin(S.time * 4);
       const ring = (x, z, col, r) => { const rr = (r + pulse * 1.5) * 2.1; fxB.flat(x, gh(M, x, z) + 0.35, z, 0, rr, rr, FUV('ring'), col, 0.95); };
+      if (S.trekMik && S.p.car && !S.p.car.tow) { const q = S.trekMik; ring(q.x, q.y, S.promptBtn === 'KOPPEL' ? [0.45, 1, 0.5] : [1, 0.88, 0.24], q.type ? GT.CARS[q.type].l * 0.62 : 10); }   // [NIEUW] dit kun je achter de trekker hangen; groen = dichtbij genoeg
       for (const k in GT.SHOPS) { const o = M.pois[k]; if (o && o.door && inV(o.x, o.y)) ring(o.x, o.y, [1, 0.55, 0.78], 9); }
       if (S.city === 'kets' && M.pois[M.C.home] && inV(M.pois[M.C.home].x, M.pois[M.C.home].y)) { const o = M.pois[M.C.home]; ring(o.x, o.y, [0.55, 0.86, 1], 9); }
       if (tg) { if (tg.kind === 'water') { const rr = (40 + pulse * 2) * 1.6; if (S.mission && S.mission.i === 2) fxB.flat(tg.x, 0.5, tg.y, 0, rr, rr, FUV('ring'), [1, 0.88, 0.24], 0.95); } else ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12); }

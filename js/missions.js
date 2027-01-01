@@ -51,7 +51,8 @@
       }
       case 'getcar': {
         const o = poiPos(st.at, st.off), vast = M.plek && M.plek[st.car + '@' + st.at], sp = vast || GT.findSpot(M, o.x, o.y, 24, { walk: true });   // vast = plek die de stad zelf aanwijst (oprit)
-        const c = GT.spawnCar(st.car, undefined, sp.x, sp.y, vast ? vast.ang : Math.PI / 2, { parked: true, mission: true, free: true });
+        let c = vast && S.cars.find((q) => q.trek && q.type === st.car && !q.driver && !q.wreck && !q.towBy && Math.hypot(q.x - sp.x, q.y - sp.y) < 60); if (c) { c.mission = true; c.hp = c.maxHp; }   // hij staat er al
+        else c = GT.spawnCar(st.car, undefined, sp.x, sp.y, vast ? vast.ang : Math.PI / 2, { parked: true, mission: true, free: true });
         ms.car = c; if (st.car === 'sport') c.col = '#f5a623';
         if (st.junk) { // verhaal-junk zit naast het busje
           const js = GT.findSpot(M, sp.x - 22, sp.y + 6, 10, { walk: true });

@@ -303,7 +303,8 @@
       const P = GT.ppos(), car = S.p.car, sp = car ? Math.abs(car.sp || 0) : 0, spk = Math.min(1, sp / 170);
       const fx = -SY, fz = -CY, ax = P.x, az = P.y, gy = car && car.laag ? 0 : R.groundH(M, ax, az);
       const cl = car ? (GT.CARS[car.type] || { l: 24 }).l : 0;
-      const D = car ? 38 + cl * 1.1 + 34 * spk : 46, H = car ? 27 + cl * 0.25 + 8 * spk : 21, L = car ? 46 + 34 * spk : 30, Ht = car ? 4 : 5;
+      { const wil = car && car.type === 'tractor' && !car.wreck && !car.tow && (S.trekMik || car.sp < -4) ? 1 : 0; TP.ach = (TP.ach || 0) + (wil - (TP.ach || 0)) * Math.min(1, rdt * 2.6); if (!car) TP.ach = 0; }   // [NIEUW] trekker: hoger en naar achteren, zodat je ziet wat er achter de trekhaak staat
+      const D = car ? 38 + cl * 1.1 + 34 * spk + 42 * TP.ach : 46, H = car ? 27 + cl * 0.25 + 8 * spk + 26 * TP.ach : 21, L = car ? (46 + 34 * spk) * (1 - 0.8 * TP.ach) : 30, Ht = car ? 4 : 5;
       // niet door gebouwen en boomkruinen heen kijken: loop de lijn achter het personage af en stop vlak voor het eerste massieve punt.
       // Is er te weinig ruimte (rug tegen een muur), dan schuift de camera niet in het lichaam maar omhoog: steeds meer van bovenaf (zoals de 'recht'-camera).
       const MG = 3, WT = GT.TL.WATER, sol = (x, z) => { if (M.hit) return M.hit(x, z, true); const tx = Math.floor(x / 16), ty = Math.floor(z / 16); if (tx < 0 || ty < 0 || tx >= M.w || ty >= M.h) return true; const i = ty * M.w + tx; return M.solid[i] === 1 && M.tiles[i] !== WT; };   // water is niet massief: boven een meer (hovercraft) kijkt de camera gewoon over het water
