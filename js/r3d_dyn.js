@@ -366,7 +366,7 @@
     let q = lookCache.get(look); if (q) return q;
     q = {
       skin: hx(look.skin || '#e0ac82'), hair: hx(look.hair || '#222222'), shirt: hx(look.shirt || '#888888'), pants: hx(look.pants || '#2a4a8a'), shoes: hx(look.shoes || '#eeeeee'),
-      cap: hx(look.cap || '#223a8a'), acc: look.acc || [], fat: look.thin ? -0.55 : look.fat | 0, style: look.style || 'short', long: look.long !== false, hoodie: !!look.hoodie, logo: !!look.logo,
+      maat: look.maat || 1, cap: hx(look.cap || '#223a8a'), acc: look.acc || [], fat: look.thin ? -0.55 : look.fat | 0, style: look.style || 'short', long: look.long !== false, hoodie: !!look.hoodie, logo: !!look.logo,
     };
     q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held; q.vast = look.vast || null; q.kwast = look.kwast || '#ffce3a'; q.streep = look.streep ? hx(look.streep) : null; q.kous = look.kous ? hx(look.kous) : null;
     q.mouth = look.mouth != null ? look.mouth : (() => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.6 ? 2 : r < 0.8 ? 3 : r < 0.9 ? 4 : 5; })();
@@ -509,7 +509,8 @@ const ZP = R.zitplek[c.type];
       const meleePose = (e, o, r) => {   // stoot of trap: zelfde animatie voor de speler en voor poppetjes die terugslaan
         const k = e.atkK || 'pr', ph = Math.min(1, 1 - e.atkT / (e.atkDur || 0.32)), a = Math.sin(ph * PI), ex = Math.min(1, a * 1.8);
         if (k === 'ks') {   // kopstoot: hoofd en romp naar achter, dan met het voorhoofd vooruit rammen; de handen houden hem vast
-          const u = ph < 0.3 ? 0.36 * Math.sin(ph / 0.3 * PI / 2) : ph < 0.48 ? 0.36 - 0.88 * (ph - 0.3) / 0.18 : -0.52 * (1 - (ph - 0.48) / 0.52); o.lean = u; o.knik = u * 0.75; o.arms = { r: 1.15 * ex, l: 1.15 * ex }; return;
+          const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, uit = sm(ph / 0.26) * (1 - sm((ph - 0.3) / 0.13)), ram = sm((ph - 0.31) / 0.13) * (1 - sm((ph - 0.62) / 0.38));   // uit = hoofd in de nek, ram = voorhoofd erin (raak op 0,44, blijft even staan)
+          o.lean = 0.42 * uit - 0.56 * ram; o.ks = 1; o.knik = 0.62 * uit - 0.5 * ram; const w = Math.max(uit, ram), st = (ram * 1.0 - uit * 0.45) * 2.6; o.arms = { r: -0.55 * uit - 0.95 * ram, l: -0.55 * uit - 0.95 * ram }; o.legs = [0.42 * w, -0.4 * w]; o.legK = 0.28 * w + 0.1; o.angry = 1; o.x += Math.cos(o.ang) * st; o.z += Math.sin(o.ang) * st; return;
         }
         if (k === 'k1' || k === 'k2') { o.kick = a; o.kickA = k === 'k2' ? 1.85 : 1.55; o.arms = { r: -0.6 * a, l: 0.9 * a }; o.lean = 0.28 * a; }
         else if (k === 'pl') o.arms = { r: r.sw * 0.9, l: PI / 2 * 0.95 * ex };
@@ -608,7 +609,7 @@ const ZP = R.zitplek[c.type];
           const h = []; for (let i = 0; i <= N; i++) h.push(gh(M, e.x + ca * LEN * i / N, e.y + sa * LEN * i / N) - g0);
           b = h[N] / LEN; for (let i = 0; i <= N; i++) a = Math.max(a, h[i] - b * LEN * i / N);
           a += g0 - gyT; const k = l.b == null ? 1 : Math.min(1, dt * 10); l.b = l.b == null ? b : l.b + (b - l.b) * k; l.a += (a - l.a) * k;
-          o.helling = Math.atan(l.b); o.y += l.a * o.dead; if (e.crab) o.nek = 0.75;
+          o.rug = e.rug && !e.crab && !e.towBy ? 1 : 0; o.helling = Math.atan(l.b); o.y += l.a * o.dead; if (e.crab) o.nek = 0.75;
         } else if (e._lig) e._lig = null;
         // bobbing bij lopen
         o.ph = e.anim * PI; o.amp = r.amp; o.rate = r.rate; o.turn = r.turn || 0; o.id = e.id || 0; o.air = isP && e.z - (e.gz || 0) > 0.6 ? 1 : 0;

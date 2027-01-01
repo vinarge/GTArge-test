@@ -169,13 +169,13 @@ Repository → *Settings → Pages* → *Deploy from a branch* → `main` / `/ (
 
 Na de eindversie erbij gekomen: Het Snooker in De Kets met een speelbare pooltafel (`js/nieuw_snooker.js`, eigen 2D-scherm, de 3D-wereld staat dan stil), Jan Smit staat altijd buiten naast de deur van Café Smitje, voetbalclub Berndijk met veld en kantine in De Kets (`js/nieuw_voetbal.js`, `js/r3d_voetbal.js`), een nieuwe combo (slag, slag met de andere arm, kopstoot, twee trappen, Boston crab), de grijpstok van Hennie in de Zoemende Zorgkar (aanvalstoets = slaan, remmen met Shift of achteruit), twee raketjes achterop diezelfde kar (F, Q of de knop TURBO: vijf seconden keihard, zes seconden bijkomen; `X.turbo` in `js/nieuw_fietsen.js`) en geen radio meer op de fiets.
 
-Stadsrand: `js/r3d_rand.js` bouwt de zichtbare muur op de botsgrens van elke stad (De Kets, Tilly en Eindje elk een eigen stijl, met poorten bij de uitvalswegen). Dezelfde muur staat op de minimap (`roads.js`) en schuin raken laat een auto erlangs schuren (`langsRand` in `game.js`).
+Stadsrand: `js/r3d_rand.js` bouwt de zichtbare muur op de botsgrens van elke stad (De Kets, Tilly en Eindje elk een eigen stijl, met poorten bij de uitvalswegen). Dezelfde muur staat op de minimap (`roads.js`) en schuin raken laat een auto erlangs schuren (`langsRand` in `game.js`). Per stad wisselt de muur af met kippengaas met prikkeldraad, bouwhekken en houten weidehekken; welk stuk waar staat pas je aan in `GT.RANDPLAN` in `roads.js`.
 
 Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstappen op de kant) en de extra missie Smokkelvaart van Natte Nico; alle teksten staan bij `V.TX` en `V.MISSIE`. De brug over het kanaal is opgehoogd (`hoog` in `city_tilly.js`, `M.bult` in `roads.js`).
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v25` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v27` met één ophogen.
 
 ## Aanpassen
 

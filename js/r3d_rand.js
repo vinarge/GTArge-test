@@ -1,5 +1,6 @@
 /* GTArge - [NIEUW] de stadsrand in 3D: een zichtbare omheining op de plek waar de stad ophoudt (de botsgrens in roads.js, 6 eenheden binnen de kaartrand).
    De Kets: golvende sprookjesmuur met torentjes en paddenstoelen. Tilly: bakstenen fabrieksmuur met graffiti en prikkeldraad. Eindje: wit beton en staal met lichtsnoeren.
+   Per stad afgewisseld met kippengaas met prikkeldraad, bouwhekken en houten weidehekken; waar wat staat is GT.RANDPLAN in roads.js.
    Uitvalswegen krijgen een poort, een doodlopende weg krijgt dichte deuren en boven water loopt de muur door met een rooster eronder. */
 (function () {
   'use strict';
@@ -61,8 +62,19 @@
     const t = R.tex.mk(c, { mip: true, aniso: 4 }); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; R._graf = c; return (plaat = t);
   }
 
+  /* ---------- gaas: twee herhalende plaatjes met doorzichtige mazen. Ver weg wordt het vanzelf een grijze waas in plaats van geflikker ---------- */
+  const gaasMat = {};
+  function gaas(soort) {
+    if (gaasMat[soort]) return gaasMat[soort];
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    if (soort === 'gaas') { g.lineWidth = 7; g.strokeStyle = '#4d5560'; const X = (d) => { g.beginPath(); for (const o of [-128, -64, 0, 64, 128]) { g.moveTo(o - 8 + d, -8 + d * 0.4); g.lineTo(o + 136 + d, 136 + d * 0.4); g.moveTo(o + 136 + d, -8 + d * 0.4); g.lineTo(o - 8 + d, 136 + d * 0.4); } g.stroke(); }; X(0); g.lineWidth = 3; g.strokeStyle = '#c3ccd4'; X(-1.5); }
+    else { for (const [k, w] of [['#565d68', 7], ['#cdd3d9', 3]]) { g.fillStyle = k; for (let i = 0; i < 4; i++) g.fillRect(i * 32 + 16 - w / 2, 0, w, 128); g.fillRect(0, 64 - w / 2, 128, w); } }
+    const t = R.tex.mk(c, { mip: true, aniso: 8, repeat: true }); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+    return (gaasMat[soort] = R.toon.mat({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  }
+
   R.randBouw = function (K) {
-    const { M, snij, litGeo, lamps, group } = K, W = M.pw, H = M.ph, id = M.id, rnd = GT.seeded(901), HALF = 46, gr = new R.Geo();
+    const { M, snij, litGeo, lamps, group } = K, W = M.pw, H = M.ph, id = M.id, rnd = GT.seeded(901), HALF = 46, gr = new R.Geo(), net = { gaas: new R.Geo(), bouw: new R.Geo() };
     /* vier zijden; plaatselijk loopt +x langs de muur en wijst +z de stad in */
     const Z = [{ k: 'n', x: 0, z: 0, a: 0, len: W }, { k: 'o', x: W, z: 0, a: PI / 2, len: H }, { k: 'z', x: W, z: H, a: PI, len: W }, { k: 'w', x: 0, z: H, a: -PI / 2, len: H }];
     const punt = (z, u, v) => [z.x + Math.cos(z.a) * u - Math.sin(z.a) * v, z.z + Math.sin(z.a) * u + Math.cos(z.a) * v];
@@ -143,6 +155,45 @@
         },
       },
     };
+    /* ---------- drie open hekken, in elke stad te gebruiken ---------- */
+    const doek = (o, soort, x0, x1, y0, y1, z, mu, mv) => { const n = net[soort], u = (x1 - x0) / mu, v = (y1 - y0) / mv; n.at(...o.xf); n.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [1, 1, 1], [[0, 0], [u, 0], [u, v], [0, v]]); };
+    const schijf = (o, x, y, z, r, kl) => { o.d.at(...o.xf); const P = (k) => [x + Math.cos(k * PI / 6) * r, y + Math.sin(k * PI / 6) * r, z]; for (let k = 1; k < 11; k++) o.d.tri(P(0), P(k), P(k + 1), hx(kl)); };
+    const verbod = (o, x, y, z) => { o.s.at(...o.xf); o.s.box(x - 4.6, y - 4.6, z - 0.5, x + 4.6, y + 4.6, z, WIT); schijf(o, x, y, z + 0.08, 3.9, '#d8372a'); vlak(o, x - 2.6, y - 0.75, x + 2.6, y + 0.75, z + 0.18, WIT); };   // verboden toegang, zonder tekst
+    const draad = (o, x0, y0, z0, x1, y1, z1, kl, dik) => { const k = hx(kl), w = (dik || 0.4) / 2; o.d.at(...o.xf); o.d.quad2([x0, y0 - w, z0], [x1, y1 - w, z1], [x1, y1 + w, z1], [x0, y0 + w, z0], k); };
+    const prikkel = (o, h, y, z, door) => { const n = 4; for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, Y = (t) => y - Math.sin(t * PI) * (door || 0); draad(o, -h + 2 * h * a, Y(a), z, -h + 2 * h * b, Y(b), z, '#3f434c', 0.45); } for (let x = -h + 4; x < h; x += 7.5) { const q = y - Math.sin((x + h) / (2 * h) * PI) * (door || 0); draad(o, x - 0.9, q - 1, z + 0.05, x + 0.9, q + 1, z + 0.05, '#3f434c', 0.5); draad(o, x - 0.9, q + 1, z + 0.05, x + 0.9, q - 1, z + 0.05, '#3f434c', 0.5); } };
+    const pol = (o, x, z, n) => { o.d.at(...o.xf); for (let k = 0; k < n; k++) { const a = x + (rnd() - 0.5) * 5, h = 3 + rnd() * 3.4, s = (rnd() - 0.5) * 2.4; const q = z + k * 0.35; o.d.tri([a - 0.7, 0, q], [a + 0.7, 0, q], [a + s, h, q + 0.1], hx(k % 2 ? '#5f9a3c' : '#7ab14c')); } };
+    const HEK = {
+      gaas: {
+        stap: 38,
+        muur(o, L, i) {
+          const h = L / 2; doek(o, 'gaas', -h, h, 1, 22.5, 1, 7.4, 7.4); o.s.at(...o.xf); o.s.box(-h, 22, 0.5, h, 23, 1.5, '#8d96a1', { skip: 'ew' }); o.g.at(...o.xf); o.g.box(-h, 0, -0.6, h, 1.6, 2.4, '#b3aea4', { skip: 'bew' });
+          [[25, 2.2], [27.4, 3.4], [29.8, 4.6]].forEach((q) => prikkel(o, h, q[0], q[1], 0.7)); pol(o, -h * 0.5, 2.6, 4); pol(o, h * 0.6, 2.6, 3); if (i % 3 === 1) verbod(o, 0, 13, 2.1);
+        },
+        paal(o) { const { s, xf } = o; s.at(...xf); s.box(-0.9, 0, 0, 0.9, 24, 1.8, '#7d8792'); s.at(...xf); for (const d of [1]) { s.quad([-0.7, 23.2, 1.8], [0.7, 23.2, 1.8], [0.7, 30.6, 5.4], [-0.7, 30.6, 5.4], hx('#7d8792')); s.quad([0.7, 23.2, 0.2], [-0.7, 23.2, 0.2], [-0.7, 30.6, 4.4], [0.7, 30.6, 4.4], hx('#6a737e')); s.quad([0.7, 23.2, 1.8], [0.7, 23.2, 0.2], [0.7, 30.6, 4.4], [0.7, 30.6, 5.4], hx('#6a737e')); s.quad([-0.7, 23.2, 0.2], [-0.7, 23.2, 1.8], [-0.7, 30.6, 5.4], [-0.7, 30.6, 4.4], hx('#6a737e')); void d; } },
+      },
+      bouw: {
+        stap: 40,
+        muur(o, L, i) {   // losse hekken, net niet strak op een rij
+          const h = L / 2 - 0.9, z = 1.2 + [0, 0.9, -0.7, 0.4][i % 4], B = '#c5ccd3', { s, g, xf } = o; doek(o, 'bouw', -h, h, 3, 22.6, z, 9, 20); s.at(...xf); s.box(-h, 2.4, z - 0.6, h, 3.6, z + 0.6, B, { skip: 'ew' }); s.box(-h, 22.2, z - 0.6, h, 23.4, z + 0.6, B, { skip: 'ew' }); for (const x of [-h, h - 1.2, -0.5]) s.box(x, x === -0.5 ? 3.6 : 0.6, z - 0.6, x + 1.2, x === -0.5 ? 22.2 : 23.8, z + 0.6, B);
+          for (const x of i ? [h + 0.9] : [-h + 2.7, h + 0.9]) { g.at(...xf); g.bevel(x - 4.2, 0, z - 3.4, x + 4.2, 3.2, z + 3.4, 0.7, i % 2 ? '#e8762c' : '#9a958d'); }
+          if (i % 4 === 1) { s.at(...xf); s.box(-h + 4, 10.4, z + 0.7, h - 4, 15, z + 1.5, WIT); waarschuw(o, -h + 4, h - 4, 10.6, 14.8, z + 1.6, '#d8372a', WIT, 8); } else if (i % 4 === 3) verbod(o, h * 0.4, 14, z + 1.3);
+          if (i % 4 === 2) { o.d.at(...xf); g.at(...xf); g.lathe(-4, -22, [[15, 0], [11, 5], [5, 9.5], [0, 11]], 9, '#dfbf7c', { flat: true }); g.at(...xf); g.lathe(13, -20, [[3, 0], [2.6, 1], [1, 9], [0, 9.6]], 8, '#f0642a'); }   // berg zand en een pion erachter
+          else if (i % 4 === 0) { for (let k = 0; k < 3; k++) { g.at(...xf); g.box(-10 + k, k * 4, -24, 9 - k, k * 4 + 3.4, -15, k % 2 ? '#b98a5a' : '#c0654a'); } }
+          if (i % 6 === 5) { s.at(...xf); s.box(-0.8 + h * 0.5, 23.4, z - 0.6, h * 0.5 + 0.8, 25.6, z + 0.6, INK); bol(o, h * 0.5, 27.4, z, 2, '#ffb02a', '#ffb02a'); }   // knipperlamp
+        },
+        paal() { /* de voeten staan al onder elk hek */ },
+      },
+      hout: {
+        stap: 34,
+        muur(o, L, i) {
+          const h = L / 2, { s, d, xf } = o, k = ['#a8764a', '#9a6a40', '#b28455']; [[4.6, 0], [9.6, 1], [14.6, 2]].forEach(([y, n]) => { const a = y + Math.sin(i * 2.3 + n) * 0.55, b = y + Math.sin(i * 2.3 + n + 2) * 0.55, c = hx(k[(i + n) % 3]), c2 = mulc(c, 1.12), q = 2.5; s.at(...xf); s.quad([-h, a, 2.2], [h, b, 2.2], [h, b + q, 2.2], [-h, a + q, 2.2], c); s.quad([h, b, 1], [-h, a, 1], [-h, a + q, 1], [h, b + q, 1], c); s.quad([-h, a + q, 2.2], [h, b + q, 2.2], [h, b + q, 1], [-h, a + q, 1], c2); s.quad([-h, a, 1], [h, b, 1], [h, b, 2.2], [-h, a, 2.2], mulc(c, 0.7)); });
+          prikkel(o, h, 20.6, 0.6, 0.9); pol(o, -h * 0.3, 3, 4); pol(o, h * 0.7, 0, 4); if (i % 4 === 2) verbod(o, 0, 11.5, 3);
+          d.at(...xf); for (let n = 0; n < 2; n++) { const x = (n - 0.5) * L * 0.5 + Math.sin(i * 3 + n) * 4; d.blob(x, 4, -13 - (i % 2) * 2, 10, 7.5 + Math.sin(i + n * 2) * 1.5, 5.5, n ? '#4f8f3c' : '#5fa044', 0, 0.12, i + n); }   // houtwal erachter: hier houdt het op
+          if (i % 5 === 3) { o.g.at(...xf); o.g.lathe(4, -32, [[8.5, 0], [9, 1.5], [9, 12], [8, 13], [0, 13]], 12, '#e2b84e'); }   // baal hooi
+        },
+        paal(o, i) { const { s, xf } = o, t = Math.sin(i * 5.1) * 0.5; s.at(...xf); s.lathe(t, 0.2, [[1.7, 0], [1.6, 20], [0.9, 22], [0, 22.4]], 6, '#7d5634', { flat: true }); },
+      },
+    };
     /* rood-witte slagboom voor een dichte poort: van ver te zien */
     function balk(o, h) { const n = 14, st = (h * 2 - 8) / n; for (let i = 0; i < n; i++) { o.s.at(...o.xf); o.s.box(-h + 4 + i * st, 6.4, 3.4, -h + 4 + (i + 1) * st, 10.4, 4.9, i % 2 ? WIT : '#d8372a', { skip: '' }); } for (const k of [-1, 0, 1]) { o.s.at(...o.xf); o.s.box(k * (h - 8) - 1, 0, 2.4, k * (h - 8) + 1, 7, 3.6, INK); } }
 
@@ -152,7 +203,11 @@
       M.net.nodes.filter((n) => n.dood).forEach((n) => { const dx = n.x - z.x, dz = n.y - z.z, u = dx * Math.cos(z.a) + dz * Math.sin(z.a), v = -dx * Math.sin(z.a) + dz * Math.cos(z.a); if (Math.abs(v) < 20 && u > 30 && u < z.len - 30) gat.push([u - HALF, u + HALF, n.uit ? 'open' : 'dicht']); });
       let van = null; for (let u = 0; u <= z.len; u += 4) { const p = punt(z, u, 4), nat = M.water.some((w) => GT.inVlak(p[0], p[1], w)); if (nat && van == null) van = u; if ((!nat || u === z.len) && van != null) { gat.push([Math.max(0, van - 10), Math.min(z.len, u + 10), 'nat']); van = null; } }
       gat.sort((a, b) => a[0] - b[0]); const maak = (u) => { const o = plek(z, u); o.op = (d) => maak(u + d); return o; };
-      const rij = (a, b) => { const L = b - a; if (L < 6) return; const n = Math.max(1, Math.round(L / V.stap)), st = L / n; for (let i = 0; i < n; i++) { V.muur(maak(a + (i + 0.5) * st), st, nr); if (i) V.paal(maak(a + i * st), nr, nr % V.elk === 0); nr++; } };
+      const wereld = (u) => (z.k === 'z' ? W - u : z.k === 'w' ? H - u : u), keer = z.k === 'z' || z.k === 'w', plan = ((GT.RANDPLAN || {})[id] || {})[z.k] || [];
+      const stukHek = (a, b, h) => { const L = b - a, n = Math.max(1, Math.round(L / h.stap)), st = L / n; for (let i = 0; i < n; i++) { h.muur(maak(a + (i + 0.5) * st), st, i); if (i) h.paal(maak(a + i * st), i); } };
+      /* een rij opdelen volgens het plan; op elke overgang staat een paal van de stad zelf */
+      const rij = (a, b) => { const S2 = plan.map((q) => (keer ? [wereld(q[1]), wereld(q[0]), q[2]] : q)).map((q) => [Math.max(a, q[0]), Math.min(b, q[1]), q[2]]).filter((q) => q[1] - q[0] > 24).sort((p, q) => p[0] - q[0]); let c = a; S2.forEach((q) => { if (q[0] - c > 24) { muurRij(c, q[0]); } else q[0] = c; if (q[0] > a) V.paal(maak(q[0]), nr, false); if (b - q[1] <= 24) q[1] = b; stukHek(q[0], q[1], HEK[q[2]]); c = q[1]; }); if (b - c > 6) { if (c > a) V.paal(maak(c + 0.07), nr + 1, false); muurRij(c, b); } };
+      const muurRij = (a, b) => { const L = b - a; if (L < 6) return; const n = Math.max(1, Math.round(L / V.stap)), st = L / n; for (let i = 0; i < n; i++) { V.muur(maak(a + (i + 0.5) * st), st, nr); if (i) V.paal(maak(a + i * st), nr, nr % V.elk === 0); nr++; } };
       let u = 0; gat.forEach((q) => {
         rij(u, q[0]); const m = (q[0] + q[1]) / 2, L = q[1] - q[0], o = maak(m);
         if (q[2] === 'nat') {   // muur loopt door over het water, met een rooster eronder
@@ -163,5 +218,6 @@
       V.paal(maak(3), 0, true); if (V.toren) V.toren(maak(2), 1.3, 0);
     });
     if (gr.count) { const t = graffiti(), mt = grMat = grMat || R.toon.mat({ map: t, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), m = new THREE.Mesh(gr.build(), mt); m.receiveShadow = true; group.add(m); }
+    for (const k in net) if (net[k].count) { const m = new THREE.Mesh(net[k].build(), gaas(k)); m.renderOrder = 1.6; group.add(m); }
   };
 })();

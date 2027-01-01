@@ -950,7 +950,7 @@
     if (c.tow) towStep(c, ox, oy, dt, dAng);
     // aanrijden voetgangers
     if (!D.boot && Math.abs(c.sp) > RUNOVER_SP) for (const e of S.peds) {
-      if (e.dead || e.inCar || e.rm || e.hitT > 0.06 || e.towBy === c) continue;
+      if (e.dead || e.snel || e.inCar || e.rm || e.hitT > 0.06 || e.towBy === c) continue;
       if (Math.abs(e.x - c.x) > D.l * 0.5 + 8 || Math.abs(e.y - c.y) > D.l * 0.5 + 8) continue;
       const lc = carLoc(c, e.x, e.y);
       if (Math.abs(lc[0]) < D.l * 0.5 + 2.5 && Math.abs(lc[1]) < D.w * 0.5 + 3.5 && GT.airZ(e) < 6) {
@@ -1093,7 +1093,7 @@
     const R = big ? 66 : 48, RC = big ? 72 : 56;
     if (GT.extras && GT.extras.poortKlap) GT.extras.poortKlap(x, y, 999, big ? 40 : 30);
     if (GT.extras && GT.extras.hydrantsBlast) GT.extras.hydrantsBlast(x, y, big ? 40 : 30);
-    S.peds.forEach((e) => { if (!e.dead && dist(e.x, e.y, x, y) < R) GT.hurtPed(e, big ? 140 : 90, 'boom', (e.x - x) * 3, (e.y - y) * 3); });
+    S.peds.forEach((e) => { if (!e.dead && !e.snel && dist(e.x, e.y, x, y) < R) GT.hurtPed(e, big ? 140 : 90, 'boom', (e.x - x) * 3, (e.y - y) * 3); });
     // auto's in de buurt: schade neemt af met de afstand; wie het overleeft vat vlam en ontploft even later (kettingreactie)
     S.cars.forEach((o) => {
       if (o.wreck || o.hp <= 0) return;
@@ -1114,7 +1114,7 @@
       for (let i = 0; i < steps && !boom; i++) {
         r.x += r.vx * sdt; r.y += r.vy * sdt; r.t += sdt; r.life -= sdt;
         if (r.t > 0.05 && solidAt(r.x, r.y)) boom = true;
-        if (!boom) for (const e of S.peds) { if (!e.dead && !e.inCar && Math.abs(e.x - r.x) < 6 && Math.abs(e.y - r.y) < 7) { boom = true; break; } }
+        if (!boom) for (const e of S.peds) { if (!e.dead && !e.snel && !e.inCar && Math.abs(e.x - r.x) < 6 && Math.abs(e.y - r.y) < 7) { boom = true; break; } }
         if (!boom) for (const c of S.cars) {
           if (c.rm || c === S.p.car) continue;
           const D = GT.CARS[c.type]; if (!D || Math.abs(c.x - r.x) > D.l || Math.abs(c.y - r.y) > D.l) continue;
@@ -1210,7 +1210,7 @@
   function crabTarget() {
     const p = S.p; let best = null, bd = 24;
     for (const e of S.peds) {
-      if (e.dead || e.inCar || e.rm || e.crab || e.earBy || e.mission || e.sleeping) continue;
+      if (e.dead || e.snel || e.inCar || e.rm || e.crab || e.earBy || e.mission || e.sleeping) continue;
       const d = dist(e.x, e.y, p.x + p.fx * 6, p.y + p.fy * 5); if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -1265,7 +1265,7 @@
   function earTarget() {
     const p = S.p; let best = null, bd = 15.5; const q = GT.missions.oorDoel(); if (q && dist(q.x, q.y, p.x, p.y) < 19) return q;   // missie: altijd de juiste persoon
     for (const e of S.peds) {
-      if (e.dead || e.inCar || e.rm || e.crab || e.earBy || e.sleeping) continue;
+      if (e.dead || e.snel || e.inCar || e.rm || e.crab || e.earBy || e.sleeping) continue;
       const d = dist(e.x, e.y, p.x, p.y); if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -1299,7 +1299,7 @@
     const px = p.x + p.fx * mv.reach, py = p.y - 6 + p.fy * (mv.reach - 3);
     const base = wd.dmg * (1 + S.stats.muscle / 100 * 0.9);
     S.peds.forEach((e) => {
-      if (e.dead || e.crab || e.earBy) return;
+      if (e.dead || e.snel || e.crab || e.earBy) return;
       if (dist(e.x, e.y - 6, px, py) < mv.rad) {
         hit = true; raak = raak || e;
         // eerste klap telt vol; de rest van de combo is een stuk zachter en maakt het slachtoffer nooit af, zodat de Boston crab altijd nog kan
@@ -1345,7 +1345,7 @@
       p.atkK = mk; p.atkDur = mv.dur; p.atkT = mv.dur; A.sfx('whoosh');
       // de klap/trap landt pas als de voet of vuist er is (zelfde moment als de animatie); eerst een uitvalspas naar het dichtstbijzijnde slachtoffer
       let tv = null, bd = 1e9; const px = p.x + p.fx * mv.reach, py = p.y - 6 + p.fy * (mv.reach - 3);
-      for (const e of S.peds) { if (e.dead || e.crab || e.earBy || e.inCar || e.rm) continue; const d = dist(e.x, e.y - 6, px, py); if (d < mv.rad && d < bd) { bd = d; tv = e; } }
+      for (const e of S.peds) { if (e.dead || e.snel || e.crab || e.earBy || e.inCar || e.rm) continue; const d = dist(e.x, e.y - 6, px, py); if (d < mv.rad && d < bd) { bd = d; tv = e; } }
       if (!tv) tv = GT.extras.rijderBij(px, py + 6, mv.rad);
       if (tv) { const dx = tv.x - p.x, dy = tv.y - p.y, dd = Math.hypot(dx, dy) || 1; p.fx = dx / dd; p.fy = dy / dd; p.dir = dirOf(p.fx, p.fy); p.lunge = { v: tv, t: 0.16 }; }
       p.mel = { mk, n, t: kick ? 0.17 : mk === 'ks' ? 0.2 : hd ? 0.2 : dw ? 0.24 : 0.075 };   // de dürüm landt pas na de uithaal
@@ -1421,7 +1421,7 @@
       if (d < bd) { bd = d; best = o; }
     }
     for (const e of S.peds) {   // ook poppetjes (levend, bewusteloos of dood) kunnen aan de trekhaak
-      if (e.rm || e.inCar || e.crab || e.earBy || e.towBy || e.mission) continue;
+      if (e.rm || e.snel || e.inCar || e.crab || e.earBy || e.towBy || e.mission) continue;
       const d = dist(e.x, e.y, h[0], h[1]) - 4;
       if (e.noHook) { if (d > 22) e.noHook = false; continue; }
       if (d < bd) { bd = d; best = e; }
@@ -1631,7 +1631,7 @@
     S.pickups.push({ x, y, kind: d[0], w: d[1], n, t: 0, life: 120 });
   };
   GT.hurtPed = function (e, dmg, src, kx, ky, snd) {
-    if (e.dead) return;
+    if (e.dead || e.snel) return;   // [NIEUW] snel = de jongen van Berndijk: niemand krijgt hem te pakken
     A.impact(snd === 'bullet' ? 'shot' : snd === 'kick' ? 'kick' : snd === 'slap' ? 'klap' : snd === 'punch' ? 'slag' : snd === 'fire' ? 'burn' : src === 'car' ? 'run' : src === 'boom' ? 'burn' : 'slag', e, { kill: e.hp - dmg <= 0 });   // geluid + stem (man/vrouw) per soort klap; bij een dodelijke klap een laatste kreun + lichaam dat neerkomt
     if (e.chill > 0) { e.chill = 0; e.sleeping = false; }
     e.hp -= dmg; e.hitT = 0.15; e.hitIn = 0; e.atkT = 0;   // wie geraakt wordt, mist zijn eigen klap
@@ -1865,7 +1865,7 @@
       if (solidAt(b.x, b.y + 8) && !(S.M.nat && S.M.nat(b.x, b.y + 8))) { if (b.own === 'p') GT.extras.poortKlap(b.x, b.y + 8, b.dmg, 5); b.life = 0; GT.puff(b.x, b.y, '#ffd070', 2, 30, 0.2, 1); return; }
       if (b.own === 'p') {
         for (const e of S.peds) {
-          if (e.dead) continue;
+          if (e.dead || e.snel) continue;
           if (Math.abs(e.x - b.x) < 6 && Math.abs(e.y - 8 - b.y) < 9) {
             b.life = 0; GT.hurtPed(e, b.dmg, 'p', b.vx * 0.3, b.vy * 0.3, 'bullet'); GT.puff(b.x, b.y, '#ffe060', 3, 50, 0.3, 1);
             if (!e.hostile && e.kind !== 'cop' && e.kind !== 'me') GT.crime('assault', e.x, e.y, e); else if (e.kind === 'cop' || e.kind === 'me') GT.crime('copassault', e.x, e.y, e);

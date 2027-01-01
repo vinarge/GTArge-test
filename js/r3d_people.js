@@ -42,9 +42,9 @@
     const sway = Math.sin(ph) * amp;   // -1..1: welk been voor staat
     // basis: plaats, richting, schaal; liggen = om de voeten gekanteld, zitten = lager
     rotY(rm, -o.ang); tr(t, o.x, o.y + bob * PS, o.z); mul(t, rm, A);
-    if (o.dead) { rotZ(rm, (o.helling || 0) * o.dead - PI / 2 * o.dead); mul(A, rm, A); A[7] += liftOf(q) * o.dead * PS; }
+    if (o.dead) { rotZ(rm, (o.helling || 0) * o.dead - PI / 2 * o.dead * (o.rug ? -1 : 1)); mul(A, rm, A); A[7] += liftOf(q) * o.dead * PS; }
     if (o.sit && !o.bars) A[7] -= 4.4 * PS; else if (o.bars) A[7] -= 3.2; if (o.rol) { rotX(rm, o.rol); mul(A, rm, A); } if (o.kip) { rotZ(rm, o.kip); mul(A, rm, A); }
-    ident(rm); rm[0] = rm[5] = rm[10] = PS; mul(A, rm, A);
+    ident(rm); rm[0] = rm[5] = rm[10] = PS * (q.maat || 1); mul(A, rm, A);
     if (o.turn && !still) { rotX(rm, -o.turn * 0.16 * amp); mul(A, rm, A); }
 
     /* ---- benen: wijde broek die op de schoen valt ---- */
@@ -134,7 +134,7 @@
     };
     const spr0 = 0.2 + 0.08 * idle + breathe * 0.015 + Math.max(0, fat) * 0.09;
     let ar, al, bR, bL, spr = spr0, doneR = false, doneL = false;
-    if (o.arms) { ar = o.arms.r; al = o.arms.l; const bd = (a) => (a > 1.3 ? 0.08 : a > 0.6 ? 0.9 : a < 0 ? 0.25 : 0.55); bR = bd(ar); bL = bd(al); if (o.angry && !kick && !o.gun) { if (ar < 0.6) { ar = 0.75; bR = 1.75; } if (al < 0.6) { al = 0.75; bL = 1.75; } spr = 0.12; } }
+    if (o.arms) { ar = o.arms.r; al = o.arms.l; const bd = (a) => (a > 1.3 ? 0.08 : a > 0.6 ? 0.9 : a < 0 ? 0.25 : 0.55); bR = bd(ar); bL = bd(al); if (o.angry && !kick && !o.gun && !o.ks) { if (ar < 0.6) { ar = 0.75; bR = 1.75; } if (al < 0.6) { al = 0.75; bL = 1.75; } spr = 0.12; } }
     else { const sA = (0.68 + 0.5 * run) * amp; ar = Math.sin(ph) * sA + 0.02; al = -Math.sin(ph) * sA + 0.02; bR = 0.28 + run * 1.25 * amp + Math.max(0, ar) * 0.4; bL = 0.28 + run * 1.25 * amp + Math.max(0, al) * 0.4; }
     if (air && !o.gun) { ar = 2.3; al = 2.0; bR = bL = 0.35; spr = 0.55; }
     if (o.reach) {   // beide handen aan de enkels van het slachtoffer
@@ -205,7 +205,7 @@
     }
 
     /* ---- hoofd: knikt mee en kijkt rechtuit ---- */
-    tr(t, 0, 14.2, 0); mul(B, t, C); rotY(rm, -tw * 0.8 - (still ? 0 : (o.turn || 0) * 0.25)); mul(C, rm, C); rotZ(rm, (o.dead ? (o.nek || 0.35) * o.dead : R.camTP ? 0 : 0.17) - lean * 0.75 + (o.knik || 0) + Math.sin(ph * 2) * 0.035 * amp + breathe * 0.012); mul(C, rm, C); tr(t, 0, -14.2, 0); mul(C, t, C);
+    tr(t, 0, 14.2, 0); mul(B, t, C); rotY(rm, -tw * 0.8 - (still ? 0 : (o.turn || 0) * 0.25)); mul(C, rm, C); rotZ(rm, (o.dead ? (o.rug ? -0.3 : o.nek || 0.35) * o.dead : R.camTP ? 0 : 0.17) - lean * 0.75 + (o.knik || 0) + Math.sin(ph * 2) * 0.035 * amp + breathe * 0.012); mul(C, rm, C); tr(t, 0, -14.2, 0); mul(C, t, C);
     const jw = v.kaak, helm = has('helm'), me = has('stripe') && has('cap');
     d.loft(C, ver ? [[0.4, 14.3, 0, 0, 1, 0, 2.0 * jw, 2.0 * jw], [0.4, 16.0, 0, 0, 1, 0, 2.6, 2.55], [0.1, 18.8, 0, 0, 1, 0, 2.3, 2.3]] : [[0.3, 14.15, 0, 0, 1, 0, 1.75 * jw, 1.75 * jw], [0.46, 14.9, 0, 0, 1, 0, 2.38 * mix3(1, jw, 0.6), 2.34 * jw], [0.4, 16.0, 0, 0, 1, 0, 2.55, 2.52 * mix3(1, jw, 0.5)], [0.3, 17.3, 0, 0, 1, 0, 2.6, 2.55], [0.15, 18.6, 0, 0, 1, 0, 2.35, 2.35], [0, 19.6, 0, 0, 1, 0, 1.6, 1.7]], 16, skinH, { c0: 0.75, c1: 0.5 });
     d.ow = 0.6; d.sph(C, 1.62, 14.7, 0, 1.15, 0.8 * v.kin, 1.3 * jw, has('beard') ? hair : skinH, 12, 7);
@@ -301,7 +301,7 @@
       if (hi) { pluk(-1.2, 20.0, 0.6, -1.3, 0.9, 0.5, 0.6); pluk(-0.3, 20.2, -0.9, -0.6, 1.0, -0.8, 0.55); } return;
     }
     if (st === 'matje') {   // kort van boven, lang van achteren
-      const zw = Math.sin(ph * 2) * 0.2 * amp; schaal(0.62, -0.02, 2.85, 3.0, 2.82, -0.42);
+      const zw = Math.sin(ph * 2) * 0.2 * amp, jong = q.maat < 1; if (jong) { schaal(0.3, 0.06, 2.95, 3.15, 2.9, -0.1, 17.6); for (let i = 0; i < 5; i++) pluk(1.9, 19.6 - Math.abs(i - 2) * 0.25, (i - 2) * 0.85, 1.0, -1.15 - (i % 2) * 0.3, 0.25, 0.62); } else schaal(0.62, -0.02, 2.85, 3.0, 2.82, -0.42);   // jong: volle voorkant met een pony
       if (hi) for (let i = 0; i < 5; i++) pluk(1.3 - i * 0.6, 19.7 + 0.12 * i, (i % 2 ? 0.7 : -0.7), 0.35, 1.2, (i % 2 ? 0.35 : -0.35), 0.62);
       d.loft(C, [[-1.7, 17.6, 0, -0.1, -1, 0, 1.35, 2.5], [-2.1, 15.4, 0, -0.1, -1, 0, 1.1, 2.55], [-2.5, 13.2, zw, -0.15, -1, 0, 0.9, 2.4], [-2.9, 11.4, zw * 1.4, -0.15, -1, 0, 0.35, 1.7]], 12, c, { c0: 0.5, c1: 0.4 }); return;
     }
