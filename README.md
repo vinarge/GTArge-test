@@ -175,7 +175,7 @@ Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstap
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v43` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v45` met één ophogen.
 
 ## Aanpassen
 

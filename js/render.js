@@ -259,17 +259,33 @@
     for (const e of S.peds) { if (e.dead) continue; if (e.kind === 'cop' || e.kind === 'me') stip(e.x, e.y, knip ? '#ff4040' : '#4080ff', 1.8); else if (e.hostile && e.mission) stip(e.x, e.y, '#ff4040', 1.5); }
     for (const k2 of S.pickups) if (k2.kind === 'tape') stip(k2.x, k2.y, Math.floor(S.time * 3) % 2 ? '#ff5aa8' : '#ffe13c', 1.7);
     for (const c of S.cars) if (c.ai && c.ai.mode === 'chase') stip(c.x, c.y, knip ? '#ff4040' : '#4080ff', 2.3);
-    { const q = GT.vaart.gever(); if (q) stip(q.x, q.y, Math.floor(S.time * 2) % 2 ? '#ffe13c' : '#3ad0ff', 2); if (S.mission && S.mission.pak && S.city === 'tilly') S.mission.pak.forEach((k) => { if (!k.op) stip(k.x, k.y, '#ffb23e', 1.8); }); }   // [NIEUW] Natte Nico en drijvende pakketten
-    { const q = GT.optreden.gever(); if (q) stip(q.x, q.y, Math.floor(S.time * 2) % 2 ? '#ffe13c' : '#ff3f8f', 2); }   // [NIEUW] Roadie Rinus
+    { if (S.mission && S.mission.pak && S.city === 'tilly') S.mission.pak.forEach((k) => { if (!k.op) stip(k.x, k.y, '#ffb23e', 1.8); }); }   // [NIEUW] drijvende pakketten
     { const q = GT.ufo.landkaart(); if (q) { if (q.in) q.L.forEach((k) => stip(k.x, k.y, '#4dff7a', 2.2)); else if (!q.u.bijHuis) stip(q.u.x, q.u.y, Math.floor(S.time * 2) % 2 ? '#5ff0ff' : '#ffffff', 2.2); } }   // [NIEUW] vliegende schotel en zijn landingsplekken
+    const thuis = S.city === 'kets' && S.M.pois[S.M.C.home], bezet = [];   // [NIEUW] eigen huis: warm gekleurd huisje met een bed; wordt getekend zodra garage en opdracht hun plek hebben
     const gbx = S.M.pois.garagebox;   // vast garage-teken (blauw huisje met G), zodat je hem altijd terugvindt
     if (gbx) {
       const q = mp(gbx.x, gbx.y), y = GT.clamp(q[1], 5.5, 58.5); let x = GT.clamp(q[0], 5.5, 58.5); const t0 = GT.missions.target();
       if (t0) { const h = mp(t0.x, t0.y), hx = GT.clamp(h[0], 5, 59), hy = GT.clamp(h[1], 5, 59); if (Math.hypot(hx - x, hy - y) < 9) x = hx + (hx < 32 ? 9.5 : -9.5); }   // niet onder het opdrachtteken
-      g.beginPath(); g.moveTo(x - 3.6, y + 3.4); g.lineTo(x - 3.6, y - 1.6); g.lineTo(x, y - 4.4); g.lineTo(x + 3.6, y - 1.6); g.lineTo(x + 3.6, y + 3.4); g.closePath(); g.lineWidth = 1.9; g.strokeStyle = INKT; g.stroke(); g.fillStyle = '#7fb4ff'; g.fill();
+      bezet.push([x, y]); g.beginPath(); g.moveTo(x - 3.6, y + 3.4); g.lineTo(x - 3.6, y - 1.6); g.lineTo(x, y - 4.4); g.lineTo(x + 3.6, y - 1.6); g.lineTo(x + 3.6, y + 3.4); g.closePath(); g.lineWidth = 1.9; g.strokeStyle = INKT; g.stroke(); g.fillStyle = '#7fb4ff'; g.fill();
       g.beginPath(); g.arc(x, y + 0.5, 1.6, -0.75, 0.1, true); g.lineTo(x + 0.2, y + 0.6); g.lineWidth = 0.95; g.stroke();
     }
     const tg = GT.missions.target();
+    if (thuis) {
+      if (tg) { const h = mp(tg.x, tg.y); bezet.push([GT.clamp(h[0], 5, 59), GT.clamp(h[1], 5, 59)]); }
+      const q = mp(thuis.x, thuis.y), x0 = GT.clamp(q[0], 6, 58), y0 = GT.clamp(q[1], 6.5, 58); let x = x0, y = y0, bd = 1e9;   // dichtstbijzijnde vrije plek: nooit over de garage of de opdracht heen
+      for (const o of [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10], [20, 0], [-20, 0], [0, 20], [0, -20], [10, 10], [-10, 10], [10, -10], [-10, -10]]) { const a = x0 + o[0], b = y0 + o[1], d = Math.hypot(o[0], o[1]); if (a < 6 || a > 58 || b < 6.5 || b > 58 || d >= bd || bezet.some((k3) => Math.hypot(k3[0] - a, k3[1] - b) < 9.4)) continue; bd = d; x = a; y = b; }
+      const vorm = (P, col, rand) => { g.beginPath(); P.forEach((p) => g.lineTo(x + p[0], y + p[1])); g.closePath(); if (rand) { g.lineWidth = rand; g.strokeStyle = INKT; g.stroke(); } g.fillStyle = col; g.fill(); }, dak = [[-5.2, -0.6], [0, -5], [5.2, -0.6]], muur = [[-4, -0.8], [4, -0.8], [4, 4.2], [-4, 4.2]];
+      vorm(muur, '#fff0c9', 1.9); vorm(dak, '#ff6a3a', 1.9);
+      vorm([[-2.9, 0.2], [-2.1, 0.2], [-2.1, 3.6], [-2.9, 3.6]], INKT); vorm([[2.1, 1.7], [2.9, 1.7], [2.9, 3.6], [2.1, 3.6]], INKT); vorm([[-2.1, 1.7], [2.1, 1.7], [2.1, 2.9], [-2.1, 2.9]], '#ff6a3a'); vorm([[-2.1, 0.9], [-0.5, 0.9], [-0.5, 1.8], [-2.1, 1.8]], INKT);   // bed
+    }
+    for (const q0 of [GT.optreden.gever(), GT.vaart.gever()]) if (q0) {   // [NIEUW] losse klussen in Tilly: rond teken met microfoon (Roadie Rinus) of anker (Natte Nico); blijft aan de rand staan tot de klus gedaan is
+      if (tg && !bezet.tg) { const h = mp(tg.x, tg.y); bezet.push([GT.clamp(h[0], 5, 59), GT.clamp(h[1], 5, 59)]); bezet.tg = 1; }
+      const q = mp(q0.x, q0.y), x0 = GT.clamp(q[0], 6, 58), y0 = GT.clamp(q[1], 6, 58); let x = x0, y = y0, bd = 1e9;
+      for (const o of [[0, 0], [10.5, 0], [-10.5, 0], [0, 10.5], [0, -10.5], [21, 0], [-21, 0], [0, 21], [0, -21]]) { const a = x0 + o[0], b = y0 + o[1], d = Math.hypot(o[0], o[1]); if (a < 6 || a > 58 || b < 6 || b > 58 || d >= bd || bezet.some((k3) => Math.hypot(k3[0] - a, k3[1] - b) < 9.8)) continue; bd = d; x = a; y = b; }
+      const mic = q0.id === 'rinus', wit = '#ffffff'; bezet.push([x, y]); g.beginPath(); g.arc(x, y, 4.8, 0, 7); g.lineWidth = 1.9; g.strokeStyle = INKT; g.stroke(); g.fillStyle = mic ? '#ff3f9a' : '#0f9fc4'; g.fill(); g.strokeStyle = g.fillStyle = wit; g.lineWidth = 1.3;
+      if (mic) { g.beginPath(); g.moveTo(x + 0.6, y - 0.4); g.lineTo(x - 2.5, y + 2.9); g.lineWidth = 1.6; g.stroke(); g.beginPath(); g.arc(x + 1.3, y - 1.3, 1.95, 0, 7); g.fill(); }
+      else { g.beginPath(); g.arc(x, y - 2.5, 0.85, 0, 7); g.lineWidth = 0.8; g.stroke(); g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, y - 1.6); g.lineTo(x, y + 3); g.moveTo(x - 1.6, y - 0.5); g.lineTo(x + 1.6, y - 0.5); g.stroke(); g.beginPath(); g.arc(x, y + 0.2, 2.8, 0.25, Math.PI - 0.25); g.stroke(); }
+    }
     if (tg) {   // opdracht: ster met inktrand; buiten beeld een pijlpunt aan de rand
       const q = mp(tg.x, tg.y), x = GT.clamp(q[0], 5, 59), y = GT.clamp(q[1], 5, 59), uit = x !== q[0] || y !== q[1], r = 4.2 + 0.5 * Math.sin(S.time * 5), a0 = uit ? Math.atan2(q[1] - y, q[0] - x) : -Math.PI / 2;
       g.beginPath(); if (uit) { for (const p of [[0, 4.6], [2.4, 3.6], [-2.4, 3.6]]) g.lineTo(x + Math.cos(a0 + p[0]) * p[1], y + Math.sin(a0 + p[0]) * p[1]); } else for (let i = 0; i < 10; i++) { const a = a0 + i * Math.PI / 5, d = i % 2 ? r * 0.48 : r; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }

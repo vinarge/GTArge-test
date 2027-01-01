@@ -99,9 +99,9 @@
       const wacht = O.nummers().some((t) => !M.klaar[t.id]); if (q.t > 2.2 && (!wacht || q.t > 7)) { Object.assign(q, draaiboek()); q.fase = 'show'; q.t = 0; if (!q.muziek) A.beat(true, 0.625); } else return;   // door: meteen het eerste nummer
     }
     if (q.fase === 'show') {
-      const k = q.X.findIndex((s) => q.t < s.t0 + s.len); if (k < 0) { q.fase = 'uit'; q.t = 0; stil(0.15); A.beat(false); titel.className = ''; A.sfx('zaal'); A.sfx('juich1', { delay: 0.2 }); S.flash = 0.25; return; }
+      const k = q.X.findIndex((s) => q.t < s.t0 + s.len); if (k < 0) { q.fase = 'uit'; q.t = 0; stil(0.15); A.beat(false); titel.className = ''; A.sfx('zaal', { v: 1.1 }); S.flash = 0.25; return; }
       const s = q.X[k]; if (k !== q.i) {
-        q.i = k; q.s = s; speel(s); q.puls = 1; S.shake = Math.max(S.shake, s.snel ? 3 : 4.5); S.flash = 0.1; if (s.duik) { A.sfx('zaal'); A.sfx('juich0', { delay: 0.5 }); } else if (!s.snel && k % 2) A.sfx('juich' + (k % 4), { v: 0.5, delay: 0.3 });
+        q.i = k; q.s = s; if (k) A.sfx('scratch', { v: 0.55 }); speel(s); q.puls = 1; S.shake = Math.max(S.shake, s.snel ? 3 : 4.5); S.flash = 0.1; if (s.duik) A.sfx('zaal'); else if (!s.snel && k % 2) A.sfx('gejoel', { v: 0.55, delay: 0.2 });
         if (s.r) { titel.children[0].textContent = s.r.t.title; titel.children[1].textContent = s.r.t.artist; titel.className = ''; void titel.offsetWidth; titel.className = 'aan k' + (k % 4) + (s.snel ? ' snel' : ''); }
       }
       const b = (q.t - s.t0) / s.T; if (Math.floor(b) !== q.slag) q.puls = Math.max(q.puls, 0.75); q.slag = Math.floor(b); q.b = b; return;

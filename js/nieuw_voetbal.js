@@ -81,7 +81,7 @@
   }
   function scoort(C, links) {   // jij scoort: de ploeg die dat doel aanvalt juicht, met zijn wissels langs de lijn
     const wie = links ? ['gast', 'wisG'] : ['thuis', 'kaal', 'jaag', 'wisT']; let n = 0; C.bal.schot = 0;
-    for (const e of S.peds) if (wie.indexOf(e.vb) >= 0 && !e.dead && !e.rm && !(e.valT > S.time) && (e.state === 'walk' || e.state === 'idle')) { e.juich = S.time + 3.6 + Math.random() * 1.6; e.atkT = 0; if (n < 7) A.sfx('juich' + (n % 4), { x: e.x, y: e.y, v: 1.15, delay: 0.05 + n * 0.13 + Math.random() * 0.1 }); if (n < 4) A.sfx('juich' + ((n + 2) % 4), { x: e.x, y: e.y, v: 0.9, delay: 1.5 + n * 0.3 }); n++; }
+    for (const e of S.peds) if (wie.indexOf(e.vb) >= 0 && !e.dead && !e.rm && !(e.valT > S.time) && (e.state === 'walk' || e.state === 'idle')) { e.juich = S.time + 3.6 + Math.random() * 1.6; e.atkT = 0; if (!n++) A.sfx('groepjuich', { x: e.x, y: e.y, v: 1.4, delay: 0.05 }); }
     C.goalT = -2.2;   // de bal blijft even in het net liggen
   }
   function balStap(C, dt) {

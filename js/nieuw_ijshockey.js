@@ -39,7 +39,7 @@
     const w = Math.exp(-dt * 0.55); b.vx *= w; b.vy *= w;
     const P = S.p.car || S.p, d = hyp(b.x - P.x, b.y - P.y); if (d < (S.p.car ? 14 : 6) && !b.cd) schiet(C, Math.atan2(b.y - P.y, b.x - P.x), 110);
   }
-  function juich(C, k) { let n = 0; for (const e of C.L) if (ploeg(e) === k && vrij(e) && !(C.F && C.F[k] === e)) { e.juich = S.time + 2 + Math.random(); e.atkT = 0; if (hyp(e.x - S.p.x, e.y - S.p.y) < 240) A.sfx('juich' + (n++ % 4), { x: e.x, y: e.y, v: 0.8, delay: n * 0.12 }); } }
+  function juich(C, k) { let n = 0; for (const e of C.L) if (ploeg(e) === k && vrij(e) && !(C.F && C.F[k] === e)) { e.juich = S.time + 2 + Math.random(); e.atkT = 0; if (hyp(e.x - S.p.x, e.y - S.p.y) < 240 && !n++) A.sfx('groepjuich', { x: e.x, y: e.y, v: 1, delay: 0.05 }); } }
   /* jij mept met je stick: ligt de puck voor je, dan gaat hij weg */
   X.puckKlap = function (x, y) { const C = S.M && S.M.ijs, b = C && C.puck, p = S.p; if (b && !b.net && hyp(b.x - x, b.y - y) < 20) schiet(C, Math.atan2(p.fy, p.fx), 330); };
 
