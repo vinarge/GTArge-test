@@ -154,11 +154,12 @@
     if (!bundel) {
       bundel = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 12, true).translate(0, 0.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { uG: { value: 0 }, uT: { value: 0 }, uH: { value: 1500 }, uN: { value: 0 } },
         vertexShader: 'uniform float uH; varying float vY; varying vec3 vN, vV; void main(){ vec3 c = modelMatrix[3].xyz; float d = distance(cameraPosition.xz, c.xz), r = max(7.0, d * 0.013) * mix(0.55, 1.5, smoothstep(0.0, 0.35, position.y)); vec3 w = c + vec3(position.x * r, position.y * uH, position.z * r); vY = position.y; vN = vec3(position.x, 0.0, position.z); vV = vec3(cameraPosition.x - w.x, 0.0, cameraPosition.z - w.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }',
-        fragmentShader: 'uniform float uG, uT, uN; varying float vY; varying vec3 vN, vV; void main(){ if (vY > uG) discard; float f = dot(normalize(vN), normalize(vV)), b = step(0.55, fract(vY * 16.0 - uT * 1.1)); vec3 c = f > 0.86 ? vec3(1.0, 1.0, 0.9) : f > 0.5 ? vec3(0.8, 1.0, 0.3) : vec3(0.36, 0.86, 0.2); float a = f > 0.86 ? 0.96 : f > 0.5 ? 0.8 + 0.1 * b : 0.4 + 0.16 * b; if (uG < 1.0 && uG - vY < 0.03) { c = vec3(1.0); a = 1.0; } a *= 1.0 - smoothstep(0.55, 1.0, vY); gl_FragColor = vec4(c, a); }' }));
+        fragmentShader: 'uniform float uG, uT, uN; varying float vY; varying vec3 vN, vV; void main(){ if (vY > uG) discard; float f = dot(normalize(vN), normalize(vV)), b = step(0.55, fract(vY * 16.0 - uT * 1.1)); vec3 c = f > 0.86 ? vec3(1.0, 1.0, 0.9) : f > 0.5 ? vec3(0.8, 1.0, 0.3) : vec3(0.36, 0.86, 0.2); float a = f > 0.86 ? 0.96 : f > 0.5 ? 0.8 + 0.1 * b : 0.4 + 0.16 * b; if (uG < 1.0) { float e = smoothstep(0.0, min(0.07, uG * 0.6), uG - vY); c = mix(vec3(0.36, 0.95, 0.2), c, e); a *= e; } a *= 1.0 - smoothstep(0.55, 1.0, vY); gl_FragColor = vec4(c, a); }' }));
       bundel.frustumCulled = false; bundel.renderOrder = 3.2; R.scene().add(bundel);
     }
     const U = bundel.material.uniforms; bundel.visible = true; bundel.position.set(u.x, G.position.y + 99 * u.s, u.y); bundel.updateMatrixWorld(); U.uG.value = X.g; U.uT.value = nu; U.uH.value = R.camTP ? 1500 : 90;
   }
+  X.bundelUit = () => { if (bundel) bundel.visible = false; };   // de bundel hoort alleen bij Eindje
   X.teken = function (sol, fxA, fxB, FUV, gh) {
     const M = S.M, G = M && M.schotelG, u = S.ufo; bundelTeken(G, u); if (!G) return;
     const q = M.schotel, weg = !!u && !(u.bijHuis && u.hoog <= THUIS + 0.5); if (q.dak) q.dak.h = weg ? 999 : 32;

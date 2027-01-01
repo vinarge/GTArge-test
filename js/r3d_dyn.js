@@ -694,7 +694,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       if (S.city === 'kets' && M.pois[M.C.home] && inV(M.pois[M.C.home].x, M.pois[M.C.home].y)) { const o = M.pois[M.C.home]; ring(o.x, o.y, [0.55, 0.86, 1], 9); }
       if (tg) { if (tg.kind === 'water') { const rr = (40 + pulse * 2) * 1.6; if (S.mission && S.mission.i === 2) fxB.flat(tg.x, 0.5, tg.y, 0, rr, rr, FUV('ring'), [1, 0.88, 0.24], 0.95); } else ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12); }
       if (GT.optreden.teken) GT.optreden.teken(solid, fxB, FUV, person, prep, playerLook());   // [NIEUW] optreden in O13
-      if (M.schotelG) GT.ufo.teken(solid, fxA, fxB, FUV, gh);   // [NIEUW] vliegende schotel: schijf, landingsringen, lasers
+      if (M.schotelG) GT.ufo.teken(solid, fxA, fxB, FUV, gh); else GT.ufo.bundelUit && GT.ufo.bundelUit();   // [NIEUW] vliegende schotel: schijf, landingsringen, lasers
       /* raketten */
       if (S.M.club && S.M.club.bal) R.balTeken(solid, S.M.club.bal);
       { const C = S.M.ijs; if (C && C.puck && inV(C.x, C.y)) { R.puckTeken(solid, C.puck); for (const k of ['t', 'g']) { const e = C.F && C.F[k]; if (e && e.vuist) R.stickTeken(solid, C.vx + (k === 't' ? -11 : 11), 0.35, C.vy + (k === 't' ? 9 : -9), k === 't' ? 0.5 : 2.3, 0); } } }   // [NIEUW] sticks op het ijs zolang ze met de vuist vechten

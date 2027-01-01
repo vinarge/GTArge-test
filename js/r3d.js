@@ -266,7 +266,7 @@
         g.globalCompositeOperation = 'source-over'; g.restore();
       }
     }
-    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t;   // geen mipmaps: op de naad van de lucht (recht naar het westen) pakte de videokaart anders de kleinste, lege versie en zag je een streep in de lucht
   }
   function tpSky() {
     if (!TP.sky) {
