@@ -51,14 +51,14 @@
     if (c.mep == null) c.mep = -1; const z = zit(c), DUUR = 0.46;
     const loc = (x, y) => { const dx = x - z[0], dy = y - z[1]; return [hyp(dx, dy), GT.angDiff(c.ang, Math.atan2(dy, dx))]; }, kan = (q) => q[0] < 27 && q[1] < 0.55 && q[1] > -2.5;
     if (c.mep < 0) {
-      if (!GT.input.hit('atk')) return; let bd = 27, a = -1.0; for (const e of S.peds) { if (e.dead || e.snel || e.inCar || e.rm || e.crab) continue; const q = loc(e.x, e.y); if (kan(q) && q[0] < bd) { bd = q[0]; a = q[1]; } }
+      if (!GT.input.hit('atk')) return; let bd = 27, a = -1.0; for (const e of S.peds) { if (e.dead || e.inCar || e.rm || e.crab) continue; const q = loc(e.x, e.y); if (kan(q) && q[0] < bd) { bd = q[0]; a = q[1]; } }
       if (bd >= 27) for (const o of S.cars) if (o !== c && open(o)) { const w = zit(o), q = loc(w[0], w[1]); if (kan(q) && q[0] < bd) { bd = q[0]; a = q[1]; } }
       c.mep = 0; c.mepA = a; c.mepOp = false; A.sfx('whoosh'); return;
     }
     c.mep += dt / DUUR;
     if (!c.mepOp && c.mep >= 0.44) {
       c.mepOp = true; const base = 9 * (1 + S.stats.muscle / 100 * 0.9), a = c.ang + c.mepA, ux = Math.cos(a), uy = Math.sin(a); let raak = false;
-      for (const e of S.peds) { if (e.dead || e.snel || e.inCar || e.rm || e.crab) continue; const q = loc(e.x, e.y); if (!kan(q) || Math.abs(GT.angDiff(c.mepA, q[1])) > 0.6) continue; raak = true;
+      for (const e of S.peds) { if (e.dead || e.inCar || e.rm || e.crab) continue; const q = loc(e.x, e.y); if (!kan(q) || Math.abs(GT.angDiff(c.mepA, q[1])) > 0.6) continue; raak = true;
         GT.hurtPed(e, base, 'p', ux * 90, uy * 90, 'slap'); GT.puff(e.x, e.y - 11, '#ffe060', 6, 55, 0.3, 1); if (!e.mission && !e.dead) e.stunT = 0.5; if (e.kind === 'cop' || e.kind === 'me') GT.crime('copassault', e.x, e.y, e); else if (!e.hostile) GT.crime('assault', e.x, e.y, e); }
       if (!raak) for (const o of S.cars) if (o !== c && open(o)) { const w = zit(o), q = loc(w[0], w[1]); if (kan(q) && Math.abs(GT.angDiff(c.mepA, q[1])) < 0.6) { X.rijderKlap(o, base, 'dw', ux, uy); break; } }
     }

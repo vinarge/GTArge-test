@@ -413,7 +413,7 @@
     S.objT = (S.objT || 0) - dt;
     if (S.objT <= 0) { S.objT = 0.2; set('objective', 'ob', GT.missions.objective(), (e, v) => { e.textContent = v; e.style.display = v ? '' : 'none'; }); }
     { /* aanraakknoppen: per situatie alleen wat nu zin heeft (lopen / rijden / motor / vlammenwerper-auto) */
-      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' + (cr.type === 'fiets' ? ' fiets' : '') : cr.type === 'droom' ? ' flame' : GT.CARS[cr.type].scoot ? ' kar' : cr.type === 'hover' ? ' dans' : '') : 'foot';
+      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' + (cr.type === 'fiets' ? ' fiets' : '') : cr.type === 'droom' || cr.type === 'ufo' ? ' flame' : GT.CARS[cr.type].scoot ? ' kar' : cr.type === 'hover' ? ' dans' : '') : 'foot';
       if (mode !== last.mode) {
         last.mode = mode; const cl = document.body.classList; ['m-foot', 'm-car', 'm-moto', 'm-fiets', 'm-kar', 'm-flame', 'm-dans'].forEach((c) => cl.remove(c)); mode.split(' ').forEach((m) => cl.add('m-' + m));
         const lab = (b, t) => { const e = document.querySelector('#btns [data-btn="' + b + '"]'); if (e) e.innerHTML = t; };

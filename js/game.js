@@ -11,10 +11,11 @@
     shotgun: { n: 'Jachtgeweer', dmg: 12, rate: 0.85, spd: 300, spread: 0.28, life: 0.36, pellets: 5, sfx: 'shotgun', max: 60 },
     durum: { n: 'Vergeelde Dürüm Döner', dmg: 0, rate: 0.56, melee: true, unique: true },   // knuppel-wapen: alleen te krijgen door alle dürüm döners van een stad te vinden
     handdoek: { n: 'Natte Handdoek', dmg: 0, rate: 0.52, melee: true },   // [NIEUW] te koop in de gym: groot bereik, zweepslag met het natte puntje
+    stick: { n: 'IJshockeystick', dmg: 0, rate: 0.6, melee: true },   // [NIEUW] van een neergeslagen ijshockeyer in Tilly
     klapper: { n: 'Klapperjonko', dmg: 0, rate: 1.0, sfx: 'klapper', max: 24, smoke: true },
     rpg: { n: 'Bazooka', dmg: 0, rate: 1.5, sfx: 'rpg', max: 8, rocket: true },
   });
-  const WORDER = ['fist', 'handdoek', 'durum', 'pistol', 'uzi', 'shotgun', 'klapper', 'rpg'];
+  const WORDER = ['fist', 'handdoek', 'durum', 'stick', 'pistol', 'uzi', 'shotgun', 'klapper', 'rpg'];
   const LEVELS = [0, 1, 3, 6, 10, 15];
 
   function fresh() {
@@ -157,7 +158,7 @@
   };
   GT.save = function () {
     if (!S.p || GT._demo) return;   // demo-wereld van het titelscherm schrijft nooit over je opslag heen
-    const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint', 'smokkel'];
+    const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint', 'smokkel', 'ufoScene'];
     const o = {}; keep.forEach((k) => (o[k] = S[k]));
     o.v = 5; GT.store.set('save', o);
   };
@@ -951,7 +952,7 @@
     if (c.tow) towStep(c, ox, oy, dt, dAng);
     // aanrijden voetgangers
     if (!D.boot && Math.abs(c.sp) > RUNOVER_SP) for (const e of S.peds) {
-      if (e.dead || e.snel || e.inCar || e.rm || e.hitT > 0.06 || e.towBy === c) continue;
+      if (e.dead || e.inCar || e.rm || e.hitT > 0.06 || e.towBy === c) continue;
       if (Math.abs(e.x - c.x) > D.l * 0.5 + 8 || Math.abs(e.y - c.y) > D.l * 0.5 + 8) continue;
       const lc = carLoc(c, e.x, e.y);
       if (Math.abs(lc[0]) < D.l * 0.5 + 2.5 && Math.abs(lc[1]) < D.w * 0.5 + 3.5 && GT.airZ(e) < 6) {
@@ -1094,7 +1095,7 @@
     const R = big ? 66 : 48, RC = big ? 72 : 56;
     if (GT.extras && GT.extras.poortKlap) GT.extras.poortKlap(x, y, 999, big ? 40 : 30);
     if (GT.extras && GT.extras.hydrantsBlast) GT.extras.hydrantsBlast(x, y, big ? 40 : 30);
-    S.peds.forEach((e) => { if (!e.dead && !e.snel && dist(e.x, e.y, x, y) < R) GT.hurtPed(e, big ? 140 : 90, 'boom', (e.x - x) * 3, (e.y - y) * 3); });
+    S.peds.forEach((e) => { if (!e.dead && dist(e.x, e.y, x, y) < R) GT.hurtPed(e, big ? 140 : 90, 'boom', (e.x - x) * 3, (e.y - y) * 3); });
     // auto's in de buurt: schade neemt af met de afstand; wie het overleeft vat vlam en ontploft even later (kettingreactie)
     S.cars.forEach((o) => {
       if (o.wreck || o.hp <= 0) return;
@@ -1115,7 +1116,7 @@
       for (let i = 0; i < steps && !boom; i++) {
         r.x += r.vx * sdt; r.y += r.vy * sdt; r.t += sdt; r.life -= sdt;
         if (r.t > 0.05 && solidAt(r.x, r.y)) boom = true;
-        if (!boom) for (const e of S.peds) { if (!e.dead && !e.snel && !e.inCar && Math.abs(e.x - r.x) < 6 && Math.abs(e.y - r.y) < 7) { boom = true; break; } }
+        if (!boom) for (const e of S.peds) { if (!e.dead && !e.inCar && Math.abs(e.x - r.x) < 6 && Math.abs(e.y - r.y) < 7) { boom = true; break; } }
         if (!boom) for (const c of S.cars) {
           if (c.rm || c === S.p.car) continue;
           const D = GT.CARS[c.type]; if (!D || Math.abs(c.x - r.x) > D.l || Math.abs(c.y - r.y) > D.l) continue;
@@ -1205,13 +1206,14 @@
     k1: { dur: 0.42, rate: 0.42, mul: 0.45, kb: 40, reach: 14, rad: 16 },
     k2: { dur: 0.46, rate: 0.46, mul: 0.55, kb: 55, reach: 15, rad: 17 },
     dw: { dur: 0.5, rate: 0.58, mul: 2.2, kb: 85, reach: 16, rad: 20 },
+    sk: { dur: 0.5, rate: 0.6, mul: 2, kb: 95, reach: 18, rad: 20 },   // [NIEUW] ijshockeystick: brede zwieper
     hd: { dur: 0.46, rate: 0.52, mul: 1.6, kb: 60, reach: 23, rad: 17 },   // natte handdoek: tikt met de punt, dus van verder weg dan een vuist
       // zwaai met de vergeelde dürüm döner: zwaar, groot bereik, flinke terugslag
   };
   function crabTarget() {
     const p = S.p; let best = null, bd = 24;
     for (const e of S.peds) {
-      if (e.dead || e.snel || e.inCar || e.rm || e.crab || e.earBy || e.mission || e.sleeping) continue;
+      if (e.dead || e.inCar || e.rm || e.crab || e.earBy || e.mission || e.sleeping) continue;
       const d = dist(e.x, e.y, p.x + p.fx * 6, p.y + p.fy * 5); if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -1266,7 +1268,7 @@
   function earTarget() {
     const p = S.p; let best = null, bd = 15.5; const q = GT.missions.oorDoel(); if (q && dist(q.x, q.y, p.x, p.y) < 19) return q;   // missie: altijd de juiste persoon
     for (const e of S.peds) {
-      if (e.dead || e.snel || e.inCar || e.rm || e.crab || e.earBy || e.sleeping) continue;
+      if (e.dead || e.inCar || e.rm || e.crab || e.earBy || e.sleeping) continue;
       const d = dist(e.x, e.y, p.x, p.y); if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -1300,12 +1302,12 @@
     const px = p.x + p.fx * mv.reach, py = p.y - 6 + p.fy * (mv.reach - 3);
     const base = wd.dmg * (1 + S.stats.muscle / 100 * 0.9);
     S.peds.forEach((e) => {
-      if (e.dead || e.snel || e.crab || e.earBy) return;
+      if (e.dead || e.crab || e.earBy) return;
       if (dist(e.x, e.y - 6, px, py) < mv.rad) {
         hit = true; raak = raak || e;
         // eerste klap telt vol; de rest van de combo is een stuk zachter en maakt het slachtoffer nooit af, zodat de Boston crab altijd nog kan
         let dmg = base * mv.mul; if (n >= 1) dmg = Math.min(dmg, Math.max(0, e.hp - 2));
-        GT.hurtPed(e, dmg, 'p', p.fx * mv.kb, p.fy * mv.kb, kick ? 'kick' : mk === 'pl' || mk === 'dw' || mk === 'hd' ? 'slap' : 'punch'); GT.puff(e.x, e.y - (kick ? 6 : 10), mk === 'dw' ? '#e8d27a' : '#ffe060', kick ? 6 : mk === 'dw' ? 8 : 4, 50, 0.3, 1);
+        GT.hurtPed(e, dmg, 'p', p.fx * mv.kb, p.fy * mv.kb, kick ? 'kick' : mk === 'pl' || mk === 'dw' || mk === 'hd' || mk === 'sk' ? 'slap' : 'punch'); GT.puff(e.x, e.y - (kick ? 6 : 10), mk === 'dw' ? '#e8d27a' : '#ffe060', kick ? 6 : mk === 'dw' ? 8 : 4, 50, 0.3, 1);
         if (!e.mission && !e.dead) {
           e.stunT = 0.62;   // even beduusd: blijft binnen bereik voor de volgende klap
           if (kick || mk === 'hd') { e.kickT = 0.6; e.kv = [p.fx * 55, p.fy * 55]; e.poseAng = Math.atan2(p.fy, p.fx); e._kp = true; }   // schop onder de kont: draait zich om, sprint naar voren
@@ -1316,10 +1318,11 @@
     if (!hit) { const rc = GT.extras.rijderBij(px, py + 6, mv.rad); if (rc) { hit = true; GT.extras.rijderKlap(rc, base * mv.mul, mk, p.fx, p.fy); } }   // iemand op een fiets, scooter of karretje
     if (!hit) GT.extras.poortKlap(p.x + p.fx * 12, p.y + p.fy * 12, base * mv.mul, 10);
     if (mk === 'hd') GT.extras.zwiep(px, py, raak);
+    if (mk === 'sk') GT.extras.puckKlap(px, p.y + p.fy * mv.reach);
     if (hit) { p.combo = n + 1; p.comboT = 1.05; } else { p.combo = 0; p.comboT = 0; }
   }
   /* opschrift van de aanraak-aanvalsknop: wat er bij de volgende druk gebeurt (kort, zodat het in de knop past) */
-  const ATK_LABEL = { durum: 'SLA', handdoek: 'ZWIEP', pistol: 'SCHIET', uzi: 'SCHIET', shotgun: 'SCHIET', klapper: 'KLAPPERPOF', rpg: 'RAKET' }, HAND_LABEL = { bier: 'ZUIP', wiet: 'POF', hasj: 'HIJS', edible: 'KANEN', eten: 'KANEN' };
+  const ATK_LABEL = { durum: 'SLA', stick: 'MEP', handdoek: 'ZWIEP', pistol: 'SCHIET', uzi: 'SCHIET', shotgun: 'SCHIET', klapper: 'KLAPPERPOF', rpg: 'RAKET' }, HAND_LABEL = { bier: 'ZUIP', wiet: 'POF', hasj: 'HIJS', edible: 'KANEN', eten: 'KANEN' };
   GT.atkLabel = function () {
     const p = S.p; if (!p) return 'SLAPS'; const hk = p.useT > 0 ? p.useK : p.hand && p.hand.k; if (hk && HAND_LABEL[hk]) return HAND_LABEL[hk];
     if (p.crab) return 'KLEM';
@@ -1333,20 +1336,20 @@
   function attack() {
     const p = S.p, wd = WEAPONS[S.cur];
     if (S.cur === 'klapper') { GT.extras.klapper(); return; }
-    if (S.cur === 'fist' || S.cur === 'durum' || S.cur === 'handdoek') {
+    if (S.cur === 'fist' || S.cur === 'durum' || S.cur === 'handdoek' || S.cur === 'stick') {
       if (p.crab || p.ear) return;
-      const hd = S.cur === 'handdoek', dw = S.cur === 'durum' || hd;   // dw = wapen in de vuist, dus geen combo
+      const hd = S.cur === 'handdoek', st = S.cur === 'stick', dw = S.cur === 'durum' || hd || st;   // dw = wapen in de vuist, dus geen combo
       let n = dw ? 0 : p.combo | 0;
       if (!dw && n >= COMBO.length) {   // lange combo: Boston crab op wie er vlakbij staat
         const v = crabTarget();
         if (v) { startCrab(v); return; }
         n = 0;
       }
-      const mk = hd ? 'hd' : dw ? 'dw' : COMBO[n], mv = MOVES[mk], kick = mk === 'k1' || mk === 'k2';
+      const mk = hd ? 'hd' : st ? 'sk' : dw ? 'dw' : COMBO[n], mv = MOVES[mk], kick = mk === 'k1' || mk === 'k2';
       p.atkK = mk; p.atkDur = mv.dur; p.atkT = mv.dur; A.sfx('whoosh');
       // de klap/trap landt pas als de voet of vuist er is (zelfde moment als de animatie); eerst een uitvalspas naar het dichtstbijzijnde slachtoffer
       let tv = null, bd = 1e9; const px = p.x + p.fx * mv.reach, py = p.y - 6 + p.fy * (mv.reach - 3);
-      for (const e of S.peds) { if (e.dead || e.snel || e.crab || e.earBy || e.inCar || e.rm) continue; const d = dist(e.x, e.y - 6, px, py); if (d < mv.rad && d < bd) { bd = d; tv = e; } }
+      for (const e of S.peds) { if (e.dead || e.crab || e.earBy || e.inCar || e.rm) continue; const d = dist(e.x, e.y - 6, px, py); if (d < mv.rad && d < bd) { bd = d; tv = e; } }
       if (!tv) tv = GT.extras.rijderBij(px, py + 6, mv.rad);
       if (tv) { const dx = tv.x - p.x, dy = tv.y - p.y, dd = Math.hypot(dx, dy) || 1; p.fx = dx / dd; p.fy = dy / dd; p.dir = dirOf(p.fx, p.fy); p.lunge = { v: tv, t: 0.16 }; }
       p.mel = { mk, n, t: kick ? 0.17 : mk === 'ks' ? 0.2 : hd ? 0.2 : dw ? 0.24 : 0.075 };   // de dürüm landt pas na de uithaal
@@ -1414,7 +1417,7 @@
   const towDim = (o) => { if (o.type) { const L = GT.CARS[o.type].l; return { ae: L / 2, ax: L * 0.2, gap: TGAP, ped: false }; } return { ae: 8, ax: 0, gap: 4, ped: true }; };
   function hitchPt(c) { const d = GT.CARS[c.type].l / 2 + THITCH; return [c.x - Math.cos(c.ang) * d, c.y - Math.sin(c.ang) * d]; }
   /* [NIEUW] wat staat er achter de trekker? Voor de camera, de pijl erboven, en zodat mensen blijven staan in plaats van weg te lopen */
-  const haakbaar = (o, c) => !(o === c || o.rm || o.towBy || o.noHook || (o.type ? o.tow || o.driver || o.ai || GT.CARS[o.type].boot : o.snel || o.inCar || o.crab || o.earBy || o.mission));
+  const haakbaar = (o, c) => !(o === c || o.rm || o.towBy || o.noHook || (o.type ? o.tow || o.driver || o.ai || GT.CARS[o.type].boot : o.inCar || o.crab || o.earBy || o.mission));
   function trekMik(c) {
     S.trekMik = null; if (!c || c.type !== 'tractor' || c.tow || c.wreck || c.sp > 45) return; const h = hitchPt(c), cs = Math.cos(c.ang), sn = Math.sin(c.ang); let bd = 82;
     const kijk = (o) => { if (!haakbaar(o, c)) return; const dx = o.x - h[0], dy = o.y - h[1], u = -(dx * cs + dy * sn), v = Math.abs(dy * cs - dx * sn); if (u > -4 && u < bd && v < 12 + u * 0.3) { bd = u; S.trekMik = o; } };
@@ -1432,7 +1435,7 @@
       if (d < bd) { bd = d; best = o; }
     }
     for (const e of S.peds) {   // ook poppetjes (levend, bewusteloos of dood) kunnen aan de trekhaak
-      if (e.rm || e.snel || e.inCar || e.crab || e.earBy || e.towBy || e.mission) continue;
+      if (e.rm || e.inCar || e.crab || e.earBy || e.towBy || e.mission) continue;
       const d = dist(e.x, e.y, h[0], h[1]) - 4;
       if (e.noHook) { if (d > 22) e.noHook = false; continue; }
       if (d < bd) { bd = d; best = e; }
@@ -1540,6 +1543,7 @@
     }
     if (p.car) {
       const c = p.car;
+      if (c.type === 'ufo') { GT.ufo.cabine(c); return; }   // [NIEUW] vliegende schotel
       if (c.tow && Math.abs(c.sp) < 60) { S.prompt = 'Druk op {K} om los te koppelen: ' + tName(c.tow.car); S.promptBtn = 'KOPPEL'; S.act = () => towRelease(c); return; }
       if (c.type === 'tractor' && !c.tow && Math.abs(c.sp) < 45) { const tc = towCandidate(c); if (tc) { S.prompt = 'Druk op {K} om aan te koppelen: ' + tName(tc); S.promptBtn = 'KOPPEL'; S.act = () => towAttach(c, tc); return; } }
       if (gp && !c.tow && Math.abs(c.sp) < 60 && dist(c.x, c.y, gp.x, gp.y) < 30 && !c.wreck) {   // bij de garagedeur: ACTIE = auto stallen (of wisselen)
@@ -1573,6 +1577,7 @@
     }
     { const f = GT.extras.fietsActie(p, bd); if (f) { best = f; if (f.d != null) bd = f.d; } }
     { const f = GT.extras.balActie && GT.extras.balActie(p, bd); if (f) best = f; }   // [NIEUW] voetbal: Dribble
+    { const f = GT.ufo.actie(p, bd); if (f) best = f; }   // [NIEUW] vliegende schotel: instappen
     if (best) { S.prompt = best.prompt; S.act = best.act; if (best.knop) S.promptBtn = best.knop; }
   }
 
@@ -1635,7 +1640,7 @@
     S.peds.push(e); return e;
   };
   /* wie een wapen bij zich heeft laat het vallen als hij uitgeschakeld wordt (altijd): pak het op om het zelf te gebruiken */
-  const DROPS = { pistol: ['wpistol', 'pistol', 8, 16], uzi: ['wuzi', 'uzi', 20, 40], shotgun: ['wshotgun', 'shotgun', 5, 10], rpg: ['wrpg', 'rpg', 1, 2], klapper: ['wklapper', 'klapper', 4, 8] };
+  const DROPS = { stick: ['wstick', 'stick', 0, 0], pistol: ['wpistol', 'pistol', 8, 16], uzi: ['wuzi', 'uzi', 20, 40], shotgun: ['wshotgun', 'shotgun', 5, 10], rpg: ['wrpg', 'rpg', 1, 2], klapper: ['wklapper', 'klapper', 4, 8] };
   GT.dropWeapon = function (e) {
     const w = e.drop || e.weapon || (e.kind === 'cop' || e.kind === 'security' ? 'pistol' : e.kind === 'me' ? 'uzi' : null); if (!w || !DROPS[w]) return;
     const d = DROPS[w], n = d[2] + Math.floor(Math.random() * (d[3] - d[2] + 1));
@@ -1644,7 +1649,7 @@
     S.pickups.push({ x, y, kind: d[0], w: d[1], n, t: 0, life: 120 });
   };
   GT.hurtPed = function (e, dmg, src, kx, ky, snd) {
-    if (e.dead || e.snel) return;   // [NIEUW] snel = de jongen van Berndijk: niemand krijgt hem te pakken
+    if (e.dead) return;
     A.impact(snd === 'bullet' ? 'shot' : snd === 'kick' ? 'kick' : snd === 'slap' ? 'klap' : snd === 'punch' ? 'slag' : snd === 'fire' ? 'burn' : src === 'car' ? 'run' : src === 'boom' ? 'burn' : 'slag', e, { kill: e.hp - dmg <= 0 });   // geluid + stem (man/vrouw) per soort klap; bij een dodelijke klap een laatste kreun + lichaam dat neerkomt
     if (e.chill > 0) { e.chill = 0; e.sleeping = false; }
     e.hp -= dmg; e.hitT = 0.15; e.hitIn = 0; e.atkT = 0;   // wie geraakt wordt, mist zijn eigen klap
@@ -1787,6 +1792,7 @@
     if (e.post && GT.extras.postTick(e, dt)) return;
     if (GT.trekWacht(e)) { const a = Math.atan2(S.p.car.y - e.y, S.p.car.x - e.x); e.hd = e.ha = (e.hd == null ? a : e.hd + GT.angDiff(e.hd, a) * Math.min(1, dt * 6)); e.haD = e.dir; return; }
     if (e.vb && GT.extras.voetbalTick(e, dt)) return;
+    if (e.hb && GT.extras.ijsTick(e, dt)) return;
     let vx = 0, vy = 0, spd = 0;
     if (e.kind === 'cop' || e.kind === 'me') {
       if (S.wanted > 0) {
@@ -1826,7 +1832,7 @@
           S.bullets.push({ x: e.x, y: e.y - 8, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, dmg: 5, own: 'e', life: 0.9 }); A.sfx('shot', { x: e.x, y: e.y });
         }
       } else if (d < 13 && e.cd <= 0 && !(e.atkT > 0) && !p.car && !(GT.airZ(p) > 4)) { e.cd = 0.95; npcStrike(e, dx, dy, e.kind === 'thug' ? 5 : 6); }
-      else if (p.car && d < 14 && e.cd <= 0) { e.cd = 1; p.car.hp -= 3; }
+      else if (p.car && p.car.type !== 'ufo' && d < 14 && e.cd <= 0) { e.cd = 1; p.car.hp -= 3; }
     } else if (e.state === 'flee') {
       e.t -= dt; const fx = e.x - e.fx, fy = e.y - e.fy, fd = Math.hypot(fx, fy) || 1; vx = fx / fd; vy = fy / fd; spd = 72;
       if (e.t <= 0) { e.state = 'walk'; e.t = 1; }
@@ -1879,7 +1885,7 @@
       if (solidAt(b.x, b.y + 8) && !(S.M.nat && S.M.nat(b.x, b.y + 8))) { if (b.own === 'p') GT.extras.poortKlap(b.x, b.y + 8, b.dmg, 5); b.life = 0; GT.puff(b.x, b.y, '#ffd070', 2, 30, 0.2, 1); return; }
       if (b.own === 'p') {
         for (const e of S.peds) {
-          if (e.dead || e.snel) continue;
+          if (e.dead) continue;
           if (Math.abs(e.x - b.x) < 6 && Math.abs(e.y - 8 - b.y) < 9) {
             b.life = 0; GT.hurtPed(e, b.dmg, 'p', b.vx * 0.3, b.vy * 0.3, 'bullet'); GT.puff(b.x, b.y, '#ffe060', 3, 50, 0.3, 1);
             if (!e.hostile && e.kind !== 'cop' && e.kind !== 'me') GT.crime('assault', e.x, e.y, e); else if (e.kind === 'cop' || e.kind === 'me') GT.crime('copassault', e.x, e.y, e);
@@ -1889,7 +1895,7 @@
         if (b.life > 0) for (const c of S.cars) { if (!c.wreck && c.driver !== 'player' && dist(b.x, b.y + 4, c.x, c.y) < c.l * 0.4) { b.life = 0; if (GT.CARS[c.type].open && GT.extras.rijderBij(c.x, c.y, 8) === c) { GT.extras.rijderEraf(c, b.dmg, 'p', b.vx * 0.3, b.vy * 0.3, 'bullet'); break; } c.hp -= b.dmg * 0.5; c.hitT = 0.1; GT.puff(b.x, b.y, '#ffd070', 3, 50, 0.2, 1); break; } }
       } else {
         const P = pos();
-        if (S.p.car) { if (dist(b.x, b.y + 4, P.x, P.y) < 14) { b.life = 0; P.hp -= b.dmg * 0.35; P.hitT = 0.1; A.sfx('ping'); } }
+        if (S.p.car) { if (dist(b.x, b.y + 4, P.x, P.y) < (P.type === 'ufo' ? 26 : 14)) { b.life = 0; P.hp -= b.dmg * 0.35; P.hitT = 0.1; A.sfx('ping'); } }
         else if (Math.abs(S.p.x - b.x) < 6 && Math.abs(S.p.y - 8 - b.y) < 9 && !(GT.airZ(S.p) > 9)) { b.life = 0; GT.hurtPlayer(b.dmg, 'bullet'); }
       }
     });
@@ -1898,10 +1904,10 @@
 
   /* ---------- pickups ---------- */
   function updatePickups(dt) {
-    const P = pos();
+    const P = pos(), lucht = GT.ufo.inLucht();
     S.pickups.forEach((k) => {
       k.t = (k.t || 0) + dt; if (k.life && k.t > k.life) { k.rm = true; return; }
-      if (dist(P.x, P.y, k.x, k.y) < (S.p.car ? 16 : 11)) {
+      if (!lucht && dist(P.x, P.y, k.x, k.y) < (S.p.car ? 16 : 11)) {
         if (k.kind === 'cash') { GT.addMoney(k.val); k.rm = true; }
         else if (k.kind === 'heart') { S.p.hp = Math.min(100, S.p.hp + 30); A.sfx('pickup'); GT.floatText(k.x, k.y, '+30 HP', '#ff8a8a', 10); k.rm = true; }
         else if (k.kind === 'armor') { S.p.armor = Math.min(100, S.p.armor + 50); A.sfx('pickup'); GT.floatText(k.x, k.y, 'PANTSER', '#8ab8ff', 10); k.rm = true; }
@@ -1915,6 +1921,7 @@
         } else if (k.kind === 'hoed') { k.rm = true; A.sfx('pickup'); GT.missions && GT.missions.onCollect(k); }
         else if (k.w) {   // een weapon die iemand liet vallen
           const wd = WEAPONS[k.w], had = !!S.wep[k.w];
+          if (wd.melee) { S.wep[k.w] = 1; if (!had) S.cur = k.w; k.rm = true; A.sfx('pickup'); GT.floatText(k.x, k.y, wd.n.toUpperCase(), '#bfe0ff', 12); if (!had) toast('Je raapt op: ' + wd.n, 1800); return; }   // stick: geen munitie
           S.wep[k.w] = 1; S.ammo[k.w] = Math.min(wd.max || 99, (S.ammo[k.w] || 0) + (k.n || 5)); if (!had) S.cur = k.w;
           k.rm = true; A.sfx('pickup'); GT.floatText(k.x, k.y, wd.n.toUpperCase() + ' +' + (k.n || 5), '#bfe0ff', 12);
           if (k.rpgSpot) { S.rpgFound = true; toast('Een BAZOOKA! Achter een fabriek in Tilly. Wie laat dat nou slingeren? Gebruik hem op auto\'s. Of op niks. Hij is vooral luid.', 5200); A.sfx('win'); GT.save && GT.save(); }
@@ -1999,7 +2006,7 @@
         let lvl = 0; for (let i = 1; i < LEVELS.length; i++) if (S.heat >= LEVELS[i]) lvl = i;
         if (lvl < S.wanted) { S.wanted = lvl; if (lvl === 0) { S.heat = 0; toast('Je hebt de politie afgeschud.', 2500); A.sfx('ok'); } }
       }
-      if (S.p.car && Math.abs(S.p.car.sp) < 30) { for (const e of awake) if (dist(e.x, e.y, P.x, P.y) < 16) { S.bust += dt * 0.6; break; } }
+      if (S.p.car && S.p.car.type !== 'ufo' && Math.abs(S.p.car.sp) < 30) { for (const e of awake) if (dist(e.x, e.y, P.x, P.y) < 16) { S.bust += dt * 0.6; break; } }
       if (S.bust >= 1) { S.bust = 0; GT.busted(); }
       else if (S.bust > 0) S.bust = Math.max(0, S.bust - dt * 0.25);
     } else {
@@ -2032,7 +2039,7 @@
       interactions();
       updatePlayer(dt); GT.dans.update(dt); GT.extras.update(dt);
       zonePrep();
-      S.cars.forEach((c) => updateCar(c, dt));
+      S.cars.forEach((c) => updateCar(c, dt)); GT.ufo.tick(dt);
       resolveCars(dt);
       S.peds.forEach((e) => updatePed(e, dt));
       pedSeparate(dt);

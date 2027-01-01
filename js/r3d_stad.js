@@ -250,6 +250,7 @@
     if (M.C.modern) Object.assign(tilly, R.eindjeBouw({ M, G, rr, pick, rnd, litGeo, lamps, bord, Q, deur, snij, group, MT }));
     if (R.uitgaanBouw) Object.assign(tilly, R.uitgaanBouw({ M, G, litGeo, lamps, bord, Q, deur, snij, raam, eding: tilly.eding }));
     if (R.voetbalBouw) Object.assign(tilly, R.voetbalBouw({ M, G, lamps, bord, Q, deur, snij, raam, eding: tilly.eding }));
+    if (R.ijsBouw) Object.assign(tilly, R.ijsBouw({ M, G, lamps, bord, eding: tilly.eding }));
     return { tilly, zones, wegen, winkel, flat, ding, verte, oud };
   };
 })();

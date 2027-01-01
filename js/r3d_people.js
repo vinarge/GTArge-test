@@ -61,16 +61,17 @@
       const hz = s * 1.62 * fk * sq0, hy = HIP + sw * 0.12 * amp;
       const kx = Math.sin(a) * L1, ky = hy - Math.cos(a) * L1, kz = hz + s * out * L1 * 0.6, b = a - kn, ex = kx + Math.sin(b) * L2, ey = ky - Math.cos(b) * L2, ez = kz + s * out * L2 * 0.4;
       const wd = fem ? 0.86 : hoodie ? 1 : 0.93;
-      limb(d, A, [0, hy, s * 1.62 * fk], [kx, ky, kz], [ex, ey, ez], q.kous ? (k) => (k < 0.42 ? mix3(1.95 * fk, 1.85 * wd, k / 0.42) : k < 0.52 ? 1.12 : k < 0.8 ? 1.2 : 1.0) : (k) => (k < 0.5 ? mix3(1.95 * fk, 1.62 * wd, k * 2) : k < 0.86 ? mix3(1.62 * wd, 1.72 * wd, (k - 0.5) / 0.36) : mix3(1.72 * wd, 1.36 * wd, (k - 0.86) / 0.14)), 12, pants, null, q.kous ? (k) => (k < 0.45 ? pants : k < 0.6 ? skin : K(q.kous)) : null);
+      limb(d, A, [0, hy, s * 1.62 * fk], [kx, ky, kz], [ex, ey, ez], q.kous ? (k) => (k < 0.42 ? mix3(1.95 * fk, 1.85 * wd, k / 0.42) : k < 0.52 ? 1.12 : k < 0.8 ? 1.2 : 1.0) : (k) => (k < 0.5 ? mix3(1.95 * fk, 1.62 * wd, k * 2) : k < 0.86 ? mix3(1.62 * wd, 1.72 * wd, (k - 0.5) / 0.36) : mix3(1.72 * wd, 1.36 * wd, (k - 0.86) / 0.14)), 12, pants, null, q.kous ? (k) => (k < 0.45 ? pants : k < 0.6 ? skin : K(q.kous)) : q.sok ? (k) => (k < 0.52 ? pants : K(q.sok)) : null);
       legs.push([s, ex, ey, ez, o.sit ? b : cl(b * 0.75 + (sw < 0 && !kick ? sw * 0.35 * amp : 0), -1.1, 1.2)]);
     }
     /* ---- schoenen ---- */
     const shoe = K(q.shoes), sole = K(lum(q.shoes) < 0.3 ? '#4a4450' : '#c9c2b4'), line = K('#8f8a94');
-    for (const l of legs) {
+    const ijzer = has('schaats'); for (const l of legs) {
       tr(t, l[1], l[2], l[3]); mul(A, t, F); rotZ(rm, o.legs && o.dead ? l[4] - 0.6 : kick && l[0] < 0 ? l[4] * 0.85 : l[4]); mul(F, rm, F); rotY(rm, -l[0] * 0.16); mul(F, rm, F);
       d.gl = 0.3;
       d.loft(F, [[-1.45, 0.05, 0, 1, 0, 0, 0.95, 1.05], [-0.4, 0.2, 0, 1, 0, 0, 1.12, 1.2], [0.9, -0.05, 0, 1, 0, 0, 0.98, 1.3], [2.1, -0.32, 0, 1, 0, 0, 0.7, 1.32], [2.95, -0.45, 0, 1, 0, 0, 0.52, 1.1]], 12, shoe, { c0: 0.45, c1: 0.7, sq: 2.6 });
       d.gl = 0; if (d.k > 0.45) d.loft(F, [[-1.6, -0.98, 0, 1, 0, 0, 0.36, 1.12], [0.6, -0.98, 0, 1, 0, 0, 0.36, 1.36], [2.5, -0.95, 0, 1, 0, 0, 0.36, 1.42], [3.2, -0.9, 0, 1, 0, 0, 0.34, 1.12]], 12, sole, { c0: 0.4, c1: 0.6, sq: 3.4 });
+      if (ijzer) { d.ow = 0.4; tr(t, 0.7, -1.45, 0); mul(F, t, E); d.box(E, 2.7, 0.3, 0.2, K('#cfd6de')); d.ow = 1; }
       if (hi) { d.ow = 0; for (let i = 0; i < 3; i++) { tr(t, 0.75 + i * 0.6, 0.93 - i * 0.24, 0); mul(F, t, E); rotZ(rm, -0.34); mul(E, rm, E); d.box(E, 0.13, 0.12, 0.62, line); } d.ow = 1; }
     }
 
@@ -153,7 +154,7 @@
       const zz = rbAt(6.4) + 0.35, br0 = K(q.pants); armTo(1, [0.5, 5.35, zz], [-0.9, 0, 0.8]); doneL = true;
       d.loft(B, [[0.5, 3.0, zz - 0.5, 0, 1, 0, 1.0, 0.7], [0.5, 4.2, zz - 0.15, 0, 1, 0, 1.35, 1.15], [0.5, 5.35, zz, 0, 1, 0, 1.42, 1.22]], 12, br0, { c0: 0.4 }); d.ow = 0.5; d.loft(B, [[0.5, 5.2, zz, 0, 1, 0, 1.5, 1.3], [0.5, 5.6, zz, 0, 1, 0, 1.5, 1.3]], 12, mixc(br0, WHITE, 0.16)); d.ow = 1;
     }
-    if (o.gun && !(o.sm > 0)) { wapen(d, o, B, ar, K, armTo, arm, hi, id, doneL); doneR = true; if (o.gun === 'shotgun' || o.gun === 'rpg') doneL = true; }
+    if (o.gun && !(o.sm > 0)) { wapen(d, o, B, ar, K, armTo, arm, hi, id, doneL); doneR = true; if (o.gun === 'shotgun' || o.gun === 'rpg' || o.twee) doneL = true; }
     if (o.bord) { const h = armTo(1, [3.6, 13.2, 4.6], [0, -1, 0.6]); doneL = true; const zw = Math.sin(T * 2.3 + id) * 0.07; tr(t, h[0], h[1], h[2]); mul(B, t, G); rotX(rm, 0.1 + zw); mul(G, rm, G); d.ow = 0.6; d.tube(G, 0, 0, -2.2, 6.5, 0.2, 0.2, 0.2, 0.2, K('#a5824a'), null, 6, true, true); tr(t, 0.15, 8.6, 0); mul(G, t, E); d.ow = 1; d.box(E, 0.14, 2.35, 5.0, K('#fbf8ee'), R.faces.bord, true); rotY(rm, PI); mul(E, rm, E); d.ow = 0; tr(t, 0.02, 0, 0); mul(E, t, E); d.box(E, 0.14, 2.35, 5.0, K('#fbf8ee'), R.faces.bord, true); d.ow = 1; }
     if (o.vast && !doneR && !doneL && !o.arms && !sc && !o.angry) {   // [NIEUW] studenten en geleerden: stapel boeken tegen de borst of een opengeklapte laptop
       const bk = (x, y, z, X, Y, Z, c, a, b) => { tr(t, x, y, z); mul(B, t, E); if (b) { rotY(rm, b); mul(E, rm, E); } if (a) { rotZ(rm, a); mul(E, rm, E); } d.box(E, X, Y, Z, typeof c === 'string' ? K(c) : c); }, fx = frontX(9.6) + Math.max(0, belly) * 0.4;
@@ -179,6 +180,7 @@
     if (has('bretels')) { const c = K('#26305a'); d.ow = 0.5; for (let s = -1; s <= 1; s += 2) { plaat(6.6, 12.6, () => 0.36, c, 0.1, s * 1.75 * fk); d.loft(B, [[xAt(12.5, 1.6) + 0.1, 12.5, s * 1.75 * fk, -0.3, 1, 0, 0.14, 0.36], [0, 13.45, s * 1.8 * fk, -1, 0.1, 0, 0.14, 0.36], [-1.7, 12.6, s * 1.6 * fk, -0.3, -1, 0, 0.14, 0.36]], 6, c); } d.ow = 1; }
     if (has('col')) { d.ow = 0.8; d.loft(B, [[-0.15, 13.2, 0, 0.05, 1, 0, 1.75, 1.95], [-0.05, 14.1, 0, 0.05, 1, 0, 1.6, 1.75], [0, 14.75, 0, 0.05, 1, 0, 1.68, 1.8]], 12, rib, { c1: 0.15 }); d.ow = 1; }
     if (has('trainingspak')) { const w = K('#f4f2ea'), p = K('#e0508a'); d.ow = 0; d.loft(B, [9.7, 10.9].map((y) => [mix3(0.22, 0, 0.5) + belly * 0.35, y, 0, 0, 1, 0, frontX(y) + 0.03, rbAt(y) + 0.13]), 16, p, { sq: 2.2 }); d.loft(B, [10.9, 11.3].map((y) => [0.08 + belly * 0.3, y, 0, 0, 1, 0, frontX(y) + 0.04, rbAt(y) + 0.14]), 16, w, { sq: 2.2 }); plaat(6.6, 12.9, () => 0.12, w, 0.17); d.ow = 0.7; d.loft(B, [[-0.15, 13.0, 0, 0.05, 1, 0, 1.75, 2.0], [-0.1, 14.2, 0, 0.1, 1, 0, 1.75, 1.9]], 12, p, { c1: 0.1 }); d.ow = 1; }
+    if (q.band) { d.ow = 0; const z = [[7.0, 7.7], [7.7, 8.4], [8.4, 9.1]]; z.forEach((y, i) => d.loft(B, y.map((h) => { let j = 0; while (j < TOR.length - 2 && h > TOR[j + 1][1]) j++; const p = TOR[j], u = TOR[j + 1], k = (h - p[1]) / (u[1] - p[1]); return [mix3(p[0], u[0], k), h, 0, 0, 1, 0, mix3(p[6], u[6], k) + 0.08, mix3(p[7], u[7], k) + 0.08]; }), ver ? 9 : 18, K(q.band[i]), { sq: 2.2 })); d.ow = 1; }   // [NIEUW] banen om een ijshockeyshirt
     if (has('tie')) { const c = K('#b02030'); d.ow = 0.6; plaat(9.2, 12.9, (k) => (k < 0.25 ? mix3(0.2, 0.62, k * 4) : mix3(0.62, 0.34, (k - 0.25) / 0.75)), c, 0.16); tr(t, xAt(13.2, 0) + 0.2, 13.2, 0); mul(B, t, E); d.box(E, 0.24, 0.32, 0.42, c); d.ow = 1; }
     if (has('bow')) { const c = K('#b02030'); d.ow = 0.6; for (let s = -1; s <= 1; s += 2) d.loft(B, [[xAt(13.3, 0) + 0.35, 13.35, s * 0.15, 0, 0, s, 0.2, 0.22], [xAt(13.3, 0) + 0.3, 13.4, s * 1.2, 0, 0, s, 0.25, 0.75]], 8, c, { up: [0, 1, 0], c1: 0.15 }); d.sph(B, xAt(13.3, 0) + 0.42, 13.35, 0, 0.3, 0.36, 0.32, c, 6, 4); d.ow = 1; }
     if (has('badge')) { const g = K('#f2c530'); d.ow = 0.5; d.gl = 0.8; tr(t, xAt(11.4, 1.35) + 0.12, 11.4, 1.35); mul(B, t, E); rotZ(rm, -PI / 2); mul(E, rm, E); d.tube(E, 0, 0, -0.1, 0.16, 0.62, 0.62, 0.5, 0.5, g, null, 6, true, false); d.gl = 0; d.ow = 1;
@@ -268,7 +270,7 @@
 
   /* ---------- kapsels: schalen die schuin over de schedel vallen, plus losse plukken ---------- */
   function haar(d, q, c, has, hi, amp, ph) {
-    const st = q.style, hat = has('helmopen') || has('cap') || has('strawhat') || has('paperhat') || has('icehat') || has('baret') || st === 'beanie', v = q.v;
+    const st = q.style, hat = has('helmopen') || has('ijshelm') || has('cap') || has('strawhat') || has('paperhat') || has('icehat') || has('baret') || st === 'beanie', v = q.v;
     const schaal = (tilt, lat, rx, ry, rz, x, y) => { tr(t, x || 0, y || 17.35, 0); mul(C, t, V); rotZ(rm, tilt); mul(V, rm, V); d.sph(V, 0, 0, 0, rx, ry, rz, c, 16, 8, { lat0: lat }); };
     const pluk = (x, y, z, dx, dy, dz, r, col) => d.loft(C, [[x, y, z, dx, dy, dz, r, r], [x + dx * 0.55, y + dy * 0.55, z + dz * 0.55, dx, dy, dz, r * 0.75, r * 0.75], [x + dx, y + dy, z + dz, dx, dy + 0.1, dz, r * 0.12, r * 0.12]], 7, col || c, { c0: 0.2, up: Math.abs(dz) > Math.abs(dx) + Math.abs(dy) ? [1, 0, 0] : null });
     if (q.held && (st === 'short' || st === 'hood')) {   // de hoofdpersoon: opgeschoren zijkanten, bovenop voller en opzij gekamd, volle lage haarlijn met losse plukjes
@@ -315,6 +317,7 @@
     if (st === 'bun') { d.sph(C, 0.7, 19.6, 0, 1.4, 0.75, 1.9, c, 10, 5); if (!hat) { d.sph(C, -1.5, 20.9, 0, 1.45, 1.35, 1.45, c, 11, 7); d.ow = 0.6; tr(t, -1.35, 20.7, 0); mul(C, t, E); rotX(rm, 0.9); mul(E, rm, E); d.tube(E, 0, 0, -2.5, 2.5, 0.12, 0.12, 0.12, 0.12, '#e8d9b0', null, 5, true, true); d.ow = 1; } }
   }
 
+  const ver0 = (d) => d.k < 0.5;
   /* ---------- hoofddeksels ---------- */
   function hoed(d, q, K, has, hi, helm, me) {
     const fr = (x, y, tilt) => { tr(t, x, y, 0); mul(C, t, V); rotZ(rm, tilt); mul(V, rm, V); return V; }, cap = K(q.cap);
@@ -323,6 +326,10 @@
       d.loft(C, [[-0.9, 18.2, 0, -0.1, -1, 0, 2.3, 3.2], [-1.2, 16.2, 0, -0.05, -1, 0, 2.0, 3.25], [-1.2, 15.0, 0, 0, -1, 0, 1.6, 2.9]], 14, c, { c1: 0.2 });
       d.gl = 1; d.loft(C, [[1.9, 20.3, -2.5, 0.6, 0, 1, 0.8, 0.2], [2.9, 20.9, 0, 0, 0, 1, 1.0, 0.2], [1.9, 20.3, 2.5, -0.6, 0, 1, 0.8, 0.2]], 10, K('#33415c'), { up: [1, 0.6, 0], c0: 0.1, c1: 0.1, sq: 3 }); d.gl = 0;
       for (let s = -1; s <= 1; s += 2) d.loft(C, [[0.4, 15.7, s * 2.65, 0, -1, 0, 0.2, 0.12], [0.9, 13.9, s * 1.5, 0, -1, -s, 0.2, 0.12]], 5, K('#1b1822')); tr(t, -0.4, 21.0, 0); mul(C, t, E); d.box(E, 1.8, 0.14, 0.42, K('#d8443a')); d.ow = 1; return;
+    }
+    if (has('ijshelm')) {   // [NIEUW] ijshockeyhelm: ronde schaal, oorkappen en kinriem
+      d.gl = 0.8; fr(-0.2, 17.6, 0.4); d.sph(V, 0, 0, 0, 3.4, 3.55, 3.38, cap, 16, 8, { lat0: -0.05 }); d.gl = 0; d.loft(C, [[-1.0, 18.0, 0, -0.1, -1, 0, 2.3, 3.28], [-1.2, 16.2, 0, -0.05, -1, 0, 2.0, 3.25], [-1.1, 15.3, 0, 0, -1, 0, 1.3, 2.75]], 12, cap, { c1: 0.25 });
+      d.ow = 0.5; if (!ver0(d)) { tr(t, -0.3, 20.95, 0); mul(C, t, E); d.box(E, 1.7, 0.2, 0.5, K('#fffaf0')); for (let s = -1; s <= 1; s += 2) d.loft(C, [[0.5, 15.9, s * 2.6, 0, -1, 0, 0.2, 0.12], [1.0, 13.9, s * 1.4, 0, -1, -s, 0.2, 0.12]], 5, K('#1b1822')); } d.ow = 1; return;
     }
     if (helm) {   // motorhelm met vizier
       const c = K('#e8e8f0'); d.gl = 1; d.sph(C, 0.1, 17.2, 0, 3.75, 3.9, 3.6, c, 18, 12, { keep: null }); d.gl = 0; d.ow = 0.7;
@@ -372,6 +379,11 @@
     for (let i = 0; i < n; i++) { const g = (T * (fire ? 0.9 : 0.55) + i / n + sd) % 1, z = (0.7 + g * 2.2) * PS * 1.2; X.fxB.sprite(x0 + Math.sin(g * 7 + i * 2.1) * g * 1.6, y0 + g * 11, z0 + Math.cos(g * 6 + i * 1.7) * g * 1.2, z, z, X.FUV('rook'), [0.93, 0.94, 0.95], (1 - g) * (fire ? 0.7 : 0.5)); }
   }
 
+  /* [NIEUW] ijshockeystick langs +y vanaf de hand; blad steekt aan het eind naar +x */
+  function stick(d, W, K) {
+    const st = (y0, y1, c) => d.loft(W, [[0, y0, 0, 0, 1, 0, 0.34, 0.26], [0, y1, 0, 0, 1, 0, 0.34, 0.26]], 6, K(c), { c0: 0.1, c1: 0.1, sq: 4 }); d.ow = 0.6; st(-1.8, 1.2, '#1b1822'); st(1.2, 7.2, '#e3b473'); st(7.2, 8.2, '#1f4fb0'); st(8.2, 10.6, '#e3b473');
+    d.loft(W, [[-0.25, 10.2, 0, 0.75, 0.66, 0, 0.5, 0.2], [1.3, 11.6, 0.06, 0.75, 0.66, 0.05, 0.72, 0.2], [3.1, 13.1, 0.3, 0.75, 0.66, 0.15, 0.6, 0.18]], 7, K('#26232e'), { c0: 0.2, c1: 0.35, sq: 3.4, up: [0, 1, 0] }); d.ow = 1;
+  }
   /* ---------- wapens: hoekige tekenfilmmodellen, iets te groot; lokale +x = looprichting, greep in de vuist ---------- */
   function wapen(d, o, B0, ar, K, armTo, arm, hi, id, linksBezet) {
     const g = o.gun, dual = g === 'shotgun' || g === 'rpg', rec = o.terug || 0, W = G;   // rec = terugslag 0..1
@@ -382,6 +394,11 @@
       d.gl = 0.2; d.loft(W, [[0, -1.6, 0, 0, 1, 0, 1.15, 1.15], [0, 0.5, 0, 0, 1, 0, 1.35, 1.35], [0.12, 4.5, 0.05, 0, 1, 0, 1.5, 1.45], [0, 8.4, 0, 0, 1, 0, 1.42, 1.5], [0, 9.3, 0, 0, 1, 0, 1.25, 1.3]], 12, K('#dcc565'), { c0: 0.3 }); d.gl = 0.9; d.loft(W, [[0, -1.75, 0, 0, 1, 0, 1.25, 1.25], [0, 0.5, 0, 0, 1, 0, 1.52, 1.52], [0.05, 2.1, 0, 0.1, 1, 0.1, 1.6, 1.58]], 10, K('#cfd2d8'), { c0: 0.35 }); d.gl = 0;
       d.ow = 0.6; [[0.5, 9.5, 0.4, 0.8, '#5c3b2b'], [-0.6, 9.6, -0.2, 0.75, '#7a4a30'], [0.2, 9.8, -0.7, 0.6, '#b0607a'], [-0.2, 9.9, 0.7, 0.62, '#7f9f4c'], [0.8, 9.4, -0.4, 0.5, '#9aba5a'], [0, 10.2, 0, 0.55, '#d8483a']].forEach((p) => d.sph(W, p[0], p[1], p[2], p[3], p[3] * 0.7, p[3], K(p[4]), 7, 4));
       d.ow = 0; if (hi) [[1.38, 5.2, 0.2, '#9a7a30'], [-1.3, 6.8, 0.4, '#a8862e'], [0.3, 3.6, 1.4, '#8a6a28'], [1.2, 7.7, 0.6, '#5a7a30'], [0.4, 6.2, -1.35, '#5a7a30']].forEach((p) => d.sph(W, p[0], p[1], p[2], 0.35, 0.55, 0.45, K(p[3]), 6, 4)); d.ow = 1; return; }
+    if (g === 'stick') {   // [NIEUW] ijshockeystick: blad op de grond, of een brede zwieper van rechtsachter naar links met twee handen
+      const m = o.sk == null ? -1 : o.sk, r = [0.18, -0.84], ach = [1.75, 0.75], raak = [0, -0.04], na = [-1.15, 0.12], mx = (p, q, k) => { k = cl(k, 0, 1); k = k * k * (3 - 2 * k); return [mix3(p[0], q[0], k), mix3(p[1], q[1], k)]; };
+      const v = m < 0 ? r : m < 0.28 ? mx(r, ach, m / 0.28) : m < 0.48 ? mx(ach, raak, (m - 0.28) / 0.2) : m < 0.64 ? mx(raak, na, (m - 0.48) / 0.16) : mx(na, r, (m - 0.64) / 0.36), ce = Math.cos(v[1]), dx = Math.cos(v[0]) * ce, dz = -Math.sin(v[0]) * ce, dy = Math.sin(v[1]);
+      h = armTo(-1, [1.6 + dx * 3.6, 11.2 + dy * 1.6, -3.4 + dz * 2.6], [-0.3, -0.7, -0.8]); const zl = Math.hypot(dx, dz) || 1, zx = -dz / zl, zz = dx / zl, xx = dy * zz, xy = dz * zx - dx * zz, xz = -dy * zx;   // y-as = langs de steel, x-as = kant van het blad
+      E.set([-xx, dx, -zx, h[0], -xy, dy, 0, h[1], -xz, dz, -zz, h[2]]); mul(B0, E, W); stick(d, W, K); if (m >= 0 && m < 0.8) { armTo(1, [h[0] + dx * 2.3, h[1] + dy * 2.3, h[2] + dz * 2.3], [0, -1, 0.6]); o.twee = 1; } return; }
     if (g === 'handdoek') {   // [NIEUW] natte handdoek: een ketting van stukken; elk stuk loopt iets achter op het vorige, zo ontstaat de zweepslag
       const u = o.zw == null ? -1 : o.zw, T = S.time || 0; h = arm(-1, ar, ar > 1.6 ? 0.3 : 0.7, 0.12); const N = 9, R0 = [], sm = (x) => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
       const A0 = -PI / 2, A1z = A0 - 2.2, A2z = -2 * PI, hoek = (v) => (v <= 0 ? A0 : v < 0.22 ? A0 + (A1z - A0) * sm(v / 0.22) : v < 0.37 ? A1z + (A2z - A1z) * sm((v - 0.22) / 0.15) : v < 0.62 ? A2z : A2z + A0 * sm((v - 0.62) / 0.38));   // omlaag, naar achter en omhoog, over het hoofd naar voren, weer omlaag
@@ -422,5 +439,5 @@
     else bx(1.2, 0.8, 0, 1.8, 0.4, 0.3, '#23232c');
     d.gl = 0; d.ow = 1;
   }
-  R.people = { draw, limb, liftOf, K: { PS, HIP, L1, L2 } };
+  R.people = { stick, draw, limb, liftOf, K: { PS, HIP, L1, L2 } };
 })();

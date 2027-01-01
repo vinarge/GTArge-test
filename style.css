@@ -341,3 +341,10 @@ body.m-car.hasitem #btns [data-btn="use"] { display: none; }   /* roken en eten 
 #poolPort { position: static !important; flex: 0 0 auto; width: 4.6rem !important; height: 4.6rem !important; border: .18rem solid #f3ead2; }
 #poolMenu .row { flex-wrap: wrap; }
 #poolMenu small { font-weight: 400; opacity: .85; }
+/* [NIEUW] scene met de vliegende schotel: zwarte balken, geen knoppen */
+#film { display: none; position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+body.film #film { display: block; }
+#film i { position: absolute; left: 0; right: 0; height: 11%; background: #0c0812; }
+#film i:first-child { top: 0; } #film i:nth-child(2) { bottom: 0; }
+#film span { position: absolute; right: 1rem; bottom: 3%; color: #fff; opacity: .7; font-size: .8rem; }
+body.film #hud, body.film #btns, body.film #touch { visibility: hidden; }

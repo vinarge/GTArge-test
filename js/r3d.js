@@ -16,12 +16,13 @@
   const CAMKEY = (window.GT_OPSLAG || 'gtarge') + '.cam';
   const FOV_TP = 62, TP = { h: -Math.PI / 2, init: true, d: -1, sky: null, bg0: null, off: 0, pit: 0, vrij: 0 };
   const applyLens = () => { if (!camera) return; const tp = R.camMode === 'derde'; camera.fov = tp ? FOV_TP : FOV; camera.near = tp ? 5 : 40; camera.far = tp ? 2600 : 1600; camera.updateProjectionMatrix(); };
-  R.setCam = function (mode) {
+  R.setCam = function (mode, tijdelijk) {   // tijdelijk: de vliegende schotel vliegt altijd in third-person en zet daarna je eigen stand terug
+    if (!tijdelijk && GT.ufo && GT.ufo.inLucht()) return;
     R.camMode = mode === 'schuin' ? 'schuin' : mode === 'derde' ? 'derde' : 'recht';
     if (R.camMode === 'derde') TP.init = true;
     else { YAW = R.camMode === 'schuin' ? SKEW : 0; SY = Math.sin(YAW); CY = Math.cos(YAW); SC.init = true; }
     applyLens();
-    try { localStorage.setItem(CAMKEY, R.camMode); } catch (e) { /* geen opslag: dan blijft het bij deze sessie */ }
+    if (!tijdelijk) try { localStorage.setItem(CAMKEY, R.camMode); } catch (e) { /* geen opslag: dan blijft het bij deze sessie */ }
     if (R.updView) R.updView();
   };
   let SHR = 210;   // halve breedte van het schaduwgebied rond het kijkpunt (derde persoon: kleiner, want daar sta je er bovenop)
@@ -257,7 +258,7 @@
       const hoog = Math.pow(rnd(), 1.5), y = 388 - hoog * 190, x = rnd() * 2048, w = 34 + rnd() * 46 + hoog * 60, n = 5 + ((rnd() * 4) | 0), puf = [];
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; puf.push([x + (t - 0.5) * w * 1.7, y - Math.sin(t * Math.PI) * w * 0.2 * (0.6 + rnd() * 0.7), w * (0.13 + 0.17 * Math.sin(t * Math.PI))]); }
       for (const dx of [-2048, 0, 2048]) {
-        g.save(); g.beginPath(); g.rect(dx, 0, 4096, y + w * 0.06); g.clip();
+        g.save(); g.beginPath(); g.rect(0, 0, 2048, y + w * 0.06); g.clip();
         g.fillStyle = '#ff0000'; puf.forEach((q) => { g.beginPath(); g.arc(q[0] + dx, q[1], q[2], 0, 7); g.fill(); });
         g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#ffff00';
         puf.forEach((q, k) => { g.beginPath(); g.ellipse(q[0] + dx, y + w * 0.1, q[2] * 1.15, w * (k % 2 ? 0.17 : 0.22), 0, 0, 7); g.fill(); });
@@ -270,7 +271,7 @@
     if (!TP.sky) {
       TP.fog = new THREE.Fog(0xffffff, 330, 900);
       TP.sm = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: skyCanvas() }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, cs: { value: new THREE.Color() }, sh: { value: 0 }, st: { value: 0 } },
-        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.9999; }',   // altijd achteraan, ook als het zicht korter staat
         fragmentShader: [
           'varying vec3 vP; uniform sampler2D t; uniform vec3 top, hor, cl, cs; uniform float sh, st;',
           'float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }',
@@ -301,28 +302,31 @@
     if (R.camMode === 'derde') {
       // ---- third-person: camera achter en boven het personage/voertuig, kijkt vooruit ----
       const P = GT.ppos(), car = S.p.car, sp = car ? Math.abs(car.sp || 0) : 0, spk = Math.min(1, sp / 170);
-      const fx = -SY, fz = -CY, ax = P.x, az = P.y, gy = car && car.laag ? 0 : R.groundH(M, ax, az);
+      const fx = -SY, fz = -CY, ax = P.x, az = P.y, uf = car && car.type === 'ufo' ? GT.ufo.camera(car) : null, gy = uf ? car.hoog : car && car.laag ? 0 : R.groundH(M, ax, az);
       const cl = car ? (GT.CARS[car.type] || { l: 24 }).l : 0;
       { const wil = car && car.type === 'tractor' && !car.wreck && !car.tow && (S.trekMik || car.sp < -4) ? 1 : 0; TP.ach = (TP.ach || 0) + (wil - (TP.ach || 0)) * Math.min(1, rdt * 2.6); if (!car) TP.ach = 0; }   // [NIEUW] trekker: hoger en naar achteren, zodat je ziet wat er achter de trekhaak staat
-      const D = car ? 38 + cl * 1.1 + 34 * spk + 42 * TP.ach : 46, H = car ? 27 + cl * 0.25 + 8 * spk + 26 * TP.ach : 21, L = car ? (46 + 34 * spk) * (1 - 0.8 * TP.ach) : 30, Ht = car ? 4 : 5;
+      const D = uf ? uf.D : car ? 38 + cl * 1.1 + 34 * spk + 42 * TP.ach : 46, H = uf ? uf.H : car ? 27 + cl * 0.25 + 8 * spk + 26 * TP.ach : 21, L = uf ? uf.L : car ? (46 + 34 * spk) * (1 - 0.8 * TP.ach) : 30, Ht = uf ? uf.Ht : car ? 4 : 5;
       // niet door gebouwen en boomkruinen heen kijken: loop de lijn achter het personage af en stop vlak voor het eerste massieve punt.
       // Is er te weinig ruimte (rug tegen een muur), dan schuift de camera niet in het lichaam maar omhoog: steeds meer van bovenaf (zoals de 'recht'-camera).
       const MG = 3, WT = GT.TL.WATER, sol = (x, z) => { if (M.hit) return M.hit(x, z, true); const tx = Math.floor(x / 16), ty = Math.floor(z / 16); if (tx < 0 || ty < 0 || tx >= M.w || ty >= M.h) return true; const i = ty * M.w + tx; return M.solid[i] === 1 && M.tiles[i] !== WT; };   // water is niet massief: boven een meer (hovercraft) kijkt de camera gewoon over het water
       const clear = (x, z) => !sol(x, z) && !sol(x + MG, z) && !sol(x - MG, z) && !sol(x, z + MG) && !sol(x, z - MG);
       let d = D, muur = false; const OV = M.hit ? 8 : 0;   // OV: ruimte voor dakranden en luifels, die steken over de muur heen
-      for (let t = 2; t <= D + OV; t += 2) if (!clear(ax - fx * t, az - fz * t)) { d = t - 2; for (let h = 1; h > 0.1; h /= 2) if (clear(ax - fx * (d + h), az - fz * (d + h))) d += h; d = Math.min(D, Math.max(Math.min(d, 6), d - OV)); muur = d < D; break; }
+      if (!uf) for (let t = 2; t <= D + OV; t += 2) if (!clear(ax - fx * t, az - fz * t)) { d = t - 2; for (let h = 1; h > 0.1; h /= 2) if (clear(ax - fx * (d + h), az - fz * (d + h))) d += h; d = Math.min(D, Math.max(Math.min(d, 6), d - OV)); muur = d < D; break; }
       // alleen een muur zet de camera meteen dichterbij; kortere afstand door snelheid verliezen gaat vloeiend (anders hapert het bij gas loslaten)
+      if (uf && TP.d < 80) TP.d = D;
       if (TP.d < 0 || (muur && d < TP.d)) TP.d = d; else TP.d += (d - TP.d) * Math.min(1, rdt * 3);
-      const lift = (D - TP.d) * (car ? 0.6 : 0.9), Lk = L * (0.45 + 0.55 * (TP.d / D));   // hoe meer de camera omhoog moet, hoe dichter het kijkpunt bij het personage (blijft in beeld)
+      const lift = uf ? 0 : (D - TP.d) * (car ? 0.6 : 0.9), Lk = L * (0.45 + 0.55 * (TP.d / D));   // hoe meer de camera omhoog moet, hoe dichter het kijkpunt bij het personage (blijft in beeld)
       const sx = sh ? schud(0) * sh * 0.6 : 0, sz = sh ? schud(1) * sh * 0.6 : 0, sy = (sh ? schud(2) * sh * 0.4 : 0) + (FL ? FL.duik : 0);
       const k = TP.d / D;
       const pc = Math.cos(TP.pit), ps = Math.sin(TP.pit), td = TP.d * (0.35 + 0.65 * pc); eye.set(ax - fx * td + sx, gy + Math.max(4, H * (0.6 + 0.4 * k) + lift + TP.d * ps * 0.95) + sy, az - fz * td + sz);
       look.set(ax + fx * Lk * pc, gy + Ht + Math.max(0, -ps) * 24, az + fz * Lk * pc);
-      if (FL) { const f = FOV_TP + FL.fov; if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }   // breder beeld bij snelheid, korte tik bij een klap
+      const FM = GT.ufo.sceneCam(); if (FM) { eye.set(FM.eye[0] + sx, FM.eye[1] + sy, FM.eye[2] + sz); look.set(...FM.look); }   // [NIEUW] scene met de schotel
+      if (FL || FM || TP.film) { TP.film = !!FM; const f = FM ? FM.fov : FOV_TP + (FL ? FL.fov : 0); if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }   // breder beeld bij snelheid, korte tik bij een klap
       camera.position.copy(eye); camera.up.set(0, 1, 0); camera.lookAt(look); camera.updateMatrixWorld();
       R.cam = { x: ax + fx * 90, z: az + fz * 90 }; R.camTP = true;
-      tgt.set(ax + fx * 95, 0, az + fz * 95);
-      R.vol(true); tpSky(); TP.sky.visible = true; TP.sky.position.copy(eye); scene.fog = TP.fog; R.toon.shared.uFog.value.set(TP.fog.near, TP.fog.far); R.toon.shared.uFogC.value.copy(TP.fog.color);
+      tgt.set(ax + fx * 95, 0, az + fz * 95); if (FM) { const m = S.M.schotel; R.cam = { x: m.x, z: m.z }; tgt.set(m.x, 0, m.z + 40); }
+      R.vol(true); tpSky(); TP.sky.visible = true; TP.sky.position.copy(eye); { const kort = uf && R.small, far = kort ? 620 : 2600; TP.kort = kort; TP.fog.near = kort ? 250 : 330; TP.fog.far = kort ? 590 : 900; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); } }   // [NIEUW] vanuit de schotel zie je op een telefoon te veel tegelijk: korter zicht
+      scene.fog = TP.fog; R.toon.shared.uFog.value.set(TP.fog.near, TP.fog.far); R.toon.shared.uFogC.value.copy(TP.fog.color);
     } else {
     R.vol(false); R.camTP = false; if (TP.sky) TP.sky.visible = false; R.toon.shared.uFog.value.set(0, 0); if (scene.fog && !title.on) scene.fog = null; if (scene.background !== TP.bg0) scene.background = TP.bg0;
     // doelpunt van de camera (op volle scherpte hoeft er niets meer afgerond te worden: vloeiend)
@@ -337,7 +341,7 @@
     }
     { const P = GT.ppos(), u = R.toon.shared.uKijk.value; tmp.set(P.x, (S.p.car && S.p.car.laag ? 0 : R.groundH(M, P.x, P.y)) + 9, P.y).applyMatrix4(camera.matrixWorldInverse.copy(camera.matrixWorld).invert()); u.set(tmp.x, tmp.y, tmp.z, S.p.car ? 0 : 13); }
     /* telefoon, derde persoon: verre vakken krijgen geen contour (daar is de lijn toch dunner dan een pixel) */
-    if (R.scene3 && R.scene3.lijnen) { const e = camera.position, ver = R.small ? 130 : 300; R.scene3.lijnen.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < ver; }); const F = R.small ? { deco: 400, raam: 300, small: 480 } : { deco: 620, raam: 540, small: 760 }; R.scene3.fijn.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < F[l.userData.k]; }); }
+    if (R.scene3 && R.scene3.lijnen) { const e = camera.position, ver = R.camTP && TP.kort ? 20 : R.small ? 130 : 300; R.scene3.lijnen.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < ver; }); const F = R.camTP && TP.kort ? { deco: 270, raam: 290, small: 250 } : R.small ? { deco: 400, raam: 300, small: 480 } : { deco: 620, raam: 540, small: 760 }; R.scene3.fijn.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < F[l.userData.k]; }); }
     setBB(camera);
 
     const toSun = lighting();

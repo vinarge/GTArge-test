@@ -175,7 +175,7 @@ Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstap
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v31` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v37` met één ophogen.
 
 ## Aanpassen
 
@@ -224,3 +224,8 @@ Savegames uit oudere versies laden gewoon. Geld, missies, wapens, kleren, döner
 - Dansmodus rustiger: alleen de neus van de Groene Heer gaat op en neer op de maat, de achterkant blijft liggen. Bij snelle nummers eens per twee tellen.
 - Ouwe Mesttrekker: in elke stad staat er nu altijd een (De Kets bij het park, Tilly en Eindje op de parkeerplaats). Wat achter je staat krijgt een gele ring, groen als je kunt koppelen; de camera gaat omhoog zodat je het ziet, en mensen blijven staan. Nieuwe tekst bij het instappen: Rij achteruit tegen een voertuig of een persoon en haak hem aan.
 - Reclamebord bij Gekke Ahmet: Van dürüm word je niet döner.
+- Richtcirkel bij het dribbelen: in de goal links of rechts (waar je naartoe kijkt), hoog van ver en laag van dichtbij; bij mensen voor het hoofd. Geel = in de buurt, groen = vast, dan gaat de bal daarheen.
+- In de goal zwabbert de richtcirkel: groen gaat erin, rood gaat naast of over. Van ver zwabbert hij meer. De keepers houden er heel af en toe per ongeluk een tegen.
+- IJsbaan Tilly Trappers [NIEUW, werknaam] naast de weg van Tilly naar Eindje: twee ploegen, altijd twee spelers in gevecht met vuist of stick. Sla een speler neer en pak zijn IJshockeystick: een gewoon wapen dat overal werkt (js/nieuw_ijshockey.js, js/r3d_ijs.js).
+- Vliegende schotel [NIEUW]: na het uitspelen blijkt het gebouw op de campus van Eindje een vliegende schotel. Instappen onder de schijf (E/ACTIE), vrij vliegen boven de stad, laser met F of Q/VUUR, landen in de groene ringen of terug op de poten (js/nieuw_schotel.js). Werkt ook in savegames waarin het spel al uitgespeeld is.
+- Schotelscène en lichtbundel [NIEUW]: na het uitspelen, zodra je in Eindje loopt, wordt de schotel in een kort filmpje wakker (tik of toets = overslaan). Daarna staat er een lichtbundel boven die in heel Eindje te zien is zolang de schotel op zijn poten staat. DIT IS EEN TESTVERSIE: schotel en scène zijn meteen vrij en het pauzemenu heeft een TEST-knop (TEST_VRIJ bovenin js/nieuw_schotel.js op false zet dat uit).

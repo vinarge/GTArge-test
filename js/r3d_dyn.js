@@ -368,7 +368,7 @@
       skin: hx(look.skin || '#e0ac82'), hair: hx(look.hair || '#222222'), shirt: hx(look.shirt || '#888888'), pants: hx(look.pants || '#2a4a8a'), shoes: hx(look.shoes || '#eeeeee'),
       maat: look.maat || 1, cap: hx(look.cap || '#223a8a'), acc: look.acc || [], fat: look.thin ? -0.55 : look.fat | 0, style: look.style || 'short', long: look.long !== false, hoodie: !!look.hoodie, logo: !!look.logo,
     };
-    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held; q.vast = look.vast || null; q.kwast = look.kwast || '#ffce3a'; q.streep = look.streep ? hx(look.streep) : null; q.kous = look.kous ? hx(look.kous) : null;
+    q.face = faceCell(q.acc); q.fuv = faces.cell(q.face); q.fem = !!look.fem; q.stype = look.stype; q.held = !!look.held; q.vast = look.vast || null; q.kwast = look.kwast || '#ffce3a'; q.streep = look.streep ? hx(look.streep) : null; q.kous = look.kous ? hx(look.kous) : null; q.sok = look.sok ? hx(look.sok) : null; q.band = look.band ? look.band.map(hx) : null;
     q.mouth = look.mouth != null ? look.mouth : (() => { const r = Math.random(); return r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.6 ? 2 : r < 0.8 ? 3 : r < 0.9 ? 4 : 5; })();
     // eigen trekken per uiterlijk: altijd dezelfde voor hetzelfde personage
     let h = 7; const ks = (look.skin || '') + (look.hair || '') + (look.shirt || '') + (look.pants || '') + (look.style || ''); for (let i = 0; i < ks.length; i++) h = (h * 31 + ks.charCodeAt(i)) >>> 0; const rn = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8 & 1023) / 1023; };
@@ -546,6 +546,7 @@ const ZP = R.zitplek[c.type];
               o.gun = 'handdoek'; o.zw = e.atkT > 0 && e.atkK === 'hd' ? Math.min(1, 1 - e.atkT / (e.atkDur || 0.46)) : -1; const u = o.zw, sm = (x) => x * x * (3 - 2 * x);
               const ar = u < 0 ? 0.75 : u < 0.28 ? 0.75 + 1.7 * sm(u / 0.28) : u < 0.45 ? 2.45 - 1.05 * sm((u - 0.28) / 0.17) : 1.4 - 0.65 * sm((u - 0.45) / 0.55);
               if (u >= 0) o.lean = 0.26 * Math.sin(Math.min(1, u / 0.8) * PI); o.arms = { r: ar, l: -r.sw * 0.4 };
+            } else if (S.cur === 'stick') { o.gun = 'stick'; o.sk = e.atkT > 0 && e.atkK === 'sk' ? Math.min(1, 1 - e.atkT / (e.atkDur || 0.5)) : -1; if (o.sk >= 0) o.lean = -0.16 * Math.sin(o.sk * PI); o.arms = { r: 0.5, l: -r.sw * 0.4 };   // [NIEUW]
             } else if (S.cur !== 'fist') { o.gun = S.cur; o.arms = { r: PI / 2 * 0.95, l: -r.sw * 0.4 }; }
             else if (e.crab) {   // Boston crab: staat gespreid boven het slachtoffer (gezicht naar zijn voeten), leunt achterover en trekt zijn enkels naar zich toe
               const v = e.crab.v, vr = v && v._r;
@@ -574,6 +575,7 @@ const ZP = R.zitplek[c.type];
             if (e.blowT > 0.35) { o.gun = 'klapper'; o.arms = { r: PI / 2 * 0.95, l: -r.sw * 0.4 }; }
             else { o.sm = 1; o.smK = 'klapper'; o.fire = (S.time * 0.7 + e.id) % 2.5 < 0.5; }
           }
+          if (e.hb) { o.y += 0.5; if (!e.vuist && !e.earBy && !(e.valT > S.time)) { o.gun = 'stick'; o.sk = e.atkT > 0 ? Math.min(1, 1 - e.atkT / (e.atkDur || 0.5)) : -1; o.arms = { r: 0.5, l: 0.5 - r.sw * 0.5 }; } if (e.bijV) o.angry = 1; }   // [NIEUW] ijshockeyers: stick in de hand, behalve als ze met de vuist vechten
           if (!isP && e.atkT > 0 && !o.gun && !(o.sm > 0)) meleePose(e, o, r);   // terugslaan: zichtbaar stompen of schoppen, in de maat met de schade
           if (!isP && e.star === 'jan' && !e.dead && !e.sleeping && e.state !== 'flee' && e.state !== 'fight' && !(e.atkT > 0)) {   // loopt met een uitgestoken hand (als een bedelaar), iets voorovergebogen
             o.lean = -0.12; o.swing *= 0.7; o.open = 1; o.arms = { r: 1.5 + Math.sin(S.time * 2.4 + e.id) * 0.06, l: -r.sw * 0.6 };
@@ -644,6 +646,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
         if (kk === 'hoed') fxB.sprite(k.x, gy + 8 + b, k.y, 22, 22, FUV('glow'), [1, 0.88, 0.25], 0.4 + 0.2 * Math.sin((k.t || 0) * 6));
         if (kk.charAt(0) === 'w') fxB.sprite(k.x, gy + 8 + b, k.y, 20, 20, FUV('glow'), [0.7, 0.85, 1], 0.3 + 0.15 * Math.sin((k.t || 0) * 6));
         if (kk === 'tape') fxB.sprite(k.x, gy + 9 + b, k.y, 26, 26, FUV('glow'), [1, 0.4, 0.8], 0.45 + 0.2 * Math.sin((k.t || 0) * 6));
+        if (kk === 'wstick') { R.stickTeken(solid, k.x, gy + 7 + b * 0.5, k.y, (k.t || 0) * 1.5, 0.5); continue; }   // [NIEUW]
         fxA.sprite(k.x, gy + 3 + b, k.y, sz, sz, FUV(kk), [1, 1, 1], 1);
       }
       /* afzettingen bij afgesloten snelwegen: rood-witte hekken met knipperlampen, kegels en een verboden-toegang-bord.
@@ -689,8 +692,15 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       for (const k in GT.SHOPS) { const o = M.pois[k]; if (o && o.door && inV(o.x, o.y)) ring(o.x, o.y, [1, 0.55, 0.78], 9); }
       if (S.city === 'kets' && M.pois[M.C.home] && inV(M.pois[M.C.home].x, M.pois[M.C.home].y)) { const o = M.pois[M.C.home]; ring(o.x, o.y, [0.55, 0.86, 1], 9); }
       if (tg) { if (tg.kind === 'water') { const rr = (40 + pulse * 2) * 1.6; if (S.mission && S.mission.i === 2) fxB.flat(tg.x, 0.5, tg.y, 0, rr, rr, FUV('ring'), [1, 0.88, 0.24], 0.95); } else ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12); }
+      if (M.schotelG) GT.ufo.teken(solid, fxA, fxB, FUV, gh);   // [NIEUW] vliegende schotel: schijf, landingsringen, lasers
       /* raketten */
       if (S.M.club && S.M.club.bal) R.balTeken(solid, S.M.club.bal);
+      { const C = S.M.ijs; if (C && C.puck && inV(C.x, C.y)) { R.puckTeken(solid, C.puck); for (const k of ['t', 'g']) { const e = C.F && C.F[k]; if (e && e.vuist) R.stickTeken(solid, C.vx + (k === 't' ? -11 : 11), 0.35, C.vy + (k === 't' ? 9 : -9), k === 't' ? 0.5 : 2.3, 0); } } }   // [NIEUW] sticks op het ijs zolang ze met de vuist vechten
+      const mk = GT.extras.mik && GT.extras.mik(); if (mk) {   // [NIEUW] richtcirkel bij het schieten: geel = in de buurt, groen = vast
+        const cp = R.camera().position, dx = cp.x - mk.x, dz = cp.z - mk.y, l = Math.hypot(dx, dz) || 1, g = gh(M, mk.x, mk.y), klik = mk.vast ? 1 + 0.7 * Math.max(0, 1 - mk.t / 0.16) : 1.25, z = (mk.goal ? 11 : 10) * Math.max(1, l / 150) * klik * (1 + pulse * 0.05), k = mk.goal ? 1.5 : 5, x = mk.x + dx / l * k, y = g + mk.h + 1.9 + (cp.y - g - mk.h) / l * k, zz = mk.y + dz / l * k, kl = !mk.vast ? [1, 0.88, 0.24] : mk.naast ? [1, 0.36, 0.28] : [0.45, 1, 0.5];   // rood = gaat naast of over
+        fxA.sprite(x, y, zz, z * 1.1, z * 1.1, FUV('ring'), [0.08, 0.06, 0.12], 0.75); fxA.sprite(x, y, zz, z * 0.93, z * 0.93, FUV('ring'), kl, mk.vast ? 1 : 0.6);
+        fxA.sprite(x, y, zz, z, z, FUV('ring'), kl, mk.vast ? 1 : 0.6); if (mk.vast) fxA.sprite(x, y, zz, z * 0.34, z * 0.34, FUV('ring'), kl, 1);
+      }
       for (const r of S.rockets || []) {
         const sp = Math.hypot(r.vx, r.vy) || 1, ux = r.vx / sp, uy = r.vy / sp;
         fxB.sprite(r.x, 9, r.y + 2, 6, 6, FUV('glow'), [1, 0.7, 0.25], 0.7);
@@ -698,7 +708,8 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       }
       /* kogels en deeltjes */
       for (const b of S.bullets) {   // echte kogelvorm (koperen punt + messing huls) met een klein vlammetje/spoor erachter
-        const sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, z = b.y + 6, y = 9, a = Math.atan2(uy, ux);
+        const sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, z = b.y + 6, U = S.ufo, y = 9 + (b.own === 'e' && U && S.p.car === U ? U.hoog * Math.max(0, 1 - Math.hypot(U.x - b.x, U.y - b.y) / 170) : 0), a = Math.atan2(uy, ux);   // kogels van de politie gaan omhoog als je in de schotel zit
+
         rotY(sm.d, -a); tr(sm.c, x, y, z); mul(sm.c, sm.d, sm.b);
         solid.sph(sm.b, 0.95, 0, 0, 1.45, 0.55, 0.55, hx('#c8844a'), 6, 4);
         tr(sm.c, -0.55, 0, 0); mul(sm.b, sm.c, sm.a); solid.box(sm.a, 0.85, 0.52, 0.52, hx('#d8b24a'));

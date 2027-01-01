@@ -249,6 +249,9 @@
     def('jump', 2, () => { const j = J(); return fit(mix(0.3, [[vox(0.17, 150 * j, 240 * j, [[480, 6, 1], [920, 8, 0.7]], 0.15, 0.8), 1], [bq(nz(0.2, 0.06, 0.03), 'bp', 1400, 0.8), 0.25]]), 0.85); });
     def('skid', 3, () => { const f = 1250 + rnd() * 500; return fit(mix(0.7, [[bq(nz(0.7, 0.28, 0.06), 'bp', f, 7), 1], [bq(nz(0.7, 0.2, 0.05), 'bp', f * 1.5, 5), 0.5]]), 0.8); });
     def('land', 3, () => fit(mix(0.25, [[sws(0.2, 100, 48, 0.03, 0.06, 1), 1], [bq(nz(0.1, 0.02), 'lp', 900), 0.7], [bq(nz(0.04, 0.008), 'bp', 2000, 1), 0.3]]), 0.9));
+    def('ufowek', 1, () => { let p = 0; return fit(lay(5.1, (t) => { const k = t / 5.1, f = 38 + 120 * k * k * k; p += 6.283 * f / SR; return (Math.sin(p) + 0.6 * Math.sin(2.01 * p) + 0.3 * Math.sin(3.02 * p) * k) * (0.55 + 0.45 * Math.sin(t * (9 + 26 * k))) * Math.min(1, t * 1.2) * (0.3 + 0.7 * k) * Math.min(1, (5.1 - t) * 12); }), 0.6); });   // [NIEUW] schotel wordt wakker
+    def('ufobundel', 1, () => { let p = 0; return fit(lay(2.8, (t) => { const f = 170 + 900 * (1 - Math.exp(-t * 3)); p += 6.283 * f / SR; return ((Math.sin(p) + 0.4 * Math.sin(1.5 * p)) * 0.5 + (t < 0.3 ? wn() * (1 - t / 0.3) : 0) + 0.7 * Math.sin(6.283 * 52 * t) * Math.exp(-t * 2)) * Math.min(1, t * 300) * Math.pow(1 - t / 2.8, 1.4); }), 0.7); });   // [NIEUW] bundel schiet omhoog
+    def('laser', 3, () => { const f = 1500 + rnd() * 500; return fit(lay(0.19, (t) => { const p = 6.283 * (240 * t + f / 17 * (1 - Math.exp(-17 * t))); return (Math.sin(p) + 0.45 * Math.sin(2 * p)) * Math.exp(-t * 15) * Math.min(1, t * 400); }), 0.5); });   // [NIEUW] laser van de vliegende schotel
     def('smoke', 2, () => fit(mix(1.1, [[sweep(lay(1.0, (t) => wn() * Math.sin(Math.PI * Math.min(1, t))), 'bp', (t) => 380 + 650 * t, 1.1), 1], [bq(lay(1.0, (t) => (t < 0.35 && rnd() < 0.005 ? wn() : 0)), 'bp', 1800, 0.8), 0.2]]), 0.55));
     def('exhale', 2, () => fit(sweep(nz(1.7, 0.5, 0.18), 'bp', (t) => 1200 - 500 * t, 0.8), 0.75));
     def('cough', 3, () => fit(mix(0.75, [[vox(0.14, 170, 110, [[700, 6, 1], [1300, 8, 0.7]], 0.45, 1), 1], [vox(0.18, 150, 95, [[650, 6, 1], [1250, 8, 0.7]], 0.5, 1.2), 0.9, 0.22], [bq(nz(0.5, 0.12), 'bp', 1800, 1.2), 0.15]]), 0.9));
@@ -460,7 +463,7 @@
   };
 
   /* ---- motor: geluid volgt toerental/snelheid; model per voertuigtype ---- */
-  const EK = { boot: ['diesel', 0.72, 1.1], hover: ['hover', 1.05, 0.9], copHover: ['hover', 1.1, 1.0], bike: ['bike', 1, 0.9], sport: ['sport', 1, 1], bus: ['diesel', 1, 1.1], tractor: ['diesel', 0.9, 1.2], van: ['car', 0.85, 1], icecream: ['car', 0.9, 0.9], scoot: ['car', 1.9, 0.4], scootT: ['car', 1.8, 0.45] };
+  const EK = { ufo: ['hover', 1.45, 0.8], boot: ['diesel', 0.72, 1.1], hover: ['hover', 1.05, 0.9], copHover: ['hover', 1.1, 1.0], bike: ['bike', 1, 0.9], sport: ['sport', 1, 1], bus: ['diesel', 1, 1.1], tractor: ['diesel', 0.9, 1.2], van: ['car', 0.85, 1], icecream: ['car', 0.9, 0.9], scoot: ['car', 1.9, 0.4], scootT: ['car', 1.8, 0.45] };
   A.setEngine = function (on, sf, type) {
     if (!A.ctx) return;
     const ctx = A.ctx, t = ctx.currentTime, ek = EK[type] || ['car', 1, 1];

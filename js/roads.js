@@ -238,7 +238,7 @@
     g.fillStyle = '#6db043'; for (let n = 0; n < W * H / 9000; n++) { const x = rnd() * W, y = rnd() * H, r = 14 + rnd() * 30; g.beginPath(); g.ellipse(x, y, r, r * 0.55, rnd() * 3, 0, 7); g.fill(); }
     const golf = (doe) => { g.save(); doe(); g.clip(); g.strokeStyle = '#8fe0e4'; g.lineWidth = 3; for (let n = 0; n < W * H / 5000; n++) { const x = rnd() * W, y = rnd() * H; g.beginPath(); g.arc(x, y, 9, 0.5, 2.6); g.stroke(); } g.restore(); };
     if (M.net) {
-      const ZK = { stad: '#e2d5bd', fabriek: '#c9b08a', kade: '#cfc6b8', park: '#8ed05a', veld: '#4f9f3e', zand: '#f2dc9c', plein: '#d98a62', parkeer: '#75707f', akker: '#a9b850' };
+      const ZK = { stad: '#e2d5bd', fabriek: '#c9b08a', kade: '#cfc6b8', park: '#8ed05a', veld: '#4f9f3e', zand: '#f2dc9c', plein: '#d98a62', parkeer: '#75707f', akker: '#a9b850', ijs: '#dff3fb' };
       M.zones.forEach((z) => vl(z.p, ZK[z.soort] || '#8ed05a', z.soort === 'park' ? 0 : 5));
       M.water.forEach((p) => { if (!M.C.gracht) vl(p, '#e9d9a4', 20); vl(p, '#35a9b8', 5); }); if (M.water.length > 1) M.water.forEach((p) => vl(p, '#35a9b8', 0)); M.water.forEach((p) => { golf(() => { pad(p); g.closePath(); }); });
       const lijn = (b, k, st) => { g.strokeStyle = k; g.lineWidth = b; g.setLineDash(st || []); M.net.lines.forEach((L) => { pad(L); g.stroke(); }); g.setLineDash([]); };

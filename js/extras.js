@@ -245,13 +245,13 @@
     S.ammo.klapper--; p.atkT = 0.75; p.cd = 1.0; A.sfx('klapper');
     let fx = p.fx, fy = p.fy, best = null, bd = 90;
     for (const e of S.peds) { // beetje richthulp
-      if (e.dead || e.snel) continue; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+      if (e.dead) continue; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
       if (d < bd && (dx * fx + dy * fy) / (d || 1) > 0.6) { bd = d; best = e; }
     }
     if (best) { const d = Math.hypot(best.x - p.x, best.y - p.y) || 1; fx = (best.x - p.x) / d; fy = (best.y - p.y) / d; p.fx = fx; p.fy = fy; }
     let n = 0;
     for (const e of S.peds) {
-      if (e.dead || e.snel) continue;
+      if (e.dead) continue;
       const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
       if (d < 60 && (dx * fx + dy * fy) / (d || 1) > 0.76 && X.chill(e)) n++;
     }
@@ -310,7 +310,7 @@
     const hit = (e, dmg) => { if (S.time - (e._ft || -9) < 0.12) return false; e._ft = S.time; GT.hurtPed(e, dmg, 'p', co * 30, si * 30, 'fire'); e.burnT = 2.6; e.burnTick = 0; return true; };
     let any = false;
     for (const e of S.peds) {
-      if (e.dead || e.snel || e.inCar || e.rm) continue;
+      if (e.dead || e.inCar || e.rm) continue;
       const rx = e.x - nx, ry = e.y - ny; if (rx * rx + ry * ry > (L + 10) * (L + 10)) continue;
       const f = rx * co + ry * si, cr = Math.abs(-rx * si + ry * co);
       if (f > -4 && f < L && cr < 5 + Math.max(0, f) * 0.26) { any = true; if (hit(e, 7) && (e.kind === 'cop' || e.kind === 'me')) GT.crime('copassault', e.x, e.y, e); }
@@ -382,7 +382,7 @@
   const celFind = (id) => S.cars.find((c) => c.star === id && !c.wreck) || S.peds.find((e) => e.star === id && !e.dead);
   X.celebTick = function (dt) {
     if (!S.M || !S.p || !S.cars) return;
-    X.brawlPopulate(dt); X.smitjePopulate(dt); if (X.voetbalStap) X.voetbalStap(dt);
+    X.brawlPopulate(dt); X.smitjePopulate(dt); if (X.voetbalStap) X.voetbalStap(dt); if (X.ijsStap) X.ijsStap(dt);
     const list = STARS[S.city];
     if (X._celCity !== S.city) { X._celCity = S.city; X._celCd = {}; X._celHad = {}; X._celInit = true; }
     if (!list) return;

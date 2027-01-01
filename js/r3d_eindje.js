@@ -74,13 +74,19 @@
       for (const x of [-60, 0, 60]) lamps.push([b.x + x, 14, b.z + 24, 1.6]);
     }
 
+    /* de schijf is een losse mesh: na het uitspelen stijgt hij op (nieuw_schotel.js), de poten en de kern blijven staan. Middelpunt op 0,0. */
+    function schijf(q) {
+      const g = new R.Geo(), s = new R.Geo(), d = new R.Geo(), l = new R.Geo(), G0 = new THREE.Group(), G1b = new THREE.Group(); G0.add(G1b); G0.position.set(q.x, 0, q.z); M.schotelG = G0; group.add(G0);
+      g.at(0, 0, 0, 0); g.lathe(0, 0, [[0, 31.6], [14, 32], [40, 35], [66, 46], [70, 50], [70, 53], [64, 57], [44, 66], [20, 72], [0, 73.6]], 44, '#e4e8ec'); g.at(0, 0, 0, 0); g.lathe(0, 0, [[70.3, 49.6], [70.6, 51.5], [70.3, 53.4]], 44, '#2fb8d8'); g.at(0, 0, 0, 0); g.lathe(0, 0, [[10, 73], [9, 77], [5, 80], [0, 81]], 20, '#5a93b4'); s.at(0, 0, 0, 0); s.lathe(0, 0, [[0.9, 80], [0.4, 100]], 7, '#c9ccd4');
+      for (let i = 0; i < 32; i++) { const a = i / 32 * PI2, e = a + PI2 / 32 * 0.7, P = (t, r, y) => [Math.cos(t) * r, y, Math.sin(t) * r], c = [P(e, 60.6, 58.9), P(a, 60.6, 58.9), P(a, 47.4, 64.8), P(e, 47.4, 64.8)]; d.at(0, 0, 0, 0); d.quad(c[0], c[1], c[2], c[3], hx(i % 4 ? '#4f86a8' : '#a9e0ee')); if (i % 3) { l.at(0, 0.12, 0, 0); l.quad(c[0], c[1], c[2], c[3], hx(i % 2 ? '#ffd27a' : '#7fe8ff')); } }
+      for (const [b, mat, lijn] of [[g, MT.plain, MT.lijnG], [s, MT.plain, MT.lijnK], [d, MT.deco, null], [l, MT.lit, null]]) { const geo = b.build(!!lijn), m = new THREE.Mesh(geo, mat); m.castShadow = !!lijn; m.receiveShadow = b !== l; if (b === l) m.renderOrder = 3; G1b.add(m); if (lijn) { const k = new THREE.Mesh(geo, lijn); k.renderOrder = 1.2; G1b.add(k); } }
+    }
     /* de vliegende schotel op de campus */
     function schotel() {
       const q = M.schotel; if (!q) return; const xf = [q.x, 0, q.z, 0.2], g = G('big', q.x, q.z), s = G('small', q.x, q.z), d = G('deco', q.x, q.z), gg = G('grond', q.x, q.z); gg.at().disc(q.x, q.z, 58, 58, 0.05, 40, '#d8d2c4'); gg.disc(q.x, q.z, 50, 50, 0.06, 40, '#c4beb0');
-      for (let i = 0; i < 6; i++) { const a = i / 6 * PI2 + PI / 6, x = Math.cos(a), z = Math.sin(a); g.at(q.x + x * 34, 0, q.z + z * 34, 0); g.lathe(0, 0, [[4, 0], [3.4, 2], [2.4, 20], [3.4, 36]], 9, '#eef0f2'); }
-      g.at(q.x, 0, q.z, 0); g.lathe(0, 0, [[16, 0], [15, 3], [15, 34]], 24, '#7fa8c0'); g.at(q.x, 0, q.z, 0); g.lathe(0, 0, [[14, 32], [40, 35], [66, 46], [70, 50], [70, 53], [64, 57], [44, 66], [20, 72], [0, 73.6]], 44, '#e4e8ec'); g.at(q.x, 0, q.z, 0); g.lathe(0, 0, [[70.3, 49.6], [70.6, 51.5], [70.3, 53.4]], 44, '#2fb8d8'); g.at(q.x, 0, q.z, 0); g.lathe(0, 0, [[10, 73], [9, 77], [5, 80], [0, 81]], 20, '#5a93b4'); s.at(q.x, 0, q.z, 0); s.lathe(0, 0, [[0.9, 80], [0.4, 100]], 7, '#c9ccd4');
-      for (let i = 0; i < 32; i++) { const a = i / 32 * PI2, e = a + PI2 / 32 * 0.7, P = (t, r, y) => [Math.cos(t) * r, y, Math.sin(t) * r], c = [P(e, 60.6, 58.9), P(a, 60.6, 58.9), P(a, 47.4, 64.8), P(e, 47.4, 64.8)]; d.at(q.x, 0, q.z, 0); d.quad(c[0], c[1], c[2], c[3], hx(i % 4 ? '#4f86a8' : '#a9e0ee')); if (i % 3) { litGeo.at(q.x, 0.12, q.z, 0); litGeo.quad(c[0], c[1], c[2], c[3], hx(i % 2 ? '#ffd27a' : '#7fe8ff')); } }
-      M.daken.push({ x: q.x, z: q.z, r: 64, h: 32 }); lamps.push([q.x, 14, q.z + 40, 1.8]); void xf;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * PI2 + PI / 6, x = Math.cos(a), z = Math.sin(a); g.at(q.x + x * 34, 0, q.z + z * 34, 0); g.lathe(0, 0, [[4, 0], [3.4, 2], [2.4, 20], [3.4, 36], [0, 36]], 9, '#eef0f2'); }
+      g.at(q.x, 0, q.z, 0); g.lathe(0, 0, [[16, 0], [15, 3], [15, 32.5], [0, 32.5]], 24, '#7fa8c0'); schijf(q);
+      q.dak = { x: q.x, z: q.z, r: 64, h: 32 }; M.daken.push(q.dak); lamps.push([q.x, 14, q.z + 40, 1.8]); void xf;
     }
 
     function ding(q, xf) {
