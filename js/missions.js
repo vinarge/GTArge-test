@@ -27,6 +27,7 @@
     const ms = S.mission; ms.n = 0; ms.hits = 0; ms.t = 0;
     if (stepCity(st) !== S.city) return; // pas starten als je in de goede stad bent
     const M = S.M;
+    if (ms.m.mod) { ms.m.mod.begin(ms, st); return; }   // [NIEUW] extra missie met een eigen bestand (O13)
     switch (st.t) {
       case 'kill': {
         const o = poiPos(st.at);
@@ -93,6 +94,7 @@
       default: break;
     }
   }
+  MS.verder = () => next();
   function next() {
     const ms = S.mission; if (!ms) return;
     ms.i++; A.sfx('ok');
@@ -104,7 +106,7 @@
     GT.ui.dialog(m.outro, () => {
       if (tw) tw.mission = false;
       const oe = S.mission.oor; if (oe && !oe.dead) { oe.mission = false; oe.hp = oe.maxHp = 60; oe.state = 'flee'; oe.t = 6; oe.fx = S.p.x; oe.fy = S.p.y; }
-      if (m.zij) GT.vaart.klaar(S.mission);
+      if (m.zij) (m.mod || GT.vaart).klaar(S.mission);
       S.mission = null;
       GT.addMoney(m.reward, true);
       if (!m.zij) S.mIdx++;
@@ -208,7 +210,7 @@
     }
     const st = cur(); if (!st) return '';
     if (stepCity(st) !== S.city) return 'Reis naar ' + GT.CITIES[stepCity(st)].name + (st.hint ? ' (' + st.hint + ')' : '');
-    if (ms.m.zij) return GT.vaart.tekst(ms, st);
+    if (ms.m.zij) return (ms.m.mod || GT.vaart).tekst(ms, st);
     let t = st.text || '';
     if (st.t === 'kill') t += ' (' + ms.n + '/' + (st.n + (st.boss ? 1 : 0)) + ')';
     if (st.t === 'ram') t += ' (' + ms.hits + '/' + st.n + ')';
@@ -237,7 +239,7 @@
       const ex = S.M.exits.find((q) => q.to === stepCity(st)) || S.M.exits[0];
       return ex && ex.gate ? { x: ex.gate.cx, y: ex.gate.cy, kind: 'goto' } : null;
     }
-    if (ms.m.zij) return GT.vaart.doel(ms, st);
+    if (ms.m.zij) return (ms.m.mod || GT.vaart).doel(ms, st);
     if (st.t === 'goto') { const o = poiPos(st.at); return { x: o.x, y: o.y, kind: 'goto' }; }
     if (st.t === 'garage') { if (ms.car && S.p.car !== ms.car && !ms.car.rm) return { x: ms.car.x, y: ms.car.y, kind: 'car' }; const o = poiPos(st.at); return { x: o.x, y: o.y, kind: 'goto' }; }
     if (st.t === 'oor' && ms.oor) { if (S.p.ear && S.p.ear.v === ms.oor) { const o = poiPos(st.to); return { x: o.x, y: o.y, kind: 'goto' }; } return { x: ms.oor.x, y: ms.oor.y, kind: 'start' }; }

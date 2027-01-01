@@ -260,6 +260,7 @@
     for (const k2 of S.pickups) if (k2.kind === 'tape') stip(k2.x, k2.y, Math.floor(S.time * 3) % 2 ? '#ff5aa8' : '#ffe13c', 1.7);
     for (const c of S.cars) if (c.ai && c.ai.mode === 'chase') stip(c.x, c.y, knip ? '#ff4040' : '#4080ff', 2.3);
     { const q = GT.vaart.gever(); if (q) stip(q.x, q.y, Math.floor(S.time * 2) % 2 ? '#ffe13c' : '#3ad0ff', 2); if (S.mission && S.mission.pak && S.city === 'tilly') S.mission.pak.forEach((k) => { if (!k.op) stip(k.x, k.y, '#ffb23e', 1.8); }); }   // [NIEUW] Natte Nico en drijvende pakketten
+    { const q = GT.optreden.gever(); if (q) stip(q.x, q.y, Math.floor(S.time * 2) % 2 ? '#ffe13c' : '#ff3f8f', 2); }   // [NIEUW] Roadie Rinus
     { const q = GT.ufo.landkaart(); if (q) { if (q.in) q.L.forEach((k) => stip(k.x, k.y, '#4dff7a', 2.2)); else if (!q.u.bijHuis) stip(q.u.x, q.u.y, Math.floor(S.time * 2) % 2 ? '#5ff0ff' : '#ffffff', 2.2); } }   // [NIEUW] vliegende schotel en zijn landingsplekken
     const gbx = S.M.pois.garagebox;   // vast garage-teken (blauw huisje met G), zodat je hem altijd terugvindt
     if (gbx) {

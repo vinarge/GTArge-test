@@ -145,6 +145,7 @@
     tmp.set(Math.cos(az) * Math.cos(elev), Math.sin(elev), Math.sin(az) * Math.cos(elev));
     sun.color.setRGB(L.sun[0], L.sun[1], L.sun[2]); sun.intensity = Math.PI;
     amb.color.setRGB(L.amb[0], L.amb[1], L.amb[2]); amb.intensity = Math.PI;
+    if (GT.optreden.bezig && GT.optreden.licht) GT.optreden.licht(sun, amb, tmp);   // [NIEUW] zaallicht van O13
     return tmp;
   }
 
@@ -298,7 +299,7 @@
     if (title.on) { title.on = false; scene.fog = null; scene.background = title.bg; }
     const sh = S.shake, FL = GT.feel, schud = (as) => (FL ? FL.schud(as) : Math.random() - 0.5);   // F4: vloeiend schudden, zie feel.js
     const nowT = performance.now(), rdt = Math.min(0.1, (nowT - lastRT) / 1000 || 0.016); lastRT = nowT;
-    if (!TP.bg0) TP.bg0 = scene.background;
+    if (!TP.bg0) TP.bg0 = scene.background; world.group.visible = !GT.optreden.bezig;
     if (R.camMode === 'derde') {
       // ---- third-person: camera achter en boven het personage/voertuig, kijkt vooruit ----
       const P = GT.ppos(), car = S.p.car, sp = car ? Math.abs(car.sp || 0) : 0, spk = Math.min(1, sp / 170);
@@ -320,12 +321,12 @@
       const k = TP.d / D;
       const pc = Math.cos(TP.pit), ps = Math.sin(TP.pit), td = TP.d * (0.35 + 0.65 * pc); eye.set(ax - fx * td + sx, gy + Math.max(4, H * (0.6 + 0.4 * k) + lift + TP.d * ps * 0.95) + sy, az - fz * td + sz);
       look.set(ax + fx * Lk * pc, gy + Ht + Math.max(0, -ps) * 24, az + fz * Lk * pc);
-      const FM = GT.ufo.sceneCam(); if (FM) { eye.set(FM.eye[0] + sx, FM.eye[1] + sy, FM.eye[2] + sz); look.set(...FM.look); }   // [NIEUW] scene met de schotel
+      const FM = GT.optreden.cam && GT.optreden.cam() || GT.ufo.sceneCam(), zaal = !!(FM && FM.zaal); if (FM) { eye.set(FM.eye[0] + sx, FM.eye[1] + sy, FM.eye[2] + sz); look.set(...FM.look); }   // [NIEUW] scene met de schotel
       if (FL || FM || TP.film) { TP.film = !!FM; const f = FM ? FM.fov : FOV_TP + (FL ? FL.fov : 0); if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }   // breder beeld bij snelheid, korte tik bij een klap
       camera.position.copy(eye); camera.up.set(0, 1, 0); camera.lookAt(look); camera.updateMatrixWorld();
       R.cam = { x: ax + fx * 90, z: az + fz * 90 }; R.camTP = true;
-      tgt.set(ax + fx * 95, 0, az + fz * 95); if (FM) { const m = S.M.schotel; R.cam = { x: m.x, z: m.z }; tgt.set(m.x, 0, m.z + 40); }
-      R.vol(true); tpSky(); TP.sky.visible = true; TP.sky.position.copy(eye); { const kort = uf && R.small, far = kort ? 620 : 2600; TP.kort = kort; TP.fog.near = kort ? 250 : 330; TP.fog.far = kort ? 590 : 900; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); } }   // [NIEUW] vanuit de schotel zie je op een telefoon te veel tegelijk: korter zicht
+      tgt.set(ax + fx * 95, 0, az + fz * 95); if (FM) { const m = FM.mid || S.M.schotel; R.cam = { x: m.x, z: m.z }; tgt.set(m.x, 0, m.z + 40); }
+      R.vol(true); tpSky(); TP.sky.visible = true; TP.sky.position.copy(eye); { const kort = uf && R.small, far = kort ? 620 : 2600; TP.kort = kort; TP.fog.near = zaal ? 8000 : kort ? 250 : 330; TP.fog.far = zaal ? 9000 : kort ? 590 : 900; TP.sky.visible = !zaal; scene.background = zaal ? TP.zwart || (TP.zwart = new THREE.Color(0x0b0812)) : TP.bg0; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); } }   // [NIEUW] vanuit de schotel zie je op een telefoon te veel tegelijk: korter zicht
       scene.fog = TP.fog; R.toon.shared.uFog.value.set(TP.fog.near, TP.fog.far); R.toon.shared.uFogC.value.copy(TP.fog.color);
     } else {
     R.vol(false); R.camTP = false; if (TP.sky) TP.sky.visible = false; R.toon.shared.uFog.value.set(0, 0); if (scene.fog && !title.on) scene.fog = null; if (scene.background !== TP.bg0) scene.background = TP.bg0;

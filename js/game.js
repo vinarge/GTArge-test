@@ -158,7 +158,7 @@
   };
   GT.save = function () {
     if (!S.p || GT._demo) return;   // demo-wereld van het titelscherm schrijft nooit over je opslag heen
-    const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint', 'smokkel', 'ufoScene'];
+    const keep = ['city', 't', 'day', 'money', 'cur', 'wep', 'ammo', 'stats', 'outfit', 'owned', 'sprayTop', 'sprayPants', 'hood', 'hairStyle', 'hairCol', 'ketting', 'mIdx', 'unlocked', 'collected', 'bonus', 'tracks', 'finished', 'inv', 'item', 'rpgFound', 'garage', 'garageHint', 'smokkel', 'ufoScene', 'o13'];
     const o = {}; keep.forEach((k) => (o[k] = S[k]));
     o.v = 5; GT.store.set('save', o);
   };
@@ -1577,6 +1577,7 @@
     }
     { const f = GT.extras.fietsActie(p, bd); if (f) { best = f; if (f.d != null) bd = f.d; } }
     { const f = GT.extras.balActie && GT.extras.balActie(p, bd); if (f) best = f; }   // [NIEUW] voetbal: Dribble
+    { const f = GT.optreden.actie(p, bd); if (f) { best = f; bd = f.d; } }   // [NIEUW] Roadie Rinus en de deur van O13
     { const f = GT.ufo.actie(p, bd); if (f) best = f; }   // [NIEUW] vliegende schotel: instappen
     if (best) { S.prompt = best.prompt; S.act = best.act; if (best.knop) S.promptBtn = best.knop; }
   }

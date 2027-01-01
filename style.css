@@ -348,3 +348,12 @@ body.film #film { display: block; }
 #film i:first-child { top: 0; } #film i:nth-child(2) { bottom: 0; }
 #film span { position: absolute; right: 1rem; bottom: 3%; color: #fff; opacity: .7; font-size: .8rem; }
 body.film #hud, body.film #btns, body.film #touch { visibility: hidden; }
+/* [NIEUW] titels tijdens het optreden in O13 */
+#filmT { position: absolute; left: 4%; bottom: 15%; color: #fff; opacity: 0; text-shadow: .14rem .14rem 0 #1c1424, -.1rem -.1rem 0 #1c1424, .14rem -.1rem 0 #1c1424, -.1rem .14rem 0 #1c1424; line-height: 1; }
+#filmT b { display: block; font-size: clamp(2.2rem, 9vh, 5rem); font-weight: 400; text-transform: uppercase; }
+#filmT em { font-style: normal; font-size: clamp(1rem, 4vh, 2rem); color: #ffd23f; }
+#filmT.aan { opacity: 1; animation: filmT .22s ease-out; } #filmT.snel em { display: none; }
+#filmT.k1 { left: auto; right: 4%; text-align: right; } #filmT.k2 { bottom: auto; top: 15%; } #filmT.k3 { left: auto; right: 4%; top: 15%; bottom: auto; text-align: right; }
+@keyframes filmT { from { transform: scale(1.7) rotate(-5deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* [NIEUW] uitleg van de schotel: pas in het besturingsmenu als hij is vrijgespeeld */
+#help .kr.ufo { display: none; } body.ufovrij #help .kr.ufo { display: grid; }

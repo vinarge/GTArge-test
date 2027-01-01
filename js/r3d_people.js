@@ -361,7 +361,8 @@
   /* ---------- wat er in de mond gaat; F = frame bij de mond, +x = weg van het gezicht ---------- */
   function rook(d, F0, k, fire, id, hi, K) {
     d.ow = 0.6; const W = (x, y, z, X, Y, Z, c) => { tr(t, x, y, z); mul(F0, t, E); d.box(E, X, Y, Z, K(c)); };
-    if (k === 'bier') { d.tube(F0, 0.9, 0, -1.5, 1.2, 0.55, 0.55, 0.72, 0.72, K('#e9a823'), null, 10, false, true); d.tube(F0, 0.9, 0, 1.2, 1.9, 0.74, 0.74, 0.78, 0.78, K('#fffaf0'), null, 10, true, false); }
+    if (k === 'mic') { d.ow = 0.6; d.tube(F0, 0.5, 0, -2.6, 0.5, 0.34, 0.34, 0.5, 0.5, K('#26232e'), null, 8, true, true); d.sph(F0, 0.5, 1.05, 0, 0.82, 0.82, 0.82, K('#c9ccd4'), 9, 6); }   // [NIEUW] microfoon
+    else if (k === 'bier') { d.tube(F0, 0.9, 0, -1.5, 1.2, 0.55, 0.55, 0.72, 0.72, K('#e9a823'), null, 10, false, true); d.tube(F0, 0.9, 0, 1.2, 1.9, 0.74, 0.74, 0.78, 0.78, K('#fffaf0'), null, 10, true, false); }
     else if (k === 'eten') { d.loft(F0, [[0.4, -1.5, 0, 0.2, 1, 0, 0.6, 0.6], [0.6, 0.2, 0, 0.1, 1, 0, 0.72, 0.72]], 9, K('#cfd2d8'), { c0: 0.3 }); d.loft(F0, [[0.6, 0.1, 0, 0.1, 1, 0, 0.66, 0.66], [0.75, 1.7, 0, 0.1, 1, 0, 0.62, 0.62]], 9, K('#dcc565'), { c1: 0.4 }); }
     else if (k === 'klapper') { rotZ(rm, -PI / 2 + 0.45); mul(F0, rm, E); joint(d, E, fire, id, K); }
     else if (k === 'edible') { W(0, 0, 0, 1.0, 0.65, 1.0, '#6b3e22'); W(0, 0.75, 0, 0.8, 0.15, 0.8, '#3fae4a'); }

@@ -634,6 +634,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
         fxA.sprite(gv.x, gh(M, gv.x, gv.y) + 24 + bob, gv.y, 8, 14, FUV('mark'), [1, 1, 1], 1);
       }
       /* [NIEUW] Natte Nico, pakketten in het water en het kielzog van de schuiten */
+      const rn = GT.optreden.staat(); if (rn && inV(rn.x, rn.y)) { const fk = S._rinus || (S._rinus = { dir: 'd', anim: 0, dead: false, fx: 0, fy: 1 }); fk.x = rn.x; fk.y = rn.y; drawPed(fk, GT.CAST.rinus.look, false, false); if (GT.optreden.gever()) fxA.sprite(rn.x, gh(M, rn.x, rn.y) + 24 + Math.sin(S.time * 4) * 1.5, rn.y, 8, 14, FUV('mark'), [1, 1, 1], 1); }   // [NIEUW]
       const nc = GT.vaart.gever(); if (nc && inV(nc.x, nc.y)) { const fk = S._nico || (S._nico = { dir: 'u', anim: 0, dead: false, fx: 0, fy: 0 }); fk.x = nc.x; fk.y = nc.y; drawPed(fk, GT.CAST.nico.look, false, false); fxA.sprite(nc.x, gh(M, nc.x, nc.y) + 24 + Math.sin(S.time * 4) * 1.5, nc.y, 8, 14, FUV('mark'), [1, 1, 1], 1); }
       if (S.mission && S.mission.pak && S.city === 'tilly') for (const q of S.mission.pak) { if (q.op || !inV(q.x, q.y)) continue; rotY(sm.d, S.time * 0.4 + q.i); tr(sm.c, q.x, -1 + Math.sin(S.time * 2 + q.i) * 0.5, q.y); mul(sm.c, sm.d, sm.e || (sm.e = new Float32Array(12))); R.pakket(solid, null, sm.e, 0, 0, 0); const r = 20 + Math.sin(S.time * 3 + q.i) * 3; fxB.flat(q.x, 0.45, q.y, 0, r, r, FUV('ring'), [1, 0.88, 0.24], 0.9); fxA.sprite(q.x, 16 + Math.sin(S.time * 4) * 1.5, q.y, 7, 12, FUV('mark'), [1, 1, 1], 1); }
       for (const c of S.cars) if (c.kiel && c.kiel.length && inV(c.x, c.y)) { for (const w of c.kiel) { const u = (S.time - w[3]) / 2.4; if (u < 1) for (const s of [-1, 1]) { const o = 5 + u * 15; fxB.flat(w[0] - Math.sin(w[2]) * o * s, 0.35, w[1] + Math.cos(w[2]) * o * s, w[2] - s * 0.35, 11, 2.2 + u * 1.5, FUV('bol'), [0.88, 0.97, 1], 0.75 * w[4] * (1 - u)); } } }
@@ -692,6 +693,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       for (const k in GT.SHOPS) { const o = M.pois[k]; if (o && o.door && inV(o.x, o.y)) ring(o.x, o.y, [1, 0.55, 0.78], 9); }
       if (S.city === 'kets' && M.pois[M.C.home] && inV(M.pois[M.C.home].x, M.pois[M.C.home].y)) { const o = M.pois[M.C.home]; ring(o.x, o.y, [0.55, 0.86, 1], 9); }
       if (tg) { if (tg.kind === 'water') { const rr = (40 + pulse * 2) * 1.6; if (S.mission && S.mission.i === 2) fxB.flat(tg.x, 0.5, tg.y, 0, rr, rr, FUV('ring'), [1, 0.88, 0.24], 0.95); } else ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12); }
+      if (GT.optreden.teken) GT.optreden.teken(solid, fxB, FUV, person, prep, playerLook());   // [NIEUW] optreden in O13
       if (M.schotelG) GT.ufo.teken(solid, fxA, fxB, FUV, gh);   // [NIEUW] vliegende schotel: schijf, landingsringen, lasers
       /* raketten */
       if (S.M.club && S.M.club.bal) R.balTeken(solid, S.M.club.bal);

@@ -413,11 +413,11 @@
     S.objT = (S.objT || 0) - dt;
     if (S.objT <= 0) { S.objT = 0.2; set('objective', 'ob', GT.missions.objective(), (e, v) => { e.textContent = v; e.style.display = v ? '' : 'none'; }); }
     { /* aanraakknoppen: per situatie alleen wat nu zin heeft (lopen / rijden / motor / vlammenwerper-auto) */
-      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' + (cr.type === 'fiets' ? ' fiets' : '') : cr.type === 'droom' || cr.type === 'ufo' ? ' flame' : GT.CARS[cr.type].scoot ? ' kar' : cr.type === 'hover' ? ' dans' : '') : 'foot';
+      const cr = S.p && S.p.car, mode = cr ? 'car' + (cr.type === 'bike' || cr.type === 'fiets' ? ' moto' + (cr.type === 'fiets' ? ' fiets' : '') : cr.type === 'droom' ? ' flame' : cr.type === 'ufo' ? ' ufo' : GT.CARS[cr.type].scoot ? ' kar' : cr.type === 'hover' ? ' dans' : '') : 'foot';
       if (mode !== last.mode) {
-        last.mode = mode; const cl = document.body.classList; ['m-foot', 'm-car', 'm-moto', 'm-fiets', 'm-kar', 'm-flame', 'm-dans'].forEach((c) => cl.remove(c)); mode.split(' ').forEach((m) => cl.add('m-' + m));
+        last.mode = mode; const cl = document.body.classList; ['m-foot', 'm-car', 'm-moto', 'm-fiets', 'm-kar', 'm-flame', 'm-dans', 'm-ufo'].forEach((c) => cl.remove(c)); mode.split(' ').forEach((m) => cl.add('m-' + m));
         const lab = (b, t) => { const e = document.querySelector('#btns [data-btn="' + b + '"]'); if (e) e.innerHTML = t; };
-        lab('atk', cr ? (GT.CARS[cr.type].scoot ? 'SLAPS' : 'REM') : GT.atkLabel()); last.al = null; last.atkL = cr ? null : GT.atkLabel(); lab('jump', cr ? 'WHEELIE' : 'SPRING'); lab('wpn', cr ? (GT.CARS[cr.type].scoot ? 'TURBO' : cr.type === 'hover' ? 'DANS' : '&#128293;<br>VUUR') : 'WAPEN');
+        lab('atk', cr ? (cr.type === 'ufo' ? 'LASER' : GT.CARS[cr.type].scoot ? 'SLAPS' : 'REM') : GT.atkLabel()); last.al = null; last.atkL = cr ? null : GT.atkLabel(); lab('jump', cr ? 'WHEELIE' : 'SPRING'); lab('wpn', cr ? (GT.CARS[cr.type].scoot ? 'TURBO' : cr.type === 'hover' ? 'DANS' : '&#128293;<br>VUUR') : 'WAPEN');
       }
     }
     if (!(S.p && S.p.car) && GT.atkLabel) { const l = GT.atkLabel(); if (l !== last.atkL) { last.atkL = l; const ab = document.querySelector('#btns [data-btn="atk"]'); if (ab) { ab.textContent = l; ab.classList.toggle('lang', l.length > 7); } } }   // Sla / Trap / Klem / Schiet ...
@@ -425,8 +425,8 @@
     set('prompt', 'pr', (touch() ? 't' : 'd') + (S.promptBtn || '') + '|' + S.prompt, (e, val) => {
       // '{K}' = de toets (E) op een computer of de naam van de actieknop op een telefoon: 'Druk op E om aan te koppelen'
       const v = val.slice(val.indexOf('|') + 1);
-      e.textContent = !v ? '' : v.indexOf('{K}') >= 0 ? v.replace('{K}', touch() ? (S.promptBtn || 'ACTIE') : 'E') : (touch() ? '▶ ' : '[E] ') + v;
-      e.style.display = v ? '' : 'none'; document.body.classList.toggle('canact', !!v);
+      e.textContent = !v ? '' : v[0] === '!' ? v.slice(1) : v.indexOf('{K}') >= 0 ? v.replace('{K}', touch() ? (S.promptBtn || 'ACTIE') : 'E') : (touch() ? '▶ ' : '[E] ') + v;
+      e.style.display = v ? '' : 'none'; document.body.classList.toggle('canact', !!v && v[0] !== '!');
     });
     set('bust', 'bu', Math.round(S.bust * 20), (e, v) => { e.style.display = v > 0 ? '' : 'none'; e.firstChild.style.width = v * 5 + '%'; });
     set('cityName', 'ci', S.M ? S.M.name : '', (e, v) => (e.textContent = v));
@@ -440,7 +440,7 @@
     $('btnContinue').onclick = () => startGame(true);
     const helpTab = (t) => { document.querySelectorAll('#help .tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); document.querySelectorAll('#help .tabp').forEach((p) => p.classList.toggle('on', p.dataset.tab === t)); };
     document.querySelectorAll('#help .tab').forEach((b) => (b.onclick = () => helpTab(b.dataset.tab)));
-    const openHelp = () => { helpTab(touch() ? 'phone' : (S.p && S.p.car ? 'car' : 'foot')); show('help'); };
+    const openHelp = () => { document.body.classList.toggle('ufovrij', GT.ufo.vrij()); helpTab(touch() ? 'phone' : (S.p && S.p.car ? 'car' : 'foot')); show('help'); };
     $('btnHelp').onclick = openHelp;
     $('btnHelpClose').onclick = () => hide('help');
     $('btnSound0').onclick = () => { A.init(); A.setMuted(!A.muted); $('btnSound0').textContent = 'Geluid: ' + (A.muted ? 'uit' : 'aan'); };

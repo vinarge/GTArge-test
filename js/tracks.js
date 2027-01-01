@@ -4,6 +4,7 @@
            'nieuw' = nieuwere tracks (Arge.)
            'onuitgebracht' = unreleased: speelt pas nadat de speler het verborgen cassettebandje heeft gevonden
    - gain: bijstelling in dB zodat alle nummers even hard klinken (gemeten, doel -18 LUFS, true peak onder -2 dBFS)
+   - podium: (mag weg) welk stuk in het optreden in O13 te horen is, in seconden: podium: [62, 118]. Het tweede getal is voor de snelle wissels. Zonder deze regel zoekt het spel zelf het hardste stuk
    - unlock: alleen voor 'onuitgebracht': { city, anchor:[tx,ty] (tegel waar het bandje ongeveer ligt), hint } */
 (function () {
   const GT = window.GT;

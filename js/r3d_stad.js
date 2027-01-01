@@ -251,6 +251,7 @@
     if (R.uitgaanBouw) Object.assign(tilly, R.uitgaanBouw({ M, G, litGeo, lamps, bord, Q, deur, snij, raam, eding: tilly.eding }));
     if (R.voetbalBouw) Object.assign(tilly, R.voetbalBouw({ M, G, lamps, bord, Q, deur, snij, raam, eding: tilly.eding }));
     if (R.ijsBouw) Object.assign(tilly, R.ijsBouw({ M, G, lamps, bord, eding: tilly.eding }));
+    if (R.o13Bouw) Object.assign(tilly, R.o13Bouw({ M, G, lamps, bord, Q, litGeo, snij }));
     return { tilly, zones, wegen, winkel, flat, ding, verte, oud };
   };
 })();

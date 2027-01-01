@@ -175,7 +175,7 @@ Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstap
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v37` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v39` met één ophogen.
 
 ## Aanpassen
 
@@ -227,5 +227,6 @@ Savegames uit oudere versies laden gewoon. Geld, missies, wapens, kleren, döner
 - Richtcirkel bij het dribbelen: in de goal links of rechts (waar je naartoe kijkt), hoog van ver en laag van dichtbij; bij mensen voor het hoofd. Geel = in de buurt, groen = vast, dan gaat de bal daarheen.
 - In de goal zwabbert de richtcirkel: groen gaat erin, rood gaat naast of over. Van ver zwabbert hij meer. De keepers houden er heel af en toe per ongeluk een tegen.
 - IJsbaan Tilly Trappers [NIEUW, werknaam] naast de weg van Tilly naar Eindje: twee ploegen, altijd twee spelers in gevecht met vuist of stick. Sla een speler neer en pak zijn IJshockeystick: een gewoon wapen dat overal werkt (js/nieuw_ijshockey.js, js/r3d_ijs.js).
-- Vliegende schotel [NIEUW]: na het uitspelen blijkt het gebouw op de campus van Eindje een vliegende schotel. Instappen onder de schijf (E/ACTIE), vrij vliegen boven de stad, laser met F of Q/VUUR, landen in de groene ringen of terug op de poten (js/nieuw_schotel.js). Werkt ook in savegames waarin het spel al uitgespeeld is.
-- Schotelscène en lichtbundel [NIEUW]: na het uitspelen, zodra je in Eindje loopt, wordt de schotel in een kort filmpje wakker (tik of toets = overslaan). Daarna staat er een lichtbundel boven die in heel Eindje te zien is zolang de schotel op zijn poten staat. DIT IS EEN TESTVERSIE: schotel en scène zijn meteen vrij en het pauzemenu heeft een TEST-knop (TEST_VRIJ bovenin js/nieuw_schotel.js op false zet dat uit).
+- Vliegende schotel [NIEUW]: na het uitspelen blijkt het gebouw op de campus van Eindje een vliegende schotel. Instappen onder de schijf (E/ACTIE), vrij vliegen boven de stad, laser met spatie (F en Q werken ook) of de knop LASER, landen in de groene ringen of terug op de poten (js/nieuw_schotel.js). Werkt ook in savegames waarin het spel al uitgespeeld is.
+- Schotelscène en lichtbundel [NIEUW]: na het uitspelen, zodra je in Eindje loopt, wordt de schotel in een kort filmpje wakker (tik of toets = overslaan). Daarna staat er een lichtbundel boven die in heel Eindje te zien is zolang de schotel op zijn poten staat.
+- Poppodium O13 in Tilly en de extra missie 'Uitverkocht' [NIEUW]: praat met Roadie Rinus voor de deur, ga naar binnen en kijk hoe je optreedt (ruim een halve minuut, tik rechtsonder of druk op E = overslaan). Daarna kun je er zo vaak optreden als je wilt. Het spel kiest per nummer zelf het hardste stuk, ook als je een mp3 later vervangt. Zelf kiezen: zet in js/tracks.js bij het nummer podium: [62, 118] (seconden; het tweede getal is voor de snelle wissels).

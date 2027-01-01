@@ -8,15 +8,17 @@
   GT.CARS.ufo = { n: 'Gejatte Vliegende Schotel' /* [NIEUW] */, l: 56, w: 56, v: 165, a: 130, t: 1.7, hp: 400, cols: ['#e4e8ec'], ufo: true };
   const TX = GT.TXT.ufo = {   // [NIEUW]
     in: 'Instappen: de vliegende schotel', land: 'Landen', thuis: 'Landen op de poten', uit: 'Uitstappen',
-    uitleg: ['F of Q = laser. Landen doe je in de groene ringen, met E.', 'VUUR = laser. Landen doe je in de groene ringen, met LAND.'],
+    schiet: ['Spatie = laser schieten', 'LASER = schieten'],
+    uitleg: ['Spatie = laser. Landen doe je in de groene ringen, met E.', 'LASER = schieten. Landen doe je in de groene ringen, met LAND.'],
     over: 'Overslaan',
     stuk: 'De schotel gaat neer. Veertig jaar onderzoek, hoppa.'
   };
   /* open plekken waar hij past (tegels); gecontroleerd op muren, bomen en weg */
   const PLEKKEN = [[42.5, 62], [52, 82], [80, 66], [116.5, 26], [59.5, 5], [106, 80], [31.5, 79.5]].map((q) => ({ x: q[0] * T, y: q[1] * T }));
   const X = GT.ufo = { PLEKKEN, TX }; let camTerug = null;
-  const TEST_VRIJ = true;   // [TEST] schotel, bundel en scene meteen vrij, zonder uitspelen. Volgende versie: false
+  const TEST_VRIJ = true;   // [TEST] op true: schotel, bundel en scene meteen vrij zonder uitspelen, plus een TEST-knop in het pauzemenu
   const klaar = () => S.finished || TEST_VRIJ;
+  X.vrij = () => { if (klaar()) return true; const s = S.state === 'title' && GT.store.get('save'); return !!(s && s.finished); };   // voor het besturingsmenu: pas uitleg als je hem hebt
   const mag = () => klaar() && S.city === 'eindje' && S.M && S.M.schotel && GT.gfx3d && R && R.setCam;
   const camHerstel = () => { if (camTerug) { R.setCam(camTerug, true); camTerug = null; } };
   const nieuw = () => { const q = S.M.schotel; S.ufo = { type: 'ufo', x: q.x, y: q.z, ang: -PI / 2, sp: 0, vx: 0, vy: 0, hp: 400, maxHp: 400, hitT: 0, l: 56, w: 56, id: 7, hoog: THUIS, s: 1, st: 'thuis', bijHuis: true, spin: 0, rol: 0, duik: 0, cd: 0, kant: 1 }; };
@@ -45,7 +47,7 @@
   X.cabine = function (u) {
     if (u.st === 'geland' || u.st === 'thuis') { S.prompt = TX.uit; S.act = () => uitstappen(u); return; }
     if (u.st !== 'vlieg') { S.promptBtn = '...'; return; }
-    const b = plekBij(u); if (b) { S.prompt = b.huis ? TX.thuis : TX.land; S.promptBtn = 'LAND'; S.act = () => { u.st = 'af'; u.doel = b; u.bijHuis = !!b.huis; u.sp = 0; A.sfx('ok'); }; } else S.promptBtn = '-';
+    const b = plekBij(u); if (b) { S.prompt = b.huis ? TX.thuis : TX.land; S.promptBtn = 'LAND'; S.act = () => { u.st = 'af'; u.doel = b; u.bijHuis = !!b.huis; u.sp = 0; A.sfx('ok'); }; } else { S.promptBtn = '-'; if ((u.raak || 0) < 4) S.prompt = '!' + TX.schiet[document.body.classList.contains('touch') ? 1 : 0]; }   // blijft staan tot je een paar keer hebt geschoten
   };
 
   const doelen = (x, y, f) => { for (const e of S.peds) if (!e.dead && !e.inCar && !e.rm) f(e, hyp(e.x - x, e.y - y), false); for (const c of S.cars) if (!c.wreck && !c.rm) f(c, hyp(c.x - x, c.y - y) - 6, true); };
@@ -54,9 +56,9 @@
     doelen(mx, my, (e, d, a) => { const w = d - (e.kind === 'cop' || e.kind === 'me' || e.siren ? 12 : 0) - (e === u.doelwit ? 10 : 0); if (d < SNAP && w < bd) { bd = w; t = e; auto = a; } });   // politie gaat voor; wie je al vast had houd je vast
     u.doelwit = t; u.mik = t ? { x: t.x, y: t.y, vast: true, r: auto ? GT.CARS[t.type].l * 0.6 : 9 } : { x: mx, y: my, vast: false, r: 15 };
     u.cd -= dt; if (u.straal && (u.straal.t -= dt) <= 0) u.straal = null;
-    if (!(IN.down.flame || IN.down.wpn) || u.cd > 0) return;
-    u.cd = 0.17; u.kant = -u.kant; const x = u.mik.x + (t ? 0 : (Math.random() - 0.5) * 8), y = u.mik.y + (t ? 0 : (Math.random() - 0.5) * 8);
-    u.straal = { x, y, t: 0.1 }; A.sfx('laser'); GT.puff(x, y, '#ff5a3a', 5, 70, 0.3, 2); GT.puff(x, y, '#fff0b0', 3, 50, 0.2, 1);
+    if (!(IN.down.atk || IN.down.flame || IN.down.wpn) || u.cd > 0) return;
+    u.cd = 0.17; u.raak = (u.raak || 0) + 1; u.kant = -u.kant; const x = u.mik.x + (t ? 0 : (Math.random() - 0.5) * 8), y = u.mik.y + (t ? 0 : (Math.random() - 0.5) * 8);
+    u.straal = { x, y, t: 0.15, n: u.raak }; A.sfx('laser'); GT.puff(x, y, '#3dff3a', 7, 95, 0.32, 2); GT.puff(x, y, '#e6ffc8', 4, 60, 0.22, 1); if (u.raak % 3 === 0) GT.puff(x, y, '#2a5a34', 2, 22, 0.6, 3, 1);
     u.sp *= 0.995; if (!t) return;
     const wet = t.kind === 'cop' || t.kind === 'me' || t.siren;
     if (auto) { t.hp -= 42; t.hitT = 0.12; if (t.hp <= 0) GT.puff(x, y, '#444', 8, 40, 1, 3, 1); }
@@ -74,7 +76,7 @@
     const u = S.ufo; if (!u) return; const in_ = S.p.car === u;
     if (!in_) { if (u.st !== 'thuis' && u.st !== 'geland') { nieuw(); camHerstel(); } u.spin += dt * 0.1; u.rol *= 0.9; u.duik *= 0.9; u.mik = u.straal = null; if (u.bijHuis) u.hp = u.maxHp; return; }
     const D = GT.CARS.ufo; u.hitT = Math.max(0, u.hitT - dt);
-    let thr = cl(-IN.ay(), -1, 1), st = cl(IN.ax(), -1, 1); const rem = IN.down.atk || IN.down.sprint;
+    let thr = cl(-IN.ay(), -1, 1), st = cl(IN.ax(), -1, 1); const rem = IN.down.sprint;   // spatie en de grote rode knop zijn hier de laser; remmen gaat met S of de joystick naar achteren
     if (u.hp <= 0 && u.st !== 'valt') { u.st = 'valt'; u.vh = 20; GT.ui.toast(TX.stuk, 3200); A.sfx('crash'); }
     const grond = u.bijHuis ? THUIS : LAND; let gas = 0;
     if (u.st === 'valt') { u.vh -= 130 * dt; u.hoog += u.vh * dt; u.ang += 5 * dt; u.rol = 0.35; u.x += u.vx * dt * 0.6; u.y += u.vy * dt * 0.6; if (u.hoog < 8) { neer(u); return; } }
@@ -178,10 +180,20 @@
       const bij = plekBij(u), L = [{ x: q.x, y: q.z, huis: true }].concat(PLEKKEN); for (const p of L) { if (hyp(p.x - u.x, p.y - u.y) > 620) continue; const k = bij === p || (bij && bij.huis && p.huis), col = k ? [0.55, 1, 0.6] : [0.25, 0.95, 0.4]; if (!p.huis) { ring(p.x, p.y, 34, col); ring(p.x, p.y, 15, col, 0.8); } else ring(p.x, p.y, 54, col); for (const w of [7, 2.6]) fxB.sprite(p.x, p.huis ? 110 : 75, p.y, w, p.huis ? 140 : 150, FUV('white'), w > 5 ? [0.3, 1, 0.45] : [0.8, 1, 0.85], (k ? 0.42 : 0.26) + (w < 5 ? 0.2 : 0)); }
       const m = u.mik; if (m) { ring(m.x, m.y, m.r * (m.vast ? 1.15 : 1), m.vast ? [1, 0.25, 0.18] : [1, 0.88, 0.24], m.vast ? 1 : 0.7); }
     }
+    /* lasers: felgroen, witte kern, zachte gloed eromheen, lopende lichtbobbels en een inslag in dezelfde kleur */
     const s = u.straal; if (s) {
-      const nx = -Math.sin(u.ang), nz = Math.cos(u.ang), vx = Math.cos(u.ang), vz = Math.sin(u.ang), y = gh(M, s.x, s.y) + 5; sol.ow = 0; sol.gl = 1;
-      for (const k of [-1, 1]) buis(sol, u.x + nx * 11 * k + vx * 12, hg + 2, u.y + nz * 11 * k + vz * 12, s.x, y, s.y, 1.2, 1.2, k === u.kant ? [2.2, 0.5, 0.35] : [1.8, 0.25, 0.2], 6);
-      sol.ow = 1; sol.gl = 0; fxB.sprite(s.x, y + 2, s.y, 26, 26, FUV('glow'), [1, 0.45, 0.2], 0.9); fxB.sprite(s.x, y + 2, s.y, 11, 11, FUV('glow'), [1, 0.95, 0.7], 1);
+      const nx = -Math.sin(u.ang), nz = Math.cos(u.ang), vx = Math.cos(u.ang), vz = Math.sin(u.ang), y = gh(M, s.x, s.y) + 4, k = cl(s.t / 0.15, 0, 1), f = 0.35 + 0.65 * k, oog = R.camera().position, bol = FUV('bol'), wit = FUV('white'), G1 = [0.1, 1, 0.16], G2 = [0.5, 1, 0.4], G3 = [0.95, 1, 0.9];
+      for (const z of [-1, 1]) {
+        const A0 = [u.x + nx * 11 * z + vx * 12, hg + 2, u.y + nz * 11 * z + vz * 12], B0 = [s.x, y, s.y], dx = B0[0] - A0[0], dy = B0[1] - A0[1], dz = B0[2] - A0[2], ex = oog.x - (A0[0] + B0[0]) / 2, ey = oog.y - (A0[1] + B0[1]) / 2, ez = oog.z - (A0[2] + B0[2]) / 2;
+        let qx = dy * ez - dz * ey, qy = dz * ex - dx * ez, qz = dx * ey - dy * ex; const L = hyp(qx, qy, qz) || 1; qx /= L; qy /= L; qz /= L; const vol = z === u.kant ? 1 : 0.72;
+        const band = (b0, b1, col, al) => fxB.face([A0[0] - qx * b0, A0[1] - qy * b0, A0[2] - qz * b0], [B0[0] - qx * b1, B0[1] - qy * b1, B0[2] - qz * b1], [B0[0] + qx * b1, B0[1] + qy * b1, B0[2] + qz * b1], [A0[0] + qx * b0, A0[1] + qy * b0, A0[2] + qz * b0], 0, 1, 0, col, al, wit);
+        band(2.6 * f, 5.2 * f, G1, 0.2 * vol); band(1.7 * f, 3.2 * f, G1, 0.34 * vol); band(1.1 * f, 1.8 * f, G2, 0.95 * vol); band(0.5 * f, 0.8 * f, G3, 1);
+        for (let i = 0; i < 4; i++) { const p = (i / 4 + (1 - k) * 0.25 + (z > 0 ? 0.12 : 0)) % 1, r = (4.5 + 4 * p) * f; fxB.sprite(A0[0] + dx * p, A0[1] + dy * p, A0[2] + dz * p, r, r, bol, G2, 0.75); }
+        fxB.sprite(A0[0], A0[1], A0[2], 9 * f, 9 * f, bol, G1, 0.55); fxB.sprite(A0[0], A0[1], A0[2], 4.5 * f, 4.5 * f, bol, G3, 1);
+      }
+      const g = 1 - k, r = 16 + 26 * g; fxB.flat(s.x, y - 3.4, s.y, 0, 46, 46, bol, G1, 0.34 * f); fxB.flat(s.x, y - 3.3, s.y, 0, r * 2, r * 2, FUV('ring'), G2, 0.95 * k);
+      fxB.sprite(s.x, y + 2, s.y, 30 * f, 30 * f, bol, G1, 0.4); fxB.sprite(s.x, y + 2, s.y, 18 * f, 18 * f, bol, G2, 0.7); fxB.sprite(s.x, y + 2, s.y, 9 * f, 9 * f, bol, G3, 1);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2 + s.n * 1.7, d = 6 + 20 * g * (0.7 + 0.3 * Math.sin(i * 5 + s.n)); fxB.sprite(s.x + Math.cos(a) * d, y + 2 + 13 * g * (1 - g * 0.6), s.y + Math.sin(a) * d, 2.6 * f, 2.6 * f, bol, i % 2 ? G3 : G2, 1); }   // vonken
     }
     if (u.hp < u.maxHp * 0.4) for (let i = 0; i < 5; i++) { const p = (S.time * 0.9 + i / 5) % 1, rr = 4 + p * 9; fxB.sprite(u.x - Math.cos(u.ang) * (12 + p * 34) + Math.sin(i * 9) * 4, hg + 12 + p * 16, u.y - Math.sin(u.ang) * (12 + p * 34), rr, rr, FUV('wolk'), [0.3, 0.28, 0.32], 0.9 * (1 - p)); }
   };
