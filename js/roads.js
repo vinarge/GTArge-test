@@ -82,7 +82,10 @@
     });
     M.veld = (x, z) => { const X = clamp(x / C4, 0, gw - 1.001), Y = clamp(z / C4, 0, gh - 1.001), i = X | 0, j = Y | 0, u = X - i, v = Y - j, k = j * gw + i; return (df[k] * (1 - u) + df[k + 1] * u) * (1 - v) + (df[k + gw] * (1 - u) + df[k + gw + 1] * u) * v; };
     M.road = (x, z) => M.veld(x, z) - RAND;   // < 0 = op weg of stoep
-    M.gh = (x, z) => { const d = M.veld(x, z); return d < 22.4 ? 0 : d < 23.6 ? (d - 22.4) / 1.2 : d < 35.4 ? 1 : d < 36.6 ? (36.6 - d) / 1.2 : 0; };
+    /* [NIEUW] hoge bruggen (D.hoog = [x, y] in tegels): de weg golft er met een vloeiende bult overheen, zodat er een schuit onderdoor past. u = afstand langs de weg, v = opzij */
+    M.hoog = (D.hoog || []).map((q) => { const e = N.dichtbij(q[0] * T, q[1] * T)[0][1].e; let b = e.pts[0], bd = 1e9; e.pts.forEach((p) => { const d = hyp(p[0] - q[0] * T, p[1] - q[1] * T); if (d < bd) { bd = d; b = p; } }); return { x: b[0], z: b[1], tx: -b[3], tz: b[2], R: 150, h: 25, e }; });
+    if (M.hoog.length) M.bult = (x, z) => { for (const q of M.hoog) { const u = (x - q.x) * q.tx + (z - q.z) * q.tz, v = (z - q.z) * q.tx - (x - q.x) * q.tz; if (Math.abs(u) < q.R && Math.abs(v) < 90) { const c = Math.cos(u / q.R * PI / 2); return q.h * c * c; } } return 0; };
+    M.gh = (x, z) => { const d = M.veld(x, z); return (d < 22.4 ? 0 : d < 23.6 ? (d - 22.4) / 1.2 : d < 35.4 ? 1 : d < 36.6 ? (36.6 - d) / 1.2 : 0) + (M.bult && d < 36.6 ? M.bult(x, z) : 0); };
 
     /* botsraster van 4 px: 1 = laag (paal, bank), 2 = hoog (gebouw, boom), 3 = alleen voor de camera (luifel), 4 = water */
     const hw = W / C4, hh = H / C4, hit = (M.raster = new Uint8Array(hw * hh)); M.rasterW = hw;
@@ -196,6 +199,13 @@
       M.exits.push(e);
     });
 
+    /* [NIEUW] hoge brug: wat naast de oprit in de weg staat gaat weg, en langs de randen staat een muur */
+    M.hoog.forEach((q) => {
+      const bijOp = (x, z, m) => { const u = (x - q.x) * q.tx + (z - q.z) * q.tz, v = Math.abs((z - q.z) * q.tx - (x - q.x) * q.tz); return Math.abs(u) < q.R - 30 && v > 34 && v < m; }, leeg = (x, z, a, x0, z0, x1, z1) => { const c = Math.cos(a), s = Math.sin(a), r = hyp(x1 - x0, z1 - z0); for (let j = Math.max(0, ((z - r) / C4) | 0); j < Math.min(hh, (z + r) / C4); j++) for (let i = Math.max(0, ((x - r) / C4) | 0); i < Math.min(hw, (x + r) / C4); i++) { const dx = i * C4 + 2 - x, dz = j * C4 + 2 - z, u = dx * c + dz * s, v = -dx * s + dz * c, k = j * hw + i; if (u >= x0 && u <= x1 && v >= z0 && v <= z1 && hit[k] !== 4) hit[k] = 0; } };
+      M.gebouwen = M.gebouwen.filter((b) => { if (b.id || b.soort !== 'huis' || !bijOp(b.x, b.z, 100)) return true; leeg(b.x, b.z, b.a, -b.w / 2 - 8, -b.d - 10, b.w / 2 + 8, 40); M.blds = M.blds.filter((o) => o.x !== b.x || o.y !== b.z); const erf = (x, z) => { const c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c; return Math.abs(u) < b.w / 2 + 26 && v > -b.d - 6 && v < 34; }; M.vlakken = M.vlakken.filter((v) => !(Math.abs(v.x - b.x) < 60 && Math.abs(v.z - b.z) < 60)); M.statics = M.statics.filter((o) => { if (o.k === 't' || !erf(o.x, o.y)) return true; leeg(o.x, o.y, 0, -10, -10, 10, 10); return false; }); M.parked = M.parked.filter((o) => !erf(o.x, o.y)); return false; });
+      for (let u = -q.R; u <= q.R; u += 2) for (const s of [-1, 1]) for (const v of [37.5, 40]) { const x = q.x + q.tx * u - q.tz * v * s, z = q.z + q.tz * u + q.tx * v * s, k = ((z / C4) | 0) * hw + ((x / C4) | 0); if (M.bult(x, z) > 2.5 && hit[k] !== 4) hit[k] = Math.max(hit[k], 1); }
+    });
+
     /* ---- tegels voor de bestaande logica ---- */
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const X = x * T + 8, Y = y * T + 8, d = M.veld(X, Y), i = I(x, y); if (d < HALF) { M.tiles[i] = TL.ROAD; M.roadC[i] = 1; if (x > 1 && y > 1 && x < w - 2 && y < h - 2) M.roadList.push([x, y]); } else if (d < RAND + 1) M.tiles[i] = TL.WALK; else if (M.nat(X, Y)) M.tiles[i] = TL.WATER;
@@ -230,6 +240,8 @@
       golf(() => { g.beginPath(); for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (tl(x, y) === TL.WATER) g.rect(x * T, y * T, T, T); });
     }
     if (M.club) { const C = M.club, m = (C.x0 + C.x1) / 2, y = (C.y0 + C.y1) / 2; g.strokeStyle = '#fffaf0'; g.lineWidth = 4; g.strokeRect(C.x0, C.y0, C.x1 - C.x0, C.y1 - C.y0); g.beginPath(); g.moveTo(m, C.y0); g.lineTo(m, C.y1); g.moveTo(m + 34, y); g.arc(m, y, 34, 0, 7); g.stroke(); g.strokeRect(C.x0, y - 52, 52, 104); g.strokeRect(C.x1 - 52, y - 52, 52, 104); }
+    /* [NIEUW] de muur om de stad, met een opening bij elke uitvalsweg */
+    if (M.net) { const k = { kets: '#c9503a', tilly: '#a9523c', eindje: '#f3f2ee' }[M.id] || '#c9503a', open = M.net.nodes.filter((n) => n.dood && n.uit), ring = (b, kl, r) => { g.strokeStyle = kl; g.lineWidth = b; g.lineCap = 'butt'; [[0, r, W, r, 'x'], [0, H - r, W, H - r, 'x'], [r, 0, r, H, 'y'], [W - r, 0, W - r, H, 'y']].forEach((q) => { const v = q[4], o = open.find((n) => (v === 'x' ? Math.abs(n.y - q[1]) < 30 : Math.abs(n.x - q[0]) < 30)), s = (a, e) => { g.beginPath(); if (v === 'x') { g.moveTo(a, q[1]); g.lineTo(e, q[1]); } else { g.moveTo(q[0], a); g.lineTo(q[0], e); } g.stroke(); }, L = v === 'x' ? W : H; if (o) { s(0, o[v] - 44); s(o[v] + 44, L); } else s(0, L); }); g.lineCap = 'round'; }; ring(22, INK, 8); ring(12, k, 8); }
     /* bomen: kruin met schaduwkant */
     const bm = []; M.statics.forEach((q) => { if (q.k === 't') bm.push([q.x, q.y, 11 + (q.x * 7 + q.y * 3) % 5]); });
     [[2.5, 3.5, 2.6, INK], [0, 0, 0, '#3f8f3a'], [-2.4, -2.6, -3.6, '#62b844']].forEach((q) => { g.fillStyle = q[3]; g.beginPath(); bm.forEach((b) => { g.moveTo(b[0] + q[0] + b[2] + q[2], b[1] + q[1]); g.arc(b[0] + q[0], b[1] + q[1], b[2] + q[2], 0, 7); }); g.fill(); });

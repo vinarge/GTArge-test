@@ -301,7 +301,7 @@
     if (R.camMode === 'derde') {
       // ---- third-person: camera achter en boven het personage/voertuig, kijkt vooruit ----
       const P = GT.ppos(), car = S.p.car, sp = car ? Math.abs(car.sp || 0) : 0, spk = Math.min(1, sp / 170);
-      const fx = -SY, fz = -CY, ax = P.x, az = P.y, gy = R.groundH(M, ax, az);
+      const fx = -SY, fz = -CY, ax = P.x, az = P.y, gy = car && car.laag ? 0 : R.groundH(M, ax, az);
       const cl = car ? (GT.CARS[car.type] || { l: 24 }).l : 0;
       const D = car ? 38 + cl * 1.1 + 34 * spk : 46, H = car ? 27 + cl * 0.25 + 8 * spk : 21, L = car ? 46 + 34 * spk : 30, Ht = car ? 4 : 5;
       // niet door gebouwen en boomkruinen heen kijken: loop de lijn achter het personage af en stop vlak voor het eerste massieve punt.
@@ -334,7 +334,7 @@
     camera.updateMatrixWorld();
     R.cam = { x: cx, z: cz };
     }
-    { const P = GT.ppos(), u = R.toon.shared.uKijk.value; tmp.set(P.x, R.groundH(M, P.x, P.y) + 9, P.y).applyMatrix4(camera.matrixWorldInverse.copy(camera.matrixWorld).invert()); u.set(tmp.x, tmp.y, tmp.z, S.p.car ? 0 : 13); }
+    { const P = GT.ppos(), u = R.toon.shared.uKijk.value; tmp.set(P.x, (S.p.car && S.p.car.laag ? 0 : R.groundH(M, P.x, P.y)) + 9, P.y).applyMatrix4(camera.matrixWorldInverse.copy(camera.matrixWorld).invert()); u.set(tmp.x, tmp.y, tmp.z, S.p.car ? 0 : 13); }
     /* telefoon, derde persoon: verre vakken krijgen geen contour (daar is de lijn toch dunner dan een pixel) */
     if (R.scene3 && R.scene3.lijnen) { const e = camera.position, ver = R.small ? 130 : 300; R.scene3.lijnen.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < ver; }); const F = R.small ? { deco: 400, raam: 300, small: 480 } : { deco: 620, raam: 540, small: 760 }; R.scene3.fijn.forEach((l) => { const b = l.userData.bol; l.visible = !R.camTP || Math.hypot(b.center.x - e.x, b.center.z - e.z) - b.radius < F[l.userData.k]; }); }
     setBB(camera);

@@ -457,7 +457,7 @@
   };
 
   /* ---- motor: geluid volgt toerental/snelheid; model per voertuigtype ---- */
-  const EK = { hover: ['hover', 1.05, 0.9], copHover: ['hover', 1.1, 1.0], bike: ['bike', 1, 0.9], sport: ['sport', 1, 1], bus: ['diesel', 1, 1.1], tractor: ['diesel', 0.9, 1.2], van: ['car', 0.85, 1], icecream: ['car', 0.9, 0.9], scoot: ['car', 1.9, 0.4], scootT: ['car', 1.8, 0.45] };
+  const EK = { boot: ['diesel', 0.72, 1.1], hover: ['hover', 1.05, 0.9], copHover: ['hover', 1.1, 1.0], bike: ['bike', 1, 0.9], sport: ['sport', 1, 1], bus: ['diesel', 1, 1.1], tractor: ['diesel', 0.9, 1.2], van: ['car', 0.85, 1], icecream: ['car', 0.9, 0.9], scoot: ['car', 1.9, 0.4], scootT: ['car', 1.8, 0.45] };
   A.setEngine = function (on, sf, type) {
     if (!A.ctx) return;
     const ctx = A.ctx, t = ctx.currentTime, ek = EK[type] || ['car', 1, 1];

@@ -36,6 +36,7 @@
       band([[-14, 5], [0, 6], [22, 9], [46, 7], [74, 5.5], [92, 8.5], [105, 17], [111, 30], [115, 48], [118, 70], [121, 90], [123, 104]], 5.2),
       [[92.6, 65], [101, 64.4], [110, 62.8], [117.2, 61.4], [117.8, 66.4], [110, 68.4], [101, 69.6], [92.6, 69.8]],
     ],
+    hoog: [[113, 38]],   // [NIEUW] hoge brug in de weg naar Eindje: de schuiten passen eronderdoor
     exits: [{ side: 's', to: 'kets', label: 'DE KETS' }, { side: 'e', to: 'eindje', label: 'EINDJE' }],
     arrive: { kets: [50.7, 93], eindje: [124.6, 37.4] },
     ankers: { station: [55, 38.6], garagebox: [62.5, 39.4], theater: [55, 53], frietkot: [64, 50], casino: [66, 17.6], kapper: [57, 18.2], gym: [94, 56], wapens: [56, 69], crackschuur: [66, 68.6], kleren: [77, 70.6], police: [24, 36.4], spray: [20, 55.6], hospital: [64, 89] },
@@ -89,7 +90,10 @@
     /* kade: bolders, kratten en een lantaarn; de vrachtschuiten liggen in de gracht */
     for (const x of [91.6]) for (const y of [65.2, 69.6]) P('bolder', x, y, 0, 2); P('pallets', 95.4, 62.9, 0.1, 7); P('container', 98.4, 71, 0.02, 0, { c: '#5a4a8a' }); B.blok(98.4 * T, 71 * T, 0.02, -20, -9, 20, 9, 2);
     const schuit = (x, y, a, c) => { M.statics.push({ k: 'p', kind: 'schuit', x: x * T, y: y * T, a, c }); const co = Math.cos(a), si = Math.sin(a); for (let u = -44; u <= 44; u += 4) for (let v = -12; v <= 12; v += 4) { const i = ((x * T + u * co - v * si) / 4) | 0, j = ((y * T + u * si + v * co) / 4) | 0; if (i >= 0 && j >= 0 && i < M.rasterW && j < H / 4) M.raster[j * M.rasterW + i] = 2; } };
-    schuit(97.4, 67.2, 0.02, '#c8402a'); schuit(34, 7.4, -0.09, '#2f6d9b'); schuit(83, 7.4, 0.14, '#2f7a5a'); schuit(117.6, 78, 1.42, '#d99a3a');
+    schuit(97.4, 67.2, 0.02, '#c8402a');
+    /* [NIEUW] de andere drie schuiten liggen aan de stadskant en kunnen varen (js/nieuw_vaart.js); Natte Nico staat bij de blauwe */
+    { const V = GT.vaart, k = V.ligplaats(M, 34 * T, 13 * T, '#2f6d9b'); V.ligplaats(M, 84 * T, 13 * T, '#2f7a5a'); V.ligplaats(M, 110 * T, 76 * T, '#d99a3a', true); M.pois.nico = { x: k.x - k.nx * 17, y: k.y - k.ny * 17 }; B.houVrij(k.x - k.nx * 20, k.y - k.ny * 20, 30);
+      const s = V.kade(M, 112 * T, 86 * T); M.pois.steiger = { x: s.x + s.nx * 20, y: s.y + s.ny * 20 }; M.steiger = s; B.houVrij(s.x - s.nx * 14, s.y - s.ny * 14, 40); }
     /* parkeerplaats */
     M.vakken = [{ x0: 76.4, n: 5, st: 1.65, y0: 28, y1: 30.4 }, { x0: 76.4, n: 5, st: 1.65, y0: 31.6, y1: 34 }];
     for (const rij of [[29.2, 1], [32.8, -1]]) for (let i = 0; i < 5; i++) if (rnd() > 0.4) { const c = B.pk(['hatch', 'sedan', 'van', 'hatch', 'sport']); M.parked.push({ type: c, color: B.pk(GT.CARS[c].cols), x: (77.22 + i * 1.65) * T, y: rij[0] * T, ang: rij[1] * PI / 2 }); }

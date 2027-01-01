@@ -43,6 +43,7 @@
   let TW = 0, TLX = 1, TLZ = 1;
   R.ondergrond = function (M, c) {
     const D = GT.CARS[c.type], lx = D.l * 0.31, lz = Math.max(0.6, D.w / 2 - 1), co = Math.cos(c.ang), si = Math.sin(c.ang), sp = Math.abs(c.sp || 0), re = 2.6 + sp * 0.03, g = c._gr || (c._gr = { t: -9, h: null, x: c.x, y: c.y }), dt = cl(S.time - g.t, 0, 0.1);
+    if (c.laag && (D.boot || M.bult && M.bult(c.x, c.y) > 0)) { const b = D.boot ? 1 : 0, sp1 = Math.min(1, sp / 90); return { y: (-0.5 + Math.sin(S.time * 1.5 + c.id) * 0.3) * b, nk: (Math.sin(S.time * 1.1 + c.id * 2) * 0.008 + sp1 * 0.022) * b, kz: (Math.sin(S.time * 1.3 + c.id) * 0.016 + (c.om || 0) * 0.07) * b, tw: 0, lx, lz }; }   // [NIEUW] op het water, ook onder de hoge brug
     const vers = !g.h || Math.hypot(c.x - g.x, c.y - g.y) > 40 || S.time - g.t > 0.5, h = g.h || (g.h = [0, 0, 0, 0]); g.t = S.time; g.x = c.x; g.y = c.y;
     for (let i = 0; i < 4; i++) { const u = i < 2 ? lx : -lx, v = i % 2 ? lz : -lz; let m = 0;
       for (const p of [[0, 0], [re, 0], [-re, 0], [0, 1.3], [0, -1.3], [1.6, 1], [1.6, -1], [-1.6, 1], [-1.6, -1]]) { const a = u + p[0], b = v + p[1], q = R.groundH(M, c.x + a * co - b * si, c.y + a * si + b * co); if (q > m) m = q; }
@@ -316,7 +317,8 @@
 
   /* ---------- zweefbakken ---------- */
   function hover(d, c, o) {
-    const pol = c.type === 'copHover', k = begin(d, c, o, { tril: 0.1 }), { hl, hw, B, F, v } = k; k.veer(4, 2.2);
+    const pol = c.type === 'copHover', k = begin(d, c, o, { tril: 0.1 }), { hl, hw, B, F, v } = k, da = !k.wr && c._dans; if (da) { tr(t, 0, da.h + 3, 0); mul(A, t, A); rotX(rm, da.rol); mul(A, rm, A); rotZ(rm, da.pit); mul(A, rm, A); tr(t, 0, -3, 0); mul(A, t, A); } k.veer(4, 2.2);   // [NIEUW] dansmodus, zie nieuw_dans.js
+   
     const rub = F(k.wr ? '#2a2628' : '#33303c'), pf = 1 + 0.02 * Math.sin(S.time * 18), up = [0, 1, 0]; void up;
     d.loft(A, [[0, 0.2, 0, 0, 1, 0, hl - 1.4, hw - 1.3], [0, 1.4, 0, 0, 1, 0, (hl - 0.1) * pf, (hw - 0.1) * pf], [0, 2.8, 0, 0, 1, 0, hl - 0.2, hw - 0.2], [0, 3.7, 0, 0, 1, 0, hl - 1.2, hw - 1.2]], 26, rub, { sq: 3.2 }); d.ow = 0.5; if (k.hi) for (let i = 0; i < 22; i++) { const a = i / 22 * 2 * PI, e = 2 / 3.2, ca = Math.cos(a), sa = Math.sin(a), x = Math.sign(ca) * Math.pow(Math.abs(ca), e) * hl, z = Math.sign(sa) * Math.pow(Math.abs(sa), e) * hw; d.sph(A, x * 0.985, 1.5, z * 0.985, 0.55, 1.1, 0.55, F('#4a4652'), 6, 4); } d.ow = 1;
     d.gl = k.wr ? 0 : 0.9; d.loft(A, [[0, 3.5, 0, 0, 1, 0, hl - 1.0, hw - 1.0], [0, 4.6, 0, 0, 1, 0, hl - 0.9, hw - 0.9], [0.1, 6.4, 0, 0, 1, 0, hl - 1.7, hw - 1.7], [0.1, 7.1, 0, 0, 1, 0, hl - 3.0, hw - 2.8]], 24, k.col, { sq: 3, c1: 0.15 }); d.gl = 0; d.ow = 0;
@@ -327,7 +329,7 @@
     d.ow = 1; for (let s = -1; s <= 1; s += 2) { B(-hl + 1.2, 9.6, s * 1.7, 1.0, 3.0, 0.16, k.lo, 0, 0); k.koplamp(hl - 1.9, 5.5, s * (hw - 4.4), 0.95); } k.achter(-hl + 1.75, 5.6, hw - 4.4, 0.45, 0.9);
     if (pol) k.zwaai(1.2, 11.9, 3.4);
     else if (!k.wr) {   // wietplant op het dak
-      d.ow = 0.9; k.buis(1.0, 11.6, 0, 'y', 0, 1.8, 1.1, 1.5, '#b5651d', 11); k.buis(1.0, 13.2, 0, 'y', 0, 4.2, 0.22, 0.14, '#2f7a2f', 6); const wz = Math.sin(S.time * 3 + c.id) * 0.08 - v.roll; d.ow = 0.6; const pl = (y, a, l, cc) => { for (let j = -2; j <= 2; j++) { const b = a + j * 0.42, m = l * (1 - Math.abs(j) * 0.2), cx = Math.cos(b), sz = Math.sin(b); d.loft(A, [[1.0 + cx * 0.3, y, sz * 0.3 + wz * 3, cx, 0.35, sz, 0.05, 0.12], [1.0 + cx * m * 0.5, y + 0.6, sz * m * 0.5 + wz * 3.4, cx, 0.05, sz, 0.07, 0.46], [1.0 + cx * m, y + 0.2, sz * m + wz * 3.8, cx, -0.5, sz, 0.03, 0.05]], 5, F(cc), { up: [-sz, 0, cx] }); } }; for (let i = 0; i < 5; i++) pl(14.4, i * 1.257, 3.6, i % 2 ? '#2e9a34' : '#46b848'); for (let i = 0; i < 4; i++) pl(16.0, 0.6 + i * 1.571, 2.6, i % 2 ? '#3aa83e' : '#5cc84a'); d.sph(A, 1.0, 17.6, wz * 5, 0.6, 1.1, 0.6, F('#7ad85a'), 8, 5); d.ow = 1; }
+      d.ow = 0.9; k.buis(1.0, 11.6, 0, 'y', 0, 1.8, 1.1, 1.5, '#b5651d', 11); k.buis(1.0, 13.2, 0, 'y', 0, 4.2, 0.22, 0.14, '#2f7a2f', 6); const wz = Math.sin(S.time * 3 + c.id) * 0.08 - v.roll - (da ? da.rol * 0.9 : 0); d.ow = 0.6; const pl = (y, a, l, cc) => { for (let j = -2; j <= 2; j++) { const b = a + j * 0.42, m = l * (1 - Math.abs(j) * 0.2), cx = Math.cos(b), sz = Math.sin(b); d.loft(A, [[1.0 + cx * 0.3, y, sz * 0.3 + wz * 3, cx, 0.35, sz, 0.05, 0.12], [1.0 + cx * m * 0.5, y + 0.6, sz * m * 0.5 + wz * 3.4, cx, 0.05, sz, 0.07, 0.46], [1.0 + cx * m, y + 0.2, sz * m + wz * 3.8, cx, -0.5, sz, 0.03, 0.05]], 5, F(cc), { up: [-sz, 0, cx] }); } }; for (let i = 0; i < 5; i++) pl(14.4, i * 1.257, 3.6, i % 2 ? '#2e9a34' : '#46b848'); for (let i = 0; i < 4; i++) pl(16.0, 0.6 + i * 1.571, 2.6, i % 2 ? '#3aa83e' : '#5cc84a'); d.sph(A, 1.0, 17.6, wz * 5, 0.6, 1.1, 0.6, F('#7ad85a'), 8, 5); d.ow = 1; }
     return A;
   }
 
@@ -388,6 +390,23 @@
   }
   /* waar de bestuurder zit, in autocoördinaten: x, hoogte boven de grond, stuur (naar voren, omhoog, opzij) gerekend vanaf de zitplek */
   R.zitplek = { scoot: { x: -2.4, y: 5.0, bars: [7.0, 11.6, 3.7] }, scootT: { x: 1.2, y: 5.0, bars: [7.0, 11.6, 3.7] }, bike: { x: -4.0, y: 5.8, bars: [7.6, 11.4, 2.9], helm: 1 }, fiets: { x: -2.0, y: 8.2, bars: [4.6, 9.6, 2.6], fiets: 1 }, tractor: { x: -6.4, y: 7.6, bars: [5.6, 10.6, 1.2] } };
-  R.cars = { hatch, sedan, sport, taxi, cop, droom, van, icecream, me, bus, tractor, hover, copHover: hover, scoot, scootT: scoot, bike, fiets };
+  /* [NIEUW] vrachtschuit: zwarte romp met gekleurde band, stuurhut achterop, luiken, autobanden als stootkussen en de opgeviste pakketten op het voordek */
+  function boot(d, c, o) {
+    const k = begin(d, c, o, {}), { B, F } = k, hout = F('#b98a5a');
+    d.ow = 1; d.loft(A, [[-30.6, 2.3, 0, 1, 0, 0, 3.4, 8.8], [-28, 2.2, 0, 1, 0, 0, 3.6, 9.6], [13, 2.2, 0, 1, 0, 0, 3.6, 9.6], [22, 2.5, 0, 1, 0, 0, 3.7, 7.6], [28, 2.9, 0, 1, 0, 0, 3.7, 4], [31.4, 3.4, 0, 1, 0, 0, 3.4, 0.6]], 18, F('#33303c'), { sq: 5, c0: 0.4 });
+    d.loft(A, [[-30.8, 4.6, 0, 1, 0, 0, 0.8, 9], [-28, 4.6, 0, 1, 0, 0, 0.8, 9.85], [13, 4.6, 0, 1, 0, 0, 0.8, 9.85], [22, 4.9, 0, 1, 0, 0, 0.8, 7.85], [28, 5.3, 0, 1, 0, 0, 0.8, 4.25], [31.7, 5.8, 0, 1, 0, 0, 0.8, 0.8]], 14, k.col, { sq: 5, c0: 0.3, c1: 0.4 });
+    d.ow = 0.6; B(-7.5, 5.9, 0, 21, 0.22, 8.9, hout); d.loft(A, [[13, 5.9, 0, 1, 0, 0, 0.22, 8.9], [22, 6.2, 0, 1, 0, 0, 0.22, 7], [28.4, 6.7, 0, 1, 0, 0, 0.22, 3.3]], 8, hout, { sq: 5, c1: 0.2 });
+    d.ow = 1; B(0, 7, 0, 11, 1, 6.6, '#8d8896'); for (let i = 0; i < 4; i++) B(-8 + i * 5.4, 8.3, 0, 2.5, 0.45, 6.2, i % 2 ? '#77727f' : '#a8a3b0');
+    d.ow = 1; B(-20, 11, 0, 7, 5.1, 6.4, '#f3ead4'); B(-20, 16.7, 0, 7.9, 0.65, 7.3, k.col); d.ow = 0; const ruit = (x, y, z, X, Y, Z) => B(x, y, z, X, Y, Z, k.nacht ? F('#ffd98a') : k.glas);
+    ruit(-12.95, 13, 0, 0.08, 1.9, 5.2); ruit(-27.05, 13, 0, 0.08, 1.9, 4.6); for (const s of [-1, 1]) { ruit(-17.4, 13, s * 6.45, 3.1, 1.9, 0.08); ruit(-24.4, 13, s * 6.45, 1.6, 1.9, 0.08); B(-12.85, 13, s * 0.3, 0.1, 1.9, 0.2, '#f3ead4'); B(-17.9, 13, s * 6.55, 0.35, 1.9, 0.06, k.glans, 0.5); }
+    d.ow = 0.7; k.buis(-24.5, 17, 3.4, 'y', 0, 1.9, 0.9, 0.8, '#33303c', 9); for (const s of [-1, 1]) for (const x of [-17, -1, 12]) k.buis(x, 3.7, s * 9.7, 'z', s > 0 ? 0 : -1.3, s > 0 ? 1.3 : 0, 1.9, 1.9, '#201d26', 10, '#4a4652');
+    { const r = []; for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; r.push(-21.3 + Math.cos(a) * 1.5, 9.3 + Math.sin(a) * 1.5, 6.9); } d.loop(A, r, 0.42, F('#e2432f'), 5); }
+    k.buis(25, 6.6, 0, 'y', 0, 1.9, 0.6, 0.6, '#33303c', 8); k.koplamp(-12.6, 16.7, 0, 0.8);
+    for (let i = 0; i < (c.vracht || 0); i++) R.pakket(d, k, A, 15.5 + (i % 2) * 4.3, 6.2 + (i === 4 ? 3.6 : 0), i === 4 ? 0 : i < 2 ? -3 : 3);
+    d.ow = 1; return A;
+  }
+  /* pakket in bruin papier met plakband en een klapperend kunstgebit dat eruit steekt */
+  R.pakket = function (d, k, m, x, y, z) { const F = k ? k.F : (q) => R.toon.ink(hx(q)), W0 = new Float32Array(12), q = (X, Y, Z, a, b, e, cc) => { tr(t, X, Y, Z); mul(m, t, W0); d.box(W0, a, b, e, F(cc), null, true); }, h = Math.abs(Math.sin(S.time * 9 + x)) * 0.5; d.ow = 0.8; q(x, y + 1.7, z, 2, 1.7, 2.3, '#c48a50'); d.ow = 0; q(x, y + 1.72, z, 2.04, 1.71, 0.4, '#f0dca0'); d.ow = 0.5; q(x + 0.2, y + 3.6, z, 0.8, 0.22, 0.9, '#e87a8a'); q(x + 0.2, y + 4.4 + h, z, 0.8, 0.22, 0.9, '#e87a8a'); d.ow = 0; q(x + 0.3, y + 3.9, z, 0.7, 0.16, 0.8, '#fffaf0'); q(x + 0.3, y + 4.1 + h, z, 0.7, 0.16, 0.8, '#fffaf0'); d.ow = 1; };
+  R.cars = { boot, hatch, sedan, sport, taxi, cop, droom, van, icecream, me, bus, tractor, hover, copHover: hover, scoot, scootT: scoot, bike, fiets };
   R.carKit = { slab, patch, wheel, motion };
 })();

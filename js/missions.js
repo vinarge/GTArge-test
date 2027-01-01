@@ -86,6 +86,7 @@
         break;
       }
       case 'escape': if (st.level && S.wanted < st.level) { GT.setWanted(st.level); GT.ui.wanted(); } break;
+      case 'boot': case 'vis': case 'lever': GT.vaart.begin(ms, st); break;   // [NIEUW] Smokkelvaart
       case 'wanted': GT.setWanted(st.level); GT.ui.wanted(); next(); break;
       case 'rap': GT.ui.rap(st.foe, (win) => { if (win) { A.sfx('win'); next(); } else { toast('Verloren! Praat opnieuw met Big Bitterbal om het nog eens te proberen.', 4000); S.mission = null; } }); break;
       default: break;
@@ -102,9 +103,10 @@
     GT.ui.dialog(m.outro, () => {
       if (tw) tw.mission = false;
       const oe = S.mission.oor; if (oe && !oe.dead) { oe.mission = false; oe.hp = oe.maxHp = 60; oe.state = 'flee'; oe.t = 6; oe.fx = S.p.x; oe.fy = S.p.y; }
+      if (m.zij) GT.vaart.klaar(S.mission);
       S.mission = null;
       GT.addMoney(m.reward, true);
-      S.mIdx++;
+      if (!m.zij) S.mIdx++;
       GT.ui.banner('MISSIE GESLAAGD', m.title + '  +$' + m.reward);
       A.sfx('win');
       if (m.unlock && GT.unlockCity(m.unlock)) { setTimeout(() => toast('Nieuwe stad ontgrendeld: ' + GT.CITIES[m.unlock].name + '! Via het station of de snelweg.', 5500), 2600); }
@@ -135,6 +137,7 @@
   MS.onCarLost = function (c) {
     if (!S.mission) return;
     if (S.mission.tow && c === S.mission.tow) return MS.fail('De kapotte camper is totaal vernield!');
+    if (S.mission.m.zij) { if (c === S.mission.car) MS.fail(GT.vaart.TX.zink); return; }
     if (c === S.mission.car) { if (cur() && cur().t === 'ram') return MS.fail('Het busje is totaal vernield!'); MS.fail('De missie-auto is vernield!'); }
   };
   MS.onRam = function (o, rel) {
@@ -187,6 +190,7 @@
         if (!t.towBy && Math.hypot(t.x - o.x, t.y - o.y) < (st.r || 60)) next();
         break;
       }
+      case 'boot': case 'vis': case 'lever': GT.vaart.doe(ms, st, dt, next); break;
       case 'escape': if (S.wanted === 0 && ms.t > 1) next(); break;
       case 'wait': if (ms.t > (st.secs || 2)) next(); break;
       default: break;
@@ -203,6 +207,7 @@
     }
     const st = cur(); if (!st) return '';
     if (stepCity(st) !== S.city) return 'Reis naar ' + GT.CITIES[stepCity(st)].name + (st.hint ? ' (' + st.hint + ')' : '');
+    if (ms.m.zij) return GT.vaart.tekst(ms, st);
     let t = st.text || '';
     if (st.t === 'kill') t += ' (' + ms.n + '/' + (st.n + (st.boss ? 1 : 0)) + ')';
     if (st.t === 'ram') t += ' (' + ms.hits + '/' + st.n + ')';
@@ -231,6 +236,7 @@
       const ex = S.M.exits.find((q) => q.to === stepCity(st)) || S.M.exits[0];
       return ex && ex.gate ? { x: ex.gate.cx, y: ex.gate.cy, kind: 'goto' } : null;
     }
+    if (ms.m.zij) return GT.vaart.doel(ms, st);
     if (st.t === 'goto') { const o = poiPos(st.at); return { x: o.x, y: o.y, kind: 'goto' }; }
     if (st.t === 'garage') { if (ms.car && S.p.car !== ms.car && !ms.car.rm) return { x: ms.car.x, y: ms.car.y, kind: 'car' }; const o = poiPos(st.at); return { x: o.x, y: o.y, kind: 'goto' }; }
     if (st.t === 'oor' && ms.oor) { if (S.p.ear && S.p.ear.v === ms.oor) { const o = poiPos(st.to); return { x: o.x, y: o.y, kind: 'goto' }; } return { x: ms.oor.x, y: ms.oor.y, kind: 'start' }; }

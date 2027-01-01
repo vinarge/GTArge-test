@@ -435,7 +435,7 @@
       { const doel = R.small ? (R.camMode === 'schuin' ? 36000 : 52000)  : 80000, q = beeldNr % 8 ? 0.7 : solidN / doel; if (q > 1) PLOD = Math.max(0.42, PLOD * (q > 1.4 ? 0.8 : 0.95)); else if (q < 0.4) PLOD = Math.min(1, PLOD * 1.03); }
       const ey = R.camera().position, lodP = (x, z) => { if (!tpv) return (R.camMode === 'schuin' ? 0.66 : 0.58) * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 60 ? 0.95 : a < 120 ? 0.62 : 0.45) * PLOD; };
       const lodC = (x, z) => { if (!tpv) return 0.72 * PLOD; const a = Math.hypot(x - ey.x, z - ey.z); return (a < 110 ? 1 : a < 200 ? 0.7 : 0.5) * PLOD; };
-      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !(c.schok > 0) && !(c.losT > S.time - 1.5) && !c.siren && !(c.fire > 0)) return 40; return tpv && a < 90 ? 1 : (tpv ? (a < 170 ? 2 : 4) : 2) + traag; };
+      const traag = R.traag || 0, omC = (c) => { if (c.driver === 'player' || c.tow || c.towBy || c.hitT > 0) return 1; const a = Math.hypot(c.x - ey.x, c.y - ey.z); if (!c.driver && Math.abs(c.sp || 0) < 0.5 && !(c.schok > 0) && !c._dans && !(c.losT > S.time - 1.5) && !c.siren && !(c.fire > 0)) return 40; return tpv && a < 90 ? 1 : (tpv ? (a < 170 ? 2 : 4) : 2) + traag; };
       const omP = (e) => { if (e.hitT > 0) return 1; const a = Math.hypot(e.x - ey.x, e.y - ey.z); return tpv && a < 75 ? 1 : (tpv ? (a < 140 ? 2 : 4) : e.atkT > 0 ? 1 : 2) + traag; };
       const pl = S.p, drawnPlayer = pl && !pl.car;
       R.pickEntities = []; // voor debug
@@ -482,7 +482,7 @@ const ZP = R.zitplek[c.type];
         if (c.tow) towBar(c.driver === 'player' ? heroD : solid, c, o.y);
         if (HV && !c.wreck) { // stofkussen/spray onder de hovercraft en rook uit de ramen van de verrookte variant
           const cs0 = Math.cos(c.ang), sn0 = Math.sin(c.ang), spd = Math.min(1, Math.abs(c.sp) / 150);
-          fxB.flat(c.x, gy + 0.4, c.y, c.ang, 44, 30, FUV('glow'), [0.85, 0.92, 0.96], 0.1 + 0.16 * spd);
+          fxB.flat(c.x, gy + 0.4, c.y, c.ang, 44, 30, FUV('glow'), [0.85, 0.92, 0.96], 0.1 + 0.16 * spd); if (c._dans) { const q = c._dans; fxB.flat(c.x, gy + 0.5, c.y, c.ang, 66, 50, FUV('glow'), q.kl, 0.85 * q.gl); fxB.sprite(c.x, gy + 5, c.y, 52, 30, FUV('glow'), q.kl, 0.4 * q.gl); }
           if (c.type === 'hover') for (let k = 0; k < 8; k++) {
             const ph = (S.time * 0.42 + k / 8 + c.id * 0.173) % 1, sd = k % 2 ? 1 : -1, lx = 2.2 + ((k >> 1) % 3 - 1) * 2.6, lz = sd * (4.5 + ph * 9);
             fxB.sprite(c.x + cs0 * lx - sn0 * lz, gy + 13 + ph * 16, c.y + sn0 * lx + cs0 * lz, 6 + ph * 17, 6 + ph * 17, FUV('glow'), [0.82, 0.9, 0.8], 0.7 * Math.pow(1 - ph, 1.2) * Math.min(1, ph * 7));
@@ -627,6 +627,10 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
         const bob = Math.sin(S.time * 4) * 1.5;
         fxA.sprite(gv.x, gh(M, gv.x, gv.y) + 24 + bob, gv.y, 8, 14, FUV('mark'), [1, 1, 1], 1);
       }
+      /* [NIEUW] Natte Nico, pakketten in het water en het kielzog van de schuiten */
+      const nc = GT.vaart.gever(); if (nc && inV(nc.x, nc.y)) { const fk = S._nico || (S._nico = { dir: 'u', anim: 0, dead: false, fx: 0, fy: 0 }); fk.x = nc.x; fk.y = nc.y; drawPed(fk, GT.CAST.nico.look, false, false); fxA.sprite(nc.x, gh(M, nc.x, nc.y) + 24 + Math.sin(S.time * 4) * 1.5, nc.y, 8, 14, FUV('mark'), [1, 1, 1], 1); }
+      if (S.mission && S.mission.pak && S.city === 'tilly') for (const q of S.mission.pak) { if (q.op || !inV(q.x, q.y)) continue; rotY(sm.d, S.time * 0.4 + q.i); tr(sm.c, q.x, -1 + Math.sin(S.time * 2 + q.i) * 0.5, q.y); mul(sm.c, sm.d, sm.e || (sm.e = new Float32Array(12))); R.pakket(solid, null, sm.e, 0, 0, 0); const r = 20 + Math.sin(S.time * 3 + q.i) * 3; fxB.flat(q.x, 0.45, q.y, 0, r, r, FUV('ring'), [1, 0.88, 0.24], 0.9); fxA.sprite(q.x, 16 + Math.sin(S.time * 4) * 1.5, q.y, 7, 12, FUV('mark'), [1, 1, 1], 1); }
+      for (const c of S.cars) if (c.kiel && c.kiel.length && inV(c.x, c.y)) { for (const w of c.kiel) { const u = (S.time - w[3]) / 2.4; if (u < 1) for (const s of [-1, 1]) { const o = 5 + u * 15; fxB.flat(w[0] - Math.sin(w[2]) * o * s, 0.35, w[1] + Math.cos(w[2]) * o * s, w[2] - s * 0.35, 11, 2.2 + u * 1.5, FUV('bol'), [0.88, 0.97, 1], 0.75 * w[4] * (1 - u)); } } }
       /* pickups */
       for (const k of S.pickups) {
         if (!inV(k.x, k.y)) continue;
@@ -679,7 +683,7 @@ if (isP && o.gun && e.atkT > 0) { const w = GT.WEAPONS[S.cur]; o.terug = Math.ma
       const ring = (x, z, col, r) => { const rr = (r + pulse * 1.5) * 2.1; fxB.flat(x, gh(M, x, z) + 0.35, z, 0, rr, rr, FUV('ring'), col, 0.95); };
       for (const k in GT.SHOPS) { const o = M.pois[k]; if (o && o.door && inV(o.x, o.y)) ring(o.x, o.y, [1, 0.55, 0.78], 9); }
       if (S.city === 'kets' && M.pois[M.C.home] && inV(M.pois[M.C.home].x, M.pois[M.C.home].y)) { const o = M.pois[M.C.home]; ring(o.x, o.y, [0.55, 0.86, 1], 9); }
-      if (tg) ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12);
+      if (tg) { if (tg.kind === 'water') { const rr = (40 + pulse * 2) * 1.6; if (S.mission && S.mission.i === 2) fxB.flat(tg.x, 0.5, tg.y, 0, rr, rr, FUV('ring'), [1, 0.88, 0.24], 0.95); } else ring(tg.x, tg.y, [1, 0.88, 0.24], tg.kind === 'goto' ? 22 : 12); }
       /* raketten */
       if (S.M.club && S.M.club.bal) R.balTeken(solid, S.M.club.bal);
       for (const r of S.rockets || []) {

@@ -259,6 +259,7 @@
     for (const e of S.peds) { if (e.dead) continue; if (e.kind === 'cop' || e.kind === 'me') stip(e.x, e.y, knip ? '#ff4040' : '#4080ff', 1.8); else if (e.hostile && e.mission) stip(e.x, e.y, '#ff4040', 1.5); }
     for (const k2 of S.pickups) if (k2.kind === 'tape') stip(k2.x, k2.y, Math.floor(S.time * 3) % 2 ? '#ff5aa8' : '#ffe13c', 1.7);
     for (const c of S.cars) if (c.ai && c.ai.mode === 'chase') stip(c.x, c.y, knip ? '#ff4040' : '#4080ff', 2.3);
+    { const q = GT.vaart.gever(); if (q) stip(q.x, q.y, Math.floor(S.time * 2) % 2 ? '#ffe13c' : '#3ad0ff', 2); if (S.mission && S.mission.pak && S.city === 'tilly') S.mission.pak.forEach((k) => { if (!k.op) stip(k.x, k.y, '#ffb23e', 1.8); }); }   // [NIEUW] Natte Nico en drijvende pakketten
     const gbx = S.M.pois.garagebox;   // vast garage-teken (blauw huisje met G), zodat je hem altijd terugvindt
     if (gbx) {
       const q = mp(gbx.x, gbx.y), y = GT.clamp(q[1], 5.5, 58.5); let x = GT.clamp(q[0], 5.5, 58.5); const t0 = GT.missions.target();

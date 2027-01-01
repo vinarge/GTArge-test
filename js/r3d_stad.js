@@ -47,6 +47,25 @@
 
     /* ===== wegen: contouren van het afstandsveld, dus op elk kruispunt vloeiend ===== */
     function wegen() {
+      const gebruikt = new Map(), G0 = K.G, G = M.bult ? (l, x, z) => { const g = G0(l, x, z); if (!gebruikt.has(g)) gebruikt.set(g, g.count); return g; } : G0;
+      wegenTeken(G); if (!M.bult) return;
+      gebruikt.forEach((van, g) => { for (let i = van; i < g.count; i++) { const b = M.bult(g.p[i * 3], g.p[i * 3 + 2]), y = g.p[i * 3 + 1]; if (b > 0) { const o = y > 0.6 ? y - R.walkH : y - 0.05; g.p[i * 3 + 1] += b + (o > 0.005 ? Math.min(1, b * 4) * (0.05 + o * 3) : 0); } } });   // strepen en putdeksels liggen op de helling iets ruimer los van de weg, anders flikkeren ze
+        // [NIEUW] de weg golft over de hoge brug
+      M.hoog.forEach(hogeBrug);
+    }
+    /* [NIEUW] hoge brug: gemetselde zijkanten, een boog waar de schuit onderdoor past, en een leuning */
+    function hogeBrug(q) {
+      const st = 6, P = (u, v) => [q.x + q.tx * u - q.tz * v, q.z + q.tz * u + q.tx * v], h = (u) => { const c = Math.cos(u / q.R * PI / 2); return q.h * c * c; }, nat = (u, v) => { const p = P(u, v); return M.water.some((w) => GT.inVlak(p[0], p[1], w)); }, muur = hx('#a9593f'), kap = hx('#d9cdb8'), donker = hx('#7c4434'), kant = {};
+      const hk = Math.atan2(q.tz, q.tx); for (const s of [-1, 1]) {
+        let a = null, b = null; for (let u = -q.R; u <= q.R; u += 1) if (nat(u, s * 36.4)) { if (a == null) a = u; b = u; } const m = (a + b) / 2, H = (b - a) / 2 + 1.5, n = 16, boog = []; for (let i = 0; i <= n; i++) { const t = -Math.cos(i / n * PI), y = 20.6 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 4)), 0.28); boog.push([m + H * t, y]); } kant[s] = boog;
+        const V = s * 36.5, vl = (g, u0, y0, y1, u1, y2, y3, c, v) => { const A1 = P(u0, v == null ? V : v), B1 = P(u1, v == null ? V : v); const pt = [[A1[0], y0, A1[1]], [B1[0], y2, B1[1]], [B1[0], y3, B1[1]], [A1[0], y1, A1[1]]]; if (s > 0) g.quad(...pt, c); else g.quad(pt[1], pt[0], pt[3], pt[2], c); };
+        const U = []; for (let u = -q.R + 6; u < m - H; u += st) U.push([u, 0]); boog.forEach((w) => U.push(w)); for (let u = m + H + st; u <= q.R - 6; u += st) U.push([u, 0]);
+        for (let i = 0; i < U.length - 1; i++) { const [u0, y0] = U[i], [u1, y1] = U[i + 1], p = P((u0 + u1) / 2, s * 30), g = G('big', ...p).at(); vl(g, u0, y0, h(u0) + 1.1, u1, y1, h(u1) + 1.1, muur); const d = G('deco', ...p).at(); vl(d, u0, h(u0) - 0.6, h(u0) + 1.3, u1, h(u1) - 0.6, h(u1) + 1.3, kap, V + s * 0.12); if (y0 > 0 || y1 > 0) { const r = (y) => Math.min(y + 2.2, 99); vl(d, u0, y0, r(y0), u1, y1, r(y1), kap, V + s * 0.1); } else if (i % 2 && h(u0) > 6) vl(d, u0, h(u0) * 0.4, h(u0) * 0.4 + 1.6, u0 + 4, h(u0) * 0.4, h(u0) * 0.4 + 1.6, donker, V + s * 0.12); }
+        for (let u = -q.R + 36; u <= q.R - 36; u += 9) { const p = P(u, s * 35.4), y = h(u) + R.walkH, g = G('small', ...p); g.at(p[0], y, p[1], hk); g.box(-0.8, 0, -0.8, 0.8, 9, 0.8, '#2f7a5a'); g.at(p[0], y, p[1], hk); g.box(-1.1, 9, -1.1, 1.1, 10.2, 1.1, '#ffce3a'); if (u + 9 > q.R - 36) break; const r = P(u + 9, s * 35.4), y2 = h(u + 9) + R.walkH; for (const o of [3.4, 7.4]) { g.at(); const dx = -q.tz * 0.4, dz = q.tx * 0.4, c = hx('#3a8f6a'), A1 = (k, e) => [p[0] + dx * k, y + o + e, p[1] + dz * k], B1 = (k, e) => [r[0] + dx * k, y2 + o + e, r[1] + dz * k]; g.quad(A1(1, 0), B1(1, 0), B1(1, 1), A1(1, 1), c); g.quad(B1(-1, 0), A1(-1, 0), A1(-1, 1), B1(-1, 1), c); g.quad(A1(1, 1), B1(1, 1), B1(-1, 1), A1(-1, 1), c); } }
+      }
+      const gw = hx('#8f5240'); for (let i = 0; i < 16; i++) { const a = kant[-1][i], b = kant[-1][i + 1], c = kant[1][i + 1], d = kant[1][i], f = (w, v) => { const p = P(w[0], v); return [p[0], w[1], p[1]]; }; G('big', q.x, q.z).at().quad(f(a, -36.5), f(b, -36.5), f(c, 36.5), f(d, 36.5), mulc(gw, 0.7 + 0.3 * Math.abs(i - 7.5) / 8)); }
+    }
+    function wegenTeken(G) {
       const st = 8, EX = 26, nx = Math.ceil(M.pw / st), nz = Math.ceil(M.ph / st), W = GT.WEG, H = W.HALF, UIT = W.RAND, y1 = R.walkH;
       const BA = [[-99, H - 2.2, 0.05, COL.asfalt], [H - 2.2, H, 0.05, COL.goot], [H, H + 1.7, y1, COL.band], [H + 1.7, UIT, y1, COL.stoep]].map((b) => [b[0], b[1], b[2], hx(b[3])]), VO = [H + 7.3, H + 7.7, y1 + 0.02, hx(COL.voeg)];
       const knip = (P, lim, kant) => { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ia = kant ? a[2] <= lim : a[2] >= lim, ib = kant ? b[2] <= lim : b[2] >= lim; if (ia) o.push(a); if (ia !== ib) { const t = (lim - a[2]) / (b[2] - a[2]); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, lim]); } } return o; };
@@ -58,7 +77,7 @@
         for (let i = -EX; i < nx + EX; i++) {
           const a = val[j + EX][i + EX], b = val[j + EX][i + EX + 1], c = val[j + EX + 1][i + EX + 1], d = val[j + EX + 1][i + EX], mn = Math.min(a, b, c, d), mx = Math.max(a, b, c, d); if (mn >= UIT) { flush(); continue; }
           const x = i * st, z = j * st; let vol = -1; BA.forEach((q, k) => { if (mn >= q[0] && mx <= q[1]) vol = k; });
-          if (vol >= 0) { if (run && (run.b !== vol || run.x1 !== x || run.x1 - run.x0 >= 96)) flush(); if (!run) run = { b: vol, x0: x, x1: x }; run.x1 = x + st; if (vol === 3 && mn < VO[1] && mx > VO[0]) { const P = [[x, z + st, d], [x + st, z + st, c], [x + st, z, b], [x, z, a]], p = knip(knip(P, VO[0], 0), VO[1], 1); if (p.length > 2) fan(G('deco', x, z).at(), p, VO[2], VO[3]); } continue; }
+          if (vol >= 0) { if (run && (run.b !== vol || run.x1 !== x || run.x1 - run.x0 >= (M.bult && M.bult(x, z) + M.bult(x + st, z) > 0 ? 8 : 96))) flush(); if (!run) run = { b: vol, x0: x, x1: x }; run.x1 = x + st; if (vol === 3 && mn < VO[1] && mx > VO[0]) { const P = [[x, z + st, d], [x + st, z + st, c], [x + st, z, b], [x, z, a]], p = knip(knip(P, VO[0], 0), VO[1], 1); if (p.length > 2) fan(G('deco', x, z).at(), p, VO[2], VO[3]); } continue; }
           flush(); const P = [[x, z + st, d], [x + st, z + st, c], [x + st, z, b], [x, z, a]], g = G('plain', x, z).at();
           BA.forEach((q) => { if (mx < q[0] || mn > q[1]) return; const p = knip(knip(P, q[0], 0), q[1], 1); if (p.length > 2) fan(g, p, q[2], q[3]); }); if (mn < VO[1] && mx > VO[0]) { const p = knip(knip(P, VO[0], 0), VO[1], 1); if (p.length > 2) fan(G('deco', x, z).at(), p, VO[2], VO[3]); }
           if (mn < H && mx > H) wand(P, H, true); if (mn < UIT && mx > UIT) wand(P, UIT, false);
@@ -212,6 +231,7 @@
         [[60, 120, 20], [100, 160, 24], [146, 128, 19]].forEach((t, i) => { g.at(...xf); g.lathe(t[0], 0, [[t[2], 0], [t[2], t[1] - 40], [t[2] + 5, t[1] - 34], [t[2] + 5, t[1] - 24]], 12, i % 2 ? c2 : c3); g.at(...xf); g.lathe(t[0], 0, [[t[2] + 8, t[1] - 24], [t[2] * 0.5, t[1] + 6], [0, t[1] + 34]], 12, '#b87898'); }); g.at(...xf); g.box(44, 0, -14, 166, 58, 14, c2);
         let pr = null; for (let i = 0; i <= 44; i++) { const x = -130 + i * 10.6 * 0.42 * 4, y = 34 + Math.abs(Math.sin(i * 0.36)) * 74 * (i < 40 ? 1 : 0.4); if (x > 420) break; if (pr) snij(g, xf, [[pr[0], pr[1]], [x, y], [x, y + 6], [pr[0], pr[1] + 6]], -30, -24, '#c87f9a'); if (i % 2 === 0) { g.at(...xf); g.box(x - 1.4, 0, -29, x + 1.4, y, -26, c3); } pr = [x, y]; }
         const m = new THREE.Mesh(g.build(), MT.plain); group.add(m); }
+      if (R.randBouw && M.net) R.randBouw({ M, G, snij, litGeo, lamps, group });   // zichtbare omheining op de stadsgrens
     }
 
     /* ===== Tilly en Eindje staan tot F3b/F3c nog op hun oude plattegrond: grond uit tegels, gebouwen met de nieuwe bouwdoos ===== */

@@ -43,7 +43,7 @@
       const el = new Audio(); el.preload = 'auto'; el.loop = false;
       let g = null;
       if (A.ctx && location.protocol !== 'file:') {
-        try { const src = A.ctx.createMediaElementSource(el); g = A.ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(A.radioBus || A.music); } catch (e) { g = null; }
+        try { const src = A.ctx.createMediaElementSource(el); g = A.ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(A.radioBus || A.music); if (GT.dans) GT.dans.tap(g); } catch (e) { g = null; }
       }
       el.addEventListener('ended', () => { if (R.els[R.slot] === el && R.active) R.next(true); });
       R.els.push(el); R.gains.push(g); R.tw.push(null);

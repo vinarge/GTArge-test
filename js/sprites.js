@@ -282,6 +282,7 @@
     tractor: { n: 'Ouwe Mesttrekker', l: 22, w: 13, v: 80, a: 50, t: 2.2, hp: 170, open: true, cols: ['#3fa04a'] },
     hover: { n: 'Groene Heer', l: 30, w: 18, v: 205, a: 150, t: 3.3, hp: 110, cols: ['#8fd14a'], hover: true },
     copHover: { n: 'Zwetende Blauwe Zweefmobiel', l: 30, w: 18, v: 225, a: 175, t: 3.3, hp: 150, cols: ['#f2f2f2'], hover: true },
+    boot: { n: 'Kotsende Kanaalschuit' /* [NIEUW] */, l: 62, w: 20, v: 92, a: 40, t: 1.0, hp: 320, cols: ['#2f6d9b'], boot: true },
     droom: { n: 'Vurige Droomkever', l: 22, w: 12, v: 170, a: 150, t: 3.0, hp: 130, cols: ['#ff8ad8'] },
     scoot: { n: 'Zoemende Zorgkar', l: 15, w: 8, v: 72, a: 60, t: 2.7, hp: 70, cols: ['#c8201e'], scoot: true, open: true },
     scootT: { n: 'Zoemende Zorgkar met Aanhanger', l: 23, w: 9, v: 66, a: 55, t: 2.3, hp: 80, cols: ['#27408a'], scoot: true, open: true },

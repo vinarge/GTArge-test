@@ -72,7 +72,7 @@
         { id: 'stadion', blk: [2, 1], dx: 3, w: 16, h: 8, kind: 'flat', roofType: 'oval', sign: 'STADION', signCol: '#ff6a6a', wall: '#aab4c0', roof: '#6a7078', glassDoor: true },
         { id: 'gemeentehuis', blk: [1, 0], dx: 5, w: 12, h: 6, kind: 'house', sign: 'GEMEENTEHUIS', signCol: '#ffd23f', emblem: 'flag', wall: '#e8dcc0', roof: '#5a5f78', chimney: false, glassDoor: true, doorCol: '#2a2a40' },
         { id: 'club', blk: [1, 1], dx: 4, w: 7, h: 4, kind: 'shop', sign: 'CLUB NEON', signCol: '#ff4aff', awning: '#6a1a8a', wall: '#2a1a4a', roof: '#1a1030' },
-        { id: 'frietkot', blk: [1, 1], dx: 15, w: 5, h: 4, kind: 'shop', sign: 'GEKKE AHMET 040', signCol: '#ffd23f', awning: '#e8403a', wall: '#f2d9a0', roof: '#c0392b' },
+        { id: 'frietkot', blk: [1, 1], dx: 15, w: 5, h: 4, kind: 'shop', sign: 'DE OOM VAN GEKKE AHMET', signCol: '#ffd23f', awning: '#e8403a', wall: '#f2d9a0', roof: '#c0392b' },
         { id: 'kapper', blk: [3, 1], dx: 2, w: 5, h: 4, kind: 'shop', sign: 'KNIP KLUB', signCol: '#ff8ad8', awning: '#c050a0', wall: '#f0e0f0', roof: '#8a5a8a' },
         { id: 'casino', blk: [3, 1], dx: 9, w: 7, h: 4, kind: 'shop', sign: 'LICHT CASINO', signCol: '#ffe34a', awning: '#8a6a1a', wall: '#3a3a4a', roof: '#2a2a3a' },
         { id: 'gym', blk: [1, 2], dx: 3, w: 6, h: 5, kind: 'shop', sign: 'LICHTSTAD GYM', signCol: '#6fb4ff', awning: '#3a6ad0', wall: '#d8dce4', roof: '#6a7078' },

@@ -73,10 +73,15 @@
         const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.5 || Math.min(M.road(a[0], a[1]), M.road(b[0], b[1])) < 1 || a[0] < -30 || a[1] < -30 || a[0] > M.pw + 30 || a[1] > M.ph + 30) return; const an = Math.atan2(b[1] - a[1], b[0] - a[0]), g = G('small', a[0], a[1]);
         g.at(a[0], 0, a[1], an); g.box(-0.4, 0, i % 2 ? -1.6 : -1.54, l + 0.4, i % 2 ? 1.62 : 1.5, i % 2 ? 1.6 : 1.54, i % 2 ? '#b9afa0' : '#aca292');
       }));
+      if (M.steiger) {   // [NIEUW] houten steiger met stapel gebittendozen: hier lever je de smokkelwaar af
+        const q = M.steiger, xf = [q.x, 0, q.y, Math.atan2(q.ny, q.nx) - PI / 2], s = G('small', q.x, q.y), d = G('deco', q.x, q.y); for (let i = 0; i < 8; i++) { s.at(...xf); s.box(-20 + i * 5, 2.2, -13, -15.4 + i * 5, 3.2, 6, i % 2 ? '#b98a5a' : '#a5774a', { skip: '' }); } for (const x of [-19, 0, 19]) { s.at(...xf); s.lathe(x, 6.4, [[1.4, -2], [1.4, 7.4], [0, 8]], 8, '#6b4426'); }
+        for (const [x, y, z] of [[-12, 3.2, -7], [-5, 3.2, -8], [-8.6, 8.2, -7.6]]) { s.at(...xf); s.box(x - 3, y, z - 2.6, x + 3, y + 5, z + 2.6, '#c48a50'); d.at(...xf); d.quad([x - 0.6, y, z + 2.66], [x + 0.6, y, z + 2.66], [x + 0.6, y + 5, z + 2.66], [x - 0.6, y + 5, z + 2.66], hx('#f0dca0')); }
+        s.at(...xf); s.lathe(13, -8, [[1, 3], [0.8, 30]], 7, '#33303c'); s.at(...xf); s.bevel(10.6, 29, -10, 15.4, 32, -4, 0.5, '#ffce3a', { bottom: true }); lamps.push([q.x - q.nx * 8, 14, q.y - q.ny * 8, 1.5]);
+      }
       M.net.edges.forEach((e) => [1, -1].forEach((sd) => {
         let vorig = null; for (let q = 0; q <= e.len; q += 7) {
           const p = M.net.op(e, q), X = p[0] + p[2] * sd * 35.2, Z = p[1] + p[3] * sd * 35.2, ox = p[0] + p[2] * sd * 43, oz = p[1] + p[3] * sd * 43, nat = M.water.some((w) => GT.inVlak(ox, oz, w)) && Math.abs(M.veld(X, Z) - 35.2) < 2;
-          if (nat) { const g = G('small', X, Z), h = R.walkH; g.at(X, h, Z, 0); g.box(-0.8, 0, -0.8, 0.8, 9, 0.8, '#2f7a5a'); g.at(X, h, Z, 0); g.box(-1.1, 9, -1.1, 1.1, 10.2, 1.1, '#ffce3a'); if (vorig) { const dx = X - vorig[0], dz = Z - vorig[1], l = Math.hypot(dx, dz), an = Math.atan2(dz, dx); for (const y of [3.4, 7.4]) { g.at(vorig[0], h, vorig[1], an); g.box(0, y, -0.4, l, y + 1, 0.4, '#3a8f6a'); } } vorig = [X, Z]; } else vorig = null;
+          if (nat && !(M.bult && M.bult(X, Z) > 0)) { const g = G('small', X, Z), h = R.walkH; g.at(X, h, Z, 0); g.box(-0.8, 0, -0.8, 0.8, 9, 0.8, '#2f7a5a'); g.at(X, h, Z, 0); g.box(-1.1, 9, -1.1, 1.1, 10.2, 1.1, '#ffce3a'); if (vorig) { const dx = X - vorig[0], dz = Z - vorig[1], l = Math.hypot(dx, dz), an = Math.atan2(dz, dx); for (const y of [3.4, 7.4]) { g.at(vorig[0], h, vorig[1], an); g.box(0, y, -0.4, l, y + 1, 0.4, '#3a8f6a'); } } vorig = [X, Z]; } else vorig = null;
         }
       }));
     }

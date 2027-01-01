@@ -54,7 +54,7 @@ Dit is tegelijk de afvinklijst van de 3D-upgrade: alles hieronder zat in ronde 1
 - [x] **Overrijden in plaats van duwen**: rij je met snelheid op voetgangers en agenten af, dan gaan ze eronder in plaats van dat je ze voor je uit duwt. Voetgangers en agenten lopen niet meer door elkaar of door jou heen en lopen na ongeveer drie seconden om een obstakel heen.
 - [x] **Echte aanrijdingen**: auto's botsen op hun werkelijke vorm (neus, flank, achterkant) in plaats van op een cirkel, dus ze rijden niet meer 'in' elkaar. Bij een half overlappende aanrijding glijden ze langs elkaar. Verkeer wordt opzij geschoven en veert terug.
 - [x] **Verkeer loopt niet meer vast**: tegenliggers blokkeren elkaar niet meer en een file lost vanzelf op (een voetganger stapt opzij, auto's die elkaar blokkeren rijden na een paar seconden door). Staat jouw auto te lang in de weg, dan zet de bestuurder zijn auto een stukje achteruit.
-- [x] **De Neef van Gekke Ahmet** heet de eettent in Tilly (zelfde menu, ander gezicht). In Eindje blijft het Gekke Ahmet 040.
+- [x] **De Neef van Gekke Ahmet** heet de eettent in Tilly (zelfde menu, ander gezicht). In Eindje is het **De Oom van Gekke Ahmet**.
 - [x] **Telefoonbediening per situatie**: te voet zie je alleen knoppen voor lopen, praten, slaan, wapen en springen. In een auto zie je remmen, radio en claxon, in de motor ook de wheelie en in de Droomkever ook VUUR.
 - [x] **Radio alleen in voertuigen**: te voet kun je de radio niet meer bedienen.
 - [x] **Randen (contourlijnen) staan permanent uit**: de optie is uit het pauzemenu gehaald; dat is een ontwerpkeuze van de ontwikkelaar. De code ondersteunt het nog (`R.outline` in `js/r3d.js`), maar het staat altijd uit, ook als er nog een oude voorkeur in de browser staat. *Nu: andersom. De zwarte contour is de stijl geworden en staat altijd aan (`js/r3d_toon.js`).*
@@ -169,7 +169,13 @@ Repository → *Settings → Pages* → *Deploy from a branch* → `main` / `/ (
 
 Na de eindversie erbij gekomen: Het Snooker in De Kets met een speelbare pooltafel (`js/nieuw_snooker.js`, eigen 2D-scherm, de 3D-wereld staat dan stil), Jan Smit staat altijd buiten naast de deur van Café Smitje, voetbalclub Berndijk met veld en kantine in De Kets (`js/nieuw_voetbal.js`, `js/r3d_voetbal.js`), een nieuwe combo (slag, slag met de andere arm, kopstoot, twee trappen, Boston crab), de grijpstok van Hennie in de Zoemende Zorgkar (aanvalstoets = slaan, remmen met Shift of achteruit), twee raketjes achterop diezelfde kar (F, Q of de knop TURBO: vijf seconden keihard, zes seconden bijkomen; `X.turbo` in `js/nieuw_fietsen.js`) en geen radio meer op de fiets.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v23` met één ophogen.
+Stadsrand: `js/r3d_rand.js` bouwt de zichtbare muur op de botsgrens van elke stad (De Kets, Tilly en Eindje elk een eigen stijl, met poorten bij de uitvalswegen). Dezelfde muur staat op de minimap (`roads.js`) en schuin raken laat een auto erlangs schuren (`langsRand` in `game.js`).
+
+Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstappen op de kant) en de extra missie Smokkelvaart van Natte Nico; alle teksten staan bij `V.TX` en `V.MISSIE`. De brug over het kanaal is opgehoogd (`hoog` in `city_tilly.js`, `M.bult` in `roads.js`).
+
+Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
+
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v25` met één ophogen.
 
 ## Aanpassen
 
