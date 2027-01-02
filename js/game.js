@@ -119,7 +119,7 @@
       if (!p.crab && !p.jat) GT.extras.relingSpeler(p); else p._rel = null;   // [NIEUW] reling rond het veld van Berndijk
       const top = GT.carTop(p.x, p.y, p.z || 0, 2.5);
       p.stand = top && (p.z || 0) <= GT.carRoofH(top) + 0.8 ? top : null;
-    } else p.stand = null;
+    } else { p.stand = null; p._rel = null; }
     for (const e of S.peds) { if (e.dead || e.inCar || e.rm || e.towBy) continue; carPush(e, 4, 0, true); }
   }
   function dirOf(vx, vy) { return Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : vy > 0 ? 'd' : 'u'; }
@@ -645,7 +645,7 @@
   function carFreeAt(D, x, y, ang, sf) {
     const cs = Math.cos(ang), sn = Math.sin(ang), P = carPts(D);
     for (let i = 0; i < P.length; i++) { const a = P[i][0], b = P[i][1]; if (sf(x + cs * a - sn * b, y + sn * a + cs * b)) return false; }
-    return true;
+    return !GT.extras.relingRaakt(D, x, y, ang);   // [NIEUW] reling bij Berndijk
   }
   function carProbesFree(D, x, y, ang) {
     return carFreeAt(D, x, y, ang, D.boot ? GT.vaart.vast : D.hover ? hoverSolid : (px, py) => GT.solidAt(S.M, px, py));
@@ -1007,7 +1007,7 @@
         const x = i % W, y = (i / W) | 0;
         for (let k = 0; k < 4; k++) {
           const nx = x + NAVD[k][0], ny = y + NAVD[k][1]; if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1) continue;
-          const ni = ny * W + nx; if (!navPass(kind, ni)) continue;
+          const ni = ny * W + nx; if (!navPass(kind, ni) || kind !== 'foot' && GT.extras.relingTussen(x * T + 8, y * T + 8, nx * T + 8, ny * T + 8)) continue;
           const nc = c + (M.roadC[ni] === 1 || kind === 'hover' ? 2 : 3);
           if (d[ni] < 0 || nc < d[ni]) { d[ni] = nc; B[nc & 3].push(ni); left++; }
         }
@@ -1020,6 +1020,7 @@
   function lineClear(kind, x0, y0, x1, y1, r) {
     const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 1) return true;
     const ux = dx / L, uy = dy / L, px = -uy * r, py = ux * r, n = Math.ceil(L / 5);
+    if (kind !== 'foot') for (const k of [0, 1, -1]) if (GT.extras.relingTussen(x0 + px * k, y0 + py * k, x1 + px * k, y1 + py * k)) return false;
     for (let k = 1; k <= n; k++) {
       const t = Math.min(L, k * 5), x = x0 + ux * t, y = y0 + uy * t;
       if (blockedFor(kind, x, y) || blockedFor(kind, x + px, y + py) || blockedFor(kind, x - px, y - py)) return false;
@@ -1406,7 +1407,7 @@
     if (GT.CARS[c.type].boot) { const w = GT.vaart.wal(c, (x, y) => !blockedC(x, y, 5)); if (!w) { toast(GT.vaart.TX.geenWal, 1800); return; } p.x = w[0]; p.y = w[1]; c.driver = null; p.car = null; A.setEngine(false); A.sfx('carDoor'); return; }   // [NIEUW] van de schuit stap je op de kant
     let spots = [[sx * 15, sy * 15], [-sx * 15, -sy * 15], [Math.cos(c.ang) * -22, Math.sin(c.ang) * -22]];
     let ok = null;
-    for (const s of spots) { if (!blockedC(c.x + s[0], c.y + s[1] + 4, 5)) { ok = s; break; } }
+    for (const s of spots) { if (!blockedC(c.x + s[0], c.y + s[1] + 4, 5) && !GT.extras.relingTussen(c.x, c.y, c.x + s[0], c.y + s[1] + 4)) { ok = s; break; } }
     if (!ok) { toast('Geen ruimte om uit te stappen.', 1200); return; }
     p.x = c.x + ok[0]; p.y = c.y + ok[1] + 4; c.driver = null; p.car = null; A.setEngine(false); A.sfx(GT.CARS[c.type].fiets ? 'clank' : 'carDoor');
   }
@@ -2083,12 +2084,12 @@
     S.exitMsgT = Math.max(0, S.exitMsgT - dt);
     if (M.exits.some((e) => !!S.unlocked[e.to] !== (e.state !== 'closed'))) GT.applyGates(M, true);   // slot en afzetting kloppen altijd met de stand van S.unlocked
     for (const e of M.exits) {
-      if (e.state === 'closed' && e.gate && S.exitMsgT <= 0 && Math.hypot(P.x - e.gate.cx, P.y - e.gate.cy) < 48) { S.exitMsgT = 4; toast('Afgezet: de weg naar ' + e.label + ' is nog dicht. Speel eerst de verhaalmissies.', 3200); A.sfx('bad'); }
+      if (e.state === 'closed' && e.gate && S.exitMsgT <= 0 && Math.hypot(P.x - e.gate.cx, P.y - e.gate.cy) < 48) { S.exitMsgT = 4; toast('Afgezet: de weg naar ' + e.label + ' is nog dicht. Speel eerst de verhaalmissies.', 3200); A.sfx('bad'); GT.uitreis.toon(e.to); }
       if (P.x > e.x && P.x < e.x + e.w && P.y > e.y && P.y < e.y + e.h) {
         const edgeIn = (e.side === 'n' && P.y < 18) || (e.side === 's' && P.y > M.ph - 18) || (e.side === 'e' && P.x > M.pw - 18) || (e.side === 'w' && P.x < 18);
         if (!edgeIn) continue;
         if (S.unlocked[e.to]) { GT.travel(e.to, 'road'); return; }
-        if (S.exitMsgT <= 0) { S.exitMsgT = 3; toast('Deze snelweg naar ' + e.label + ' is nog afgesloten. Speel eerst de verhaalmissies.', 3000); A.sfx('bad'); }
+        if (S.exitMsgT <= 0) { S.exitMsgT = 3; toast('Deze snelweg naar ' + e.label + ' is nog afgesloten. Speel eerst de verhaalmissies.', 3000); A.sfx('bad'); GT.uitreis.toon(e.to); }
         const sx = e.side === 'e' ? -1 : e.side === 'w' ? 1 : 0, sy = e.side === 's' ? -1 : e.side === 'n' ? 1 : 0;
         P.x += sx * 30; P.y += sy * 30; if (S.p.car) { S.p.car.sp = -30; S.p.x = P.x; S.p.y = P.y; }
       }

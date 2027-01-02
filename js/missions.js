@@ -113,6 +113,7 @@
       GT.ui.banner('MISSIE GESLAAGD', m.title + '  +$' + m.reward);
       A.sfx('win');
       if (m.unlock && GT.unlockCity(m.unlock)) { setTimeout(() => toast('Nieuwe stad ontgrendeld: ' + GT.CITIES[m.unlock].name + '! Via het station of de snelweg.', 5500), 2600); }
+      if (GT.uitreis && !m.zij) GT.uitreis.gedaan(m);   // [NIEUW] stempel op de Uitreisverklaring
       if (m.finale) { S.finished = true; setTimeout(() => GT.ui.ending(), 3200); }
       GT.save();
     });

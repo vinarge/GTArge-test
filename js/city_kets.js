@@ -85,6 +85,7 @@
     { const f = M.gebouwen.find((o) => o.id === 'frietkot'); let z = null; for (const q of B.kand.slice().sort((a, b) => Math.hypot(a.p[0] - f.x - 150, a.p[1] - f.z - 60) - Math.hypot(b.p[0] - f.x - 150, b.p[1] - f.z - 60))) { const s = q.p[3] < 0 ? 1 : -1, o = Object.assign(B.gevel(q.p, s, 50), { w: 44, d: 8 }); if (q.vrij && B.past(o, 8)) { z = o; break; } } if (z) { B.prop('billboard', z.x, z.z, z.a, 0); B.blok(z.x, z.z, z.a, -20, -3, 20, 3, 1); B.houVrij(z.x, z.z, 26); } }
     /* parkeerplaats: vakken en auto's; de inrit blijft vrij */
     for (const rij of [[77.9, 1], [83.2, -1]]) for (let i = 0; i < 8; i++) { const x = (30 + i * 1.75) * T; if (rnd() > 0.55) { const c = B.pk(['hatch', 'sedan', 'van', 'hatch', 'sport']); M.parked.push({ type: c, color: B.pk(GT.CARS[c].cols), x, y: rij[0] * T, ang: rij[1] * PI / 2 }); } }
+    M.plek['van@gerrie'] = { x: 40.5 * T, y: 77.9 * T, ang: PI / 2 };   // [NIEUW] de kapotte camper staat in een vrij vak op de parkeerplaats, recht voor het raam van Gerrie: met de trekker aan twee kanten bereikbaar
     M.vakken = [{ x0: 29.12, n: 8, st: 1.75, y0: 76.6, y1: 79.2 }, { x0: 29.12, n: 8, st: 1.75, y0: 82, y1: 84.6 }];
     /* de weg naar het westen loopt dood op een oude afzetting */
     { const n = M.net.nodes.find((q) => q.dood && q.x < 20); for (let i = -1; i <= 1; i++) P('hek', 2.1, n.y / T + i * 1.55, PI / 2, 0); B.blok(2.1 * T, n.y, PI / 2, -40, -3, 40, 3, 2); }

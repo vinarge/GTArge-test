@@ -133,6 +133,22 @@
     });
     p._rel = { x: p.x, y: p.y, k: kant };
   };
+  /* voertuigen: staat deze wagen (rechthoek) op of over de reling? */
+  X.relingRaakt = function (D, x, y, ang) {
+    const C = S.M && S.M.club; if (!C || D.boot || D.ufo) return false; const hl = D.l * 0.47 + 0.6, hw = D.w * 0.46 + 0.6, m = hl + hw; if (x < C.x0 - m || x > C.x1 + 13 + m || y < C.y0 - 11 - m || y > C.y1 + 12 + m) return false;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    for (const r of stukken(C)) {   // het stuk reling in het assenstelsel van de wagen, afgeknipt op de rechthoek
+      const ax = (r[0] - x) * c + (r[1] - y) * s, ay = (r[1] - y) * c - (r[0] - x) * s, dx = (r[2] - r[0]) * c + (r[3] - r[1]) * s, dy = (r[3] - r[1]) * c - (r[2] - r[0]) * s; let t0 = 0, t1 = 1;
+      for (const [p, d, h] of [[ax, dx, hl], [ay, dy, hw]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) t1 = -1; continue; } const a = (-h - p) / d, b = (h - p) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      if (t0 <= t1) return true;
+    }
+    return false;
+  };
+  /* ligt de reling tussen twee punten? (uitstappen, en de route van de politie) */
+  X.relingTussen = function (x0, y0, x1, y1) {
+    const C = S.M && S.M.club; if (!C || Math.max(x0, x1) < C.x0 || Math.min(x0, x1) > C.x1 + 13 || Math.max(y0, y1) < C.y0 - 11 || Math.min(y0, y1) > C.y1 + 12) return false;
+    return stukken(C).some((r) => { const hor = r[1] === r[3], a = hor ? y0 - r[1] : x0 - r[0], b = hor ? y1 - r[1] : x1 - r[0]; if (a * b > 0 || a === b) return false; const q = hor ? x0 + (x1 - x0) * a / (a - b) : y0 + (y1 - y0) * a / (a - b); return q >= (hor ? r[0] : r[1]) && q <= (hor ? r[2] : r[3]); });
+  };
   function wip(C, e, dt) {   // wie op eigen benen tegen de reling aan loopt, springt er klein overheen (alleen zichtbaar, de looproute blijft gelijk)
     const q = e._rw || (e._rw = { x: e.x, y: e.y, t: -9, d: 1 }), vx = (e.x - q.x) / dt, vy = (e.y - q.y) / dt; q.x = e.x; q.y = e.y; if (S.time < q.t + q.d + 0.1 || hyp(vx, vy) > 260) return;
     for (const r of stukken(C)) { const hor = r[1] === r[3], a = hor ? e.x : e.y; if (a < (hor ? r[0] : r[1]) || a > (hor ? r[2] : r[3])) continue; const v = (hor ? e.y - r[1] : e.x - r[0]), s = (hor ? vy : vx) * (v < 0 ? 1 : -1); if (Math.abs(v) < 7 && s > 9 && Math.abs(v) > 2) { q.t = S.time; q.d = GT.clamp(2 * Math.abs(v) / s, 0.3, 1); return; } }

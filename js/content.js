@@ -150,7 +150,7 @@
       outro: [["gerrie", "Stilte. Eindelijk. Hoor je dat? Dat is het geluid van een man die wint."], ["ketser", "De auto staat in mijn garagebox. Kan ik hem daar later weer uithalen?"], ["gerrie", "Altijd. Gratis gerepareerd, zonder vragen. En in elke stad heb je zo'n box, dus je kunt in Tilly of Eindje ook een leuke auto wegzetten. Handig als je niet wilt dat de politie er een mening over krijgt."], ["gerrie", "Hier is $400. Als iemand vraagt: ik was thuis. Ik ben altijd thuis. Dat is mijn tragedie."]],
     },
     {
-      id: 'm3', city: 'kets', start: 'home', giver: 'mama', title: 'IJsco-Run', reward: 500, unlock: 'tilly',
+      id: 'm3', city: 'kets', start: 'home', giver: 'mama', title: 'IJsco-Run', reward: 500,
       intro: [["mama", "Ketser, schat. De ijscoman heeft mijn pinpas. Ik gaf hem die voor een bolletje stracciatella en hij gaf hem niet terug. Zo gaat dat. Daar ben ik aan gewend. Eerst mannen, nu ijsco's."], ["ketser", "Mama, dat gebeurt elke zomer."], ["mama", "En elke zomer neem ik het hem minder kwalijk. Dat is het gevaarlijke. Piet Pistache heet hij. Ram dat busje tot hij stilstaat. Of tot hij erin blijft, dat maakt mij niet uit."], ["ketser", "Mama..."], ["mama", "En neem een jas mee. Je vader had ook geen jas. Kijk waar hij nu is."], ["ketser", "Waar is hij?"], ["mama", "Geen idee. Maar hij had geen jas."]],
       steps: [
         { t: 'ram', n: 4, car: 'icecream', at: 'ijsco', text: 'Piet Pistache vlucht! Ram zijn ijscowagen', hint: 'Zoek een auto en rijd erachteraan' },

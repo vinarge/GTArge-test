@@ -167,6 +167,7 @@
       Object.keys(GT.CITIES).forEach((k) => {
         if (k === S.city) return;
         if (S.unlocked[k]) add('Trein naar ' + GT.CITIES[k].name, 'Reistijd: precies zo lang als een fade', 20, () => { UI.closeShop(true); GT.travel(k, 'train'); return null; });
+        else if (k === 'tilly' && S.city === 'kets') add(GT.uitreis.TX.winkel, GT.uitreis.stand(), 0, () => { GT.uitreis.toon('tilly'); return GT.uitreis.TX.loket; }, null, { nav: '▸' });   // [NIEUW] stempelkaart
         else add(GT.CITIES[k].name + ' (nog niet bereikbaar)', 'Speel de verhaalmissies', 0, () => 'Nog niet bereikbaar.', () => false);
       });
     }

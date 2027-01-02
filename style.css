@@ -357,3 +357,17 @@ body.film #hud, body.film #btns, body.film #touch { visibility: hidden; }
 @keyframes filmT { from { transform: scale(1.7) rotate(-5deg); opacity: 0; } to { transform: none; opacity: 1; } }
 /* [NIEUW] uitleg van de schotel: pas in het besturingsmenu als hij is vrijgespeeld */
 #help .kr.ufo { display: none; } body.ufovrij #help .kr.ufo { display: grid; }
+/* [NIEUW] Uitreisverklaring: stempelkaart van De Kets */
+#uitreis { position: absolute; left: 50%; top: 50%; z-index: 45; width: min(92vw, 34rem); padding: .7rem 1rem .6rem; background: #f4ead0; color: #2a1c34; border: .25rem solid #1c1424; box-shadow: .5rem .5rem 0 rgba(28, 20, 36, .55); text-align: center; visibility: hidden; opacity: 0; transform: translate(-50%, 60vh) rotate(-9deg); transition: transform .35s cubic-bezier(.2, 1.3, .5, 1), opacity .2s, visibility 0s .35s; cursor: pointer; }
+#uitreis.aan { visibility: visible; opacity: 1; transform: translate(-50%, -50%) rotate(-2deg); transition: transform .4s cubic-bezier(.2, 1.3, .5, 1), opacity .15s; }
+#uitreis b { display: block; font-family: var(--disp); font-weight: 400; font-size: 1.9rem; line-height: 1; text-transform: uppercase; letter-spacing: .08rem; }
+#uitreis p { margin: .3rem 0 .5rem; font-size: 1rem; line-height: 1.15; }
+#uitreis div { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+#uitreis span { position: relative; min-height: 6.2rem; padding: .3rem .2rem; border: .14rem dashed #8a7a90; display: flex; flex-direction: column; justify-content: space-between; }
+#uitreis i, #uitreis em { font-style: normal; font-size: .85rem; line-height: 1.05; } #uitreis em { color: #6a5a74; }
+#uitreis u { position: absolute; left: 50%; top: 50%; width: 92%; padding: .35rem .1rem; transform: translate(-50%, -50%) rotate(-14deg); border: .2rem solid currentColor; border-radius: .5rem; background: rgba(244, 234, 208, .82); font-family: var(--disp); font-size: 1.15rem; line-height: .95; text-decoration: none; }
+#uitreis span:nth-child(even) u { transform: translate(-50%, -50%) rotate(9deg); }
+#uitreis.aan u.vers { animation: stempel .28s .5s cubic-bezier(.5, 0, 1, 1) backwards; }
+#uitreis small { display: block; margin-top: .45rem; font-size: .9rem; }
+@keyframes stempel { from { transform: translate(-50%, -50%) scale(3) rotate(10deg); opacity: 0; } }
+body.touch #uitreis { left: 46%; width: min(80vw, 30rem); }

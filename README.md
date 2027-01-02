@@ -120,6 +120,7 @@ Alle personages zijn verzonnen. Overeenkomsten met bestaande personen berusten o
 - [x] **Kleding**: de standaard-outfit is nu helemaal zwart (hoodie en broek), zoals op de gesprekportretten. Het **gesprekportret van de held volgt voortaan wat hij echt aanheeft** (kleur, kap, kapsel, logo, dikte). Bij **Spuit en zo** verandert het overspuiten van je jas echt de kleur: de *Politie-ontsnapper* geeft je jas een andere kleur, en daarnaast kun je jas en broek zelf in 10 kleuren spuiten (of terug naar de originele kleur). Nieuwe kleren bij Kledingkees of Arge. halen de verf er weer af. In de winkels zie je rechtsboven een portret van hoe je er nu uitziet. *Nu: ook een haarkleur donkerblond bij de kapper en een gouden ketting bij Kleding Kees.*
 - [x] **Arge.-winkel in De Kets** (rechts van Spuit en zo): verlicht Arge.-logobord op het dak in plaats van een gewoon naambord, een vrouwelijke winkelier (Modelle Marloes) en zeven T-shirts met het zwarte Arge.-logo op de borst: Natural Raw, Off White, Heather Grey, Lavender, Blue Soul, Aloe en Bubble Pink (kleuren gemeten uit de screenshots van shop.arge.nu). Prijs 23 (in het spel getoond als €23, afgerekend 1 op 1 in dollars). In het winkelmenu staat een link naar **https://shop.arge.nu** die in een nieuw tabblad opent. *Nu: een andere verkoopster, en het echte logo zit in de stof van de shirts.*
 - [x] **Radio Arge.-menu**: knoppen naar Spotify (`open.spotify.com/intl-nl/artist/1ryiJClXTcjvrYrkbNtzhJ`) en YouTube (`youtube.com/@arge.`), beide in een nieuw tabblad. (Sinds ronde 12 staan daar jouw eigen logo's op, zie hieronder.)
+- [x] **Uitreisverklaring**: Tilly gaat pas open als alle verhaalmissies in De Kets af zijn. Elke missie geeft een stempel op een kaart (te zien bij de afzetting, op het station en na elke missie). Is de kaart vol, dan opent de conducteur de weg met *Tilly Roept*. Saves waarin Tilly al open was, blijven open. Zie `js/nieuw_uitreis.js`.
 - [x] **Toegang tot Eindje**: de missie *Eindje Roept* begon in een stad die pas na afloop van die missie openging, waardoor je er niet kon komen. De stad gaat nu open zodra je de missie aanneemt (en dat geldt voor elke missie die naar een nog afgesloten stad leidt). Afgesloten snelwegen hebben nu een **zichtbare afzetting** (rood-witte hekken met knipperlampen, kegels en een verboden-toegang-bord) waar je niet doorheen kunt; zodra de stad ontgrendeld is zwaaien de hekken open (zodra je ze in beeld hebt) en verdwijnen ze. De missiepijl wijst nu ook naar de uitgang als de bestemming in een andere stad ligt.
 
 ### Ronde 12
@@ -175,7 +176,7 @@ Varen: `js/nieuw_vaart.js` bevat de schuiten in Tilly (varen, aanleggen, uitstap
 
 Dansmodus: `js/nieuw_dans.js`, op de Groene Heer met F, Q of de knop DANS. Hij zoekt het tempo zelf op in de bas van Radio Arge. Zonder muziek houdt hij 96 tellen per minuut aan.
 
-Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v47` met één ophogen.
+Een nieuwe versie plaatsen: bestanden vervangen, en in `sw.js` het nummer in `gtarge-v49` met één ophogen.
 
 ## Aanpassen
 
