@@ -67,7 +67,7 @@
   GT.moveEnt = moveEnt;
 
   /* ---------- auto's zijn massief voor mensen; je kunt op het dak springen en staan ---------- */
-  const ROOFH = { bus: 12.7, van: 9.4, icecream: 9.4, me: 9.4, sedan: 8.6, taxi: 8.6, cop: 8.6, hatch: 8.2, sport: 7, droom: 9, hover: 9, copHover: 9, bike: 6, tractor: 10, scoot: 7, scootT: 7, fiets: 6, boot: 7 };
+  const ROOFH = { bus: 12.7, van: 9.4, icecream: 9.4, me: 9.4, sedan: 8.6, taxi: 8.6, cop: 8.6, hatch: 8.2, sport: 7, boete: 8, droom: 9, hover: 9, copHover: 9, bike: 6, tractor: 10, scoot: 7, scootT: 7, fiets: 6, boot: 7 };
   GT.carRoofH = (c) => (c.wreck ? 5 : (ROOFH[c.type] || 8.6));
   /* lokale coordinaten (langs, dwars) van punt (x,y) in het assenstelsel van de auto */
   function carLoc(c, x, y) { const co = Math.cos(c.ang), si = Math.sin(c.ang), dx = x - c.x, dy = y - c.y; return [dx * co + dy * si, -dx * si + dy * co]; }
@@ -116,6 +116,7 @@
         if (!blockedC(nx, ny, 4.5)) { p.x = nx; p.y = ny; }
       }
       carPush(p, 4.5, p.z || 0);
+      if (!p.crab && !p.jat) GT.extras.relingSpeler(p); else p._rel = null;   // [NIEUW] reling rond het veld van Berndijk
       const top = GT.carTop(p.x, p.y, p.z || 0, 2.5);
       p.stand = top && (p.z || 0) <= GT.carRoofH(top) + 0.8 ? top : null;
     } else p.stand = null;
@@ -218,6 +219,7 @@
     const pk = M.parked.filter((c) => !((c.type === 'droom' || c.type === 'hover') && ((carKeep && carKeep.car && carKeep.car.type === c.type) || GT.garageHas(c.type))));
     pk.filter((c) => c.type === 'droom' || c.type === 'hover' || c.type === 'boot').forEach((c) => GT.spawnCar(c.type, c.color, c.x, c.y, c.ang, { parked: true, free: true }));
     { const q = { kets: M.plek && M.plek['tractor@park'], tilly: { x: 76 * 16, y: 31 * 16, ang: Math.PI / 2 }, eindje: { x: 88 * 16, y: 28 * 16, ang: Math.PI / 2 } }[id]; if (q && M.net) GT.spawnCar('tractor', undefined, q.x, q.y, q.ang, { parked: true, free: true }).trek = true; }   // [NIEUW] in elke stad staat altijd een Ouwe Mesttrekker klaar
+    if (Math.random() < 0.3 && geenBoete()) { const L = pk.filter((c) => c.type === 'hatch' || c.type === 'sedan' || c.type === 'sport'), q = L.length && pick(L); if (q) pk[pk.indexOf(q)] = Object.assign({}, q, { type: 'boete', color: pick(GT.CARS.boete.cols) }); }   // [NIEUW] soms staat er een Rijdende Boete geparkeerd
     pk.filter((c) => c.type !== 'droom' && c.type !== 'hover' && c.type !== 'boot').forEach((c) => GT.spawnCar(c.type, c.color, c.x, c.y, c.ang, { parked: true, guard: true }));
     M.collect.forEach((c) => { if (!S.collected[id].includes(c.id)) S.pickups.push({ x: c.x, y: c.y, kind: 'gold', cid: c.id, t: Math.random() * 6 }); });
     if (id === 'tilly' && !S.rpgFound && GT.radio) {   // verstopt: achter de oude fabriek
@@ -267,12 +269,15 @@
     for (let d = 0; d < 4; d++) if (roadOK(tx + DX[d], ty + DY[d]) && d !== notBack) out.push(d);
     return out;
   }
+  /* [NIEUW] Rijdende Boete: af en toe in het verkeer, en soms staat er ergens een geparkeerd; nooit twee tegelijk */
+  const geenBoete = () => !S.cars.some((c) => c.type === 'boete' && !c.wreck && !c.rm);
+  const verkeersType = () => (Math.random() < 0.006 && geenBoete() ? 'boete' : pick(['hatch', 'hatch', 'sedan', 'sedan', 'taxi', 'van', 'bus', 'tractor', 'bike', 'sport', 'fiets', 'fiets']));
   GT.spawnTraffic = function (x, y, o) {
     if (S.M.net) return netSpawn(x, y, o);
     const tx = Math.floor(x / T), ty = Math.floor(y / T);
     if (!roadOK(tx, ty)) return null;
     const dirs = routeDirs(tx, ty, -1); if (!dirs.length) return null;
-    const type = (o && o.type) || pick(['hatch', 'hatch', 'sedan', 'sedan', 'taxi', 'van', 'bus', 'tractor', 'bike', 'sport', 'fiets', 'fiets']);
+    const type = (o && o.type) || verkeersType();
     const order = dirs.slice().sort(() => Math.random() - 0.5), pose = (d) => [tx * T + 8 - DY[d] * LANE, ty * T + 8 + DX[d] * LANE];
     let d = -1, pp = null;
     for (const dd of order) { pp = pose(dd); if (GT.carFree(type, pp[0], pp[1], dd * Math.PI / 2, null, 1.5)) { d = dd; break; } }
@@ -452,7 +457,7 @@
     if (Math.abs(c.sp) < 3 && !c.mission) { c.stkT = (c.stkT || 0) + dt; const P2 = pos(), far = dist(c.x, c.y, P2.x, P2.y) > 230; if (c.stkT > (far ? 25 : 110)) { c.rm = true; if (GT.dbgOv) GT.dbgOv.stk = (GT.dbgOv.stk || 0) + 1; } } else c.stkT = 0;
   }
   function netSpawn(x, y, o) {
-    const N = S.M.net, type = (o && o.type) || pick(['hatch', 'hatch', 'sedan', 'sedan', 'taxi', 'van', 'bus', 'tractor', 'bike', 'sport', 'fiets', 'fiets']), D = GT.CARS[type]; let L = N.dichtbij(x, y).filter((q) => uitOpen(q[1].e) && q[1].len > D.l + 30); if (!L.length) return null; const bd = L[0][0]; if (bd > 60) return null; L = L.filter((q) => q[0] < bd + 26).slice(0, 2).sort(() => Math.random() - 0.5);
+    const N = S.M.net, type = (o && o.type) || verkeersType(), D = GT.CARS[type]; let L = N.dichtbij(x, y).filter((q) => uitOpen(q[1].e) && q[1].len > D.l + 30); if (!L.length) return null; const bd = L[0][0]; if (bd > 60) return null; L = L.filter((q) => q[0] < bd + 26).slice(0, 2).sort(() => Math.random() - 0.5);
     let k = null, ps = null; const t = { ai: null };
     for (const q of L) { const s = GT.clamp(q[2], D.l * 0.5 + 4, q[1].len - D.l * 0.5 - 6); t.ai = { seg: q[1], s, nx: null, pv: null }; const p = netPose(t, D, 0, { x: 0, y: 0, ang: 0 }); if (GT.carFree(type, p.x, p.y, p.ang, null, 3)) { k = t.ai; ps = p; break; } if (!ps && o && o.mission) { k = t.ai; ps = p; } }
     if (!k) return null; if (o && o.mission) GT.carBlockers(type, ps.x, ps.y, ps.ang, null, 1.5).forEach((b) => { if (!b.mission && b.driver !== 'player') b.rm = true; });

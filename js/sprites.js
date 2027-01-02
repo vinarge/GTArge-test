@@ -272,7 +272,8 @@
   GT.CARS = {
     hatch: { n: 'Duffe Bak', l: 22, w: 12, v: 140, a: 120, t: 2.8, hp: 90, cols: ['#d94f3a', '#3a7bd5', '#e8c33a', '#4aa86b', '#d8d8d8', '#9b59b6'] },
     sedan: { n: 'Besjefte Wagon', l: 27, w: 13, v: 150, a: 115, t: 2.5, hp: 110, cols: ['#8aa0b8', '#b03030', '#2f6d4a', '#c9b99c', '#303844'] },
-    sport: { n: 'Opgefokte Ketsflitser', l: 26, w: 12, v: 215, a: 190, t: 3.0, hp: 90, cols: ['#f5a623', '#e02f2f', '#2f7bf0'] },
+    sport: { n: 'Geïmporteerde Jankbolide', l: 26, w: 12, v: 215, a: 190, t: 3.0, hp: 90, cols: ['#f5a623', '#e02f2f', '#2f7bf0'] },
+    boete: { n: 'Rijdende Boete' /* [NIEUW] zeldzaam */, l: 31, w: 13, v: 202, a: 168, t: 2.7, hp: 120, cols: ['#1c1c24', '#1c1c24', '#3b414d', '#4a1420'] },
     van: { n: 'Verschrikkelijke Begaaibak', l: 31, w: 13, v: 125, a: 85, t: 2.0, hp: 140, cols: ['#ececec'] },
     icecream: { n: 'Aangekoekte Ijsbak', l: 31, w: 13, v: 135, a: 100, t: 2.1, hp: 150, cols: ['#f6efdc'] },
     taxi: { n: 'Veel te dure en standaard te late zwarte taxi', l: 27, w: 13, v: 160, a: 130, t: 2.6, hp: 110, cols: ['#1d1d22'] },
@@ -332,8 +333,8 @@
       return c;
     }
     // cabine
-    const cs = type === 'sport' ? L * 0.34 : type === 'van' || type === 'icecream' || type === 'me' ? L * 0.1 : type === 'bus' ? 3 : L * 0.28;
-    const ce = type === 'sport' ? L * 0.7 : type === 'van' || type === 'icecream' || type === 'me' ? L * 0.9 : type === 'bus' ? L - 3 : L * 0.74;
+    const cs = type === 'sport' ? L * 0.34 : type === 'boete' ? L * 0.24 : type === 'van' || type === 'icecream' || type === 'me' ? L * 0.1 : type === 'bus' ? 3 : L * 0.28;
+    const ce = type === 'sport' ? L * 0.7 : type === 'boete' ? L * 0.56 : type === 'van' || type === 'icecream' || type === 'me' ? L * 0.9 : type === 'bus' ? L - 3 : L * 0.74;
     const roof = type === 'cop' ? '#e9e9ef' : shade(col, 18);
     rect(x, roof, ox + cs, oy + 3, ce - cs, W - 6);
     rect(x, shade(roof, 18), ox + cs + 1, oy + 3, ce - cs - 2, 1);

@@ -193,7 +193,29 @@
       d.ow = 0.6; k.bol(-2.2, 10.0, 1.4, 1.2, 0.32, 0.9, '#f4f2ea', 9, { lat0: 0 }); k.bol(-3.0, 10.1, -1.8, 0.7, 0.3, 0.6, '#f4f2ea', 8, { lat0: 0 }); k.bol(1.0, 10.0, -0.4, 0.5, 0.25, 0.7, '#f4f2ea', 8, { lat0: 0 }); d.ow = 0; k.bol(-2.1, 10.25, 1.4, 0.4, 0.2, 0.35, '#7d8a5a', 7, { lat0: 0 }); d.ow = 1; }   // meeuwen hebben hem gevonden
     k.buis(-13.6, 1.4, -3.6, 'x', -1, 0.6, 0.42, 0.42, '#77727c', 9); return A;
   }
-  function sport(d, c, o) {   // Opgefokte Ketsflitser: wig met een veel te grote spoiler
+  function boete(d, c, o) {   // [NIEUW] Rijdende Boete: lage, lange coupe met eindeloze motorkap en druppelstaart; de bonnen zitten nog onder de ruitenwisser
+    const k = begin(d, c, o, { tril: 0.08 }), { hw, B } = k, P = VIER(9.7, -9.0, hw - 0.65); k.wielen([[9.7, -hw + 0.65, 1], [9.7, hw - 0.65, 1], [-9.0, -hw + 0.7, 0, 2.7, 1.25], [-9.0, hw - 0.7, 0, 2.7, 1.25]], 2.6, 1.05, '#565660'); k.veer(1.6);
+    const w = (x, y) => hw + 0.05 - (y > 4.4 ? (y - 4.4) * 0.42 : 0) - (y < 2.2 ? (2.2 - y) * 0.25 : 0) - (x > 11 ? (x - 11) * (x - 11) * 0.085 : 0) - (x < -9.5 ? (x + 9.5) * (x + 9.5) * 0.045 : 0) - (Math.abs(x) < 5 ? 0.3 : 0), rood = o.brake ? [1.5, 0.35, 0.25] : k.F('#d3202a'), smal = k.F('#3a3842');
+    d.gl = k.wr ? 0 : 1; slab(d, A, [[-14.4, 1.5], [14.2, 1.1], [15.2, 1.7], [15.4, 3.2], [14.6, 4.5], [11.2, 5.35], [4.6, 5.85], [-7.0, 6.1], [-12.4, 5.75], [-15.4, 5.35], [-15.0, 4.2], [-15.3, 2.7]], w, 0.55, k.col, [k.blk]);
+    k.cabine({ xa: -12.6, xb: 4.4, xc: -4.6, xd: -0.9, y0: 5.5, y1: 8.9, hc: (y) => hw - 1.0 - (y - 5.5) * 0.44, stijl: [-4.0], bol: 0.12 }); d.gl = 0;
+    k.kast(P.slice(0, 2), 3.05, k.col, 2.3); k.kast(P.slice(2), 3.2, k.col, 2.35);
+    // motorkap: lange vouwen en twee ontluchters
+    d.ow = 0; const Y = (x) => (x > 11.2 ? 4.5 + (14.6 - x) * 0.25 : x > 4.6 ? 5.35 + (11.2 - x) * 0.0758 : 5.85) + 0.05, kap = (x0, x1, z0, z1, br, cc) => patch(d, A, [x0, Y(x0), z0 + br], [x1, Y(x1), z1 + br], [x1, Y(x1), z1 - br], [x0, Y(x0), z0 - br], cc);
+    for (let s = -1; s <= 1; s += 2) { kap(4.9, 11.1, s * 2.5, s * 1.7, 0.1, k.lo); kap(11.3, 14.4, s * 1.68, s * 1.3, 0.1, k.lo); if (k.hi) for (let i = 0; i < 3; i++) kap(6.4 + i * 0.8, 6.85 + i * 0.8, s * 3.5, s * 3.45, 0.75, k.blk); }
+    // neus: brede grille met staande spijlen, boze smalle lampen, splitter
+    B(15.12, 2.95, 0, 0.35, 0.95, 2.35, k.blk); for (let i = -4; i <= 4; i++) B(15.5, 2.95, i * 0.5, 0.06, 0.85, 0.09, k.chroom); d.ow = 0.7; B(14.5, 1.15, 0, 1.15, 0.16, 5.0, k.blk);
+    for (let s = -1; s <= 1; s += 2) { d.ow = 0.5; B(14.55, 3.85, s * 3.95, 0.55, 0.36, 1.25, k.blk, 0, s * 0.2); d.ow = 0; B(15.06, 3.85, s * 3.85, 0.1, 0.16, 1.05, k.lamp, 0, s * 0.2); B(14.6, 2.1, s * 4.0, 0.45, 0.55, 0.95, k.blk);
+      // zijkant: ontluchter achter het voorwiel, sierstrip, dorpel
+      k.zij(s, [[4.4, 2.7], [5.9, 2.7], [5.4, 4.3], [4.9, 4.3]], (y, x) => w(x, y) + 0.1, k.blk); k.zij(s, [[-5.2, 2.0], [5.6, 2.0], [5.4, 2.3], [-5.0, 2.3]], (y, x) => w(x, y) + 0.1, smal); }
+    k.naad(3.6, 2.4, 5.6, hw - 0.2); k.naad(-4.6, 2.4, 5.6, hw - 0.2); k.klink(-3.2, 4.9, hw - 0.35);
+    // staart: doorlopende lichtbalk, spoilertje, diffuser en vier pijpen
+    B(-15.2, 4.72, 0, 0.14, 0.17, 4.5, rood); B(-15.05, 2.1, 0, 0.3, 0.7, 4.3, k.blk); for (let i = -2; i <= 2; i++) B(-15.35, 1.75, i * 0.62, 0.25, 0.6, 0.07, smal); d.ow = 0.8; B(-14.5, 5.72, 0, 0.95, 0.2, 4.3, k.col, -0.16); d.ow = 1;
+    for (const s of [-1, 1]) for (const y of [1.75, 2.75]) k.buis(-15.0, y, s * 3.35, 'x', -0.85, 0.3, 0.47, 0.47, k.chroom, 10);
+    k.plaat(-15.5, 3.55); k.plaat(15.65, 1.75); k.spiegel(3.0, 6.5, hw + 0.05, k.col);
+    if (!k.wr) { d.ow = 0.35; for (const q of [[3.35, 6.6, 1.9, 0.25], [3.25, 6.65, 0.9, -0.2], [3.4, 6.6, -2.1, 0.1]]) { tr(t, q[0], q[1], q[2]); mul(A, t, E); rotZ(rm, -0.57); mul(E, rm, E); rotY(rm, q[3]); mul(E, rm, E); d.box(E, 0.75, 0.05, 0.42, k.F('#fff3b0'), null, true); } d.ow = 1; }   // bonnen
+    return A;
+  }
+  function sport(d, c, o) {   // Geïmporteerde Jankbolide: wig met een veel te grote spoiler
     const k = begin(d, c, o, { tril: 0.12 }), { hw, B } = k, P = VIER(8.2, -8.2, hw - 0.6); k.wielen([[8.2, -hw + 0.6, 1], [8.2, hw - 0.6, 1], [-8.2, -hw + 0.7, 0, 2.6, 1.3], [-8.2, hw - 0.7, 0, 2.6, 1.3]], 2.25, 1.05, '#f2c530'); k.veer(1.6);
     const w = (x, y) => hw + 0.05 - (y > 4 ? (y - 4) * 0.35 : 0) - (Math.abs(x) > 10 ? (Math.abs(x) - 10) * 0.32 : 0) - (Math.abs(x) < 4 ? 0.35 : 0);
     d.gl = k.wr ? 0 : 1; slab(d, A, [[-12.6, 1.4], [12.6, 1.0], [13.4, 1.6], [13.2, 2.5], [8.5, 4.2], [4.5, 4.9], [-11.8, 5.6], [-12.9, 5.2], [-13.0, 2.2]], w, 0.5, k.col, [k.blk]);
@@ -407,6 +429,6 @@
   }
   /* pakket in bruin papier met plakband en een klapperend kunstgebit dat eruit steekt */
   R.pakket = function (d, k, m, x, y, z) { const F = k ? k.F : (q) => R.toon.ink(hx(q)), W0 = new Float32Array(12), q = (X, Y, Z, a, b, e, cc) => { tr(t, X, Y, Z); mul(m, t, W0); d.box(W0, a, b, e, F(cc), null, true); }, h = Math.abs(Math.sin(S.time * 9 + x)) * 0.5; d.ow = 0.8; q(x, y + 1.7, z, 2, 1.7, 2.3, '#c48a50'); d.ow = 0; q(x, y + 1.72, z, 2.04, 1.71, 0.4, '#f0dca0'); d.ow = 0.5; q(x + 0.2, y + 3.6, z, 0.8, 0.22, 0.9, '#e87a8a'); q(x + 0.2, y + 4.4 + h, z, 0.8, 0.22, 0.9, '#e87a8a'); d.ow = 0; q(x + 0.3, y + 3.9, z, 0.7, 0.16, 0.8, '#fffaf0'); q(x + 0.3, y + 4.1 + h, z, 0.7, 0.16, 0.8, '#fffaf0'); d.ow = 1; };
-  R.cars = { boot, hatch, sedan, sport, taxi, cop, droom, van, icecream, me, bus, tractor, hover, copHover: hover, scoot, scootT: scoot, bike, fiets };
+  R.cars = { boot, hatch, sedan, boete, sport, taxi, cop, droom, van, icecream, me, bus, tractor, hover, copHover: hover, scoot, scootT: scoot, bike, fiets };
   R.carKit = { slab, patch, wheel, motion };
 })();

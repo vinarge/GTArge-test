@@ -118,11 +118,32 @@
   }
   const IN = () => !!(GT.input && GT.input.down && GT.input.down.sprint);
 
+  /* ---------- de witte reling langs drie kanten van het veld (tekening: r3d_voetbal.js). De speler komt er alleen springend overheen; anderen wippen er vanzelf overheen ---------- */
+  const RH = 8, RR = 5.1, stukken = (C) => C.rel || (C.rel = [[C.x0, C.y0 - 11, C.x1 + 13, C.y0 - 11], [C.x1 + 13, C.y0 - 11, C.x1 + 13, C.y1 + 12], [C.x0, C.y1 + 12, C.x1 + 13, C.y1 + 12]]);   // RH = hoogte waarboven je voeten eroverheen gaan, RR = straal van het lijf plus de halve stang
+  X.relingSpeler = function (p) {
+    const C = S.M && S.M.club, o = p._rel; if (!C || p.x < C.x0 - 30 || p.x > C.x1 + 40 || p.y < C.y0 - 40 || p.y > C.y1 + 40) { p._rel = null; return; }
+    const hoog = (p.z || 0) >= RH, vers = !o || hyp(p.x - o.x, p.y - o.y) > 24, L = stukken(C), kant = vers || hoog ? [] : o.k;
+    if (!hoog) for (let n = 0; n < 2; n++) L.forEach((r, i) => {
+      const hor = r[1] === r[3], a = hor ? p.x : p.y, a0 = hor ? r[0] : r[1], a1 = hor ? r[2] : r[3], lijn = hor ? r[1] : r[0], v = (hor ? p.y : p.x) - lijn;
+      if (a <= a0 - RR || a >= a1 + RR) { kant[i] = 0; return; }
+      if (a < a0 || a > a1) {   // om het uiteinde heen: daar is de reling rond
+        const e = a < a0 ? a0 : a1, du = a - e, d = hyp(du, v); kant[i] = 0; if (d < RR) { const k = RR / (d || 1), na = e + du * k, nv = lijn + (d ? v * k : RR); if (hor) { p.x = na; p.y = nv; } else { p.y = na; p.x = nv; } } return;
+      }
+      const s = kant[i] || (v < 0 ? -1 : 1); kant[i] = s; if (v * s < RR) { if (hor) p.y = lijn + s * RR; else p.x = lijn + s * RR; }
+    });
+    p._rel = { x: p.x, y: p.y, k: kant };
+  };
+  function wip(C, e, dt) {   // wie op eigen benen tegen de reling aan loopt, springt er klein overheen (alleen zichtbaar, de looproute blijft gelijk)
+    const q = e._rw || (e._rw = { x: e.x, y: e.y, t: -9, d: 1 }), vx = (e.x - q.x) / dt, vy = (e.y - q.y) / dt; q.x = e.x; q.y = e.y; if (S.time < q.t + q.d + 0.1 || hyp(vx, vy) > 260) return;
+    for (const r of stukken(C)) { const hor = r[1] === r[3], a = hor ? e.x : e.y; if (a < (hor ? r[0] : r[1]) || a > (hor ? r[2] : r[3])) continue; const v = (hor ? e.y - r[1] : e.x - r[0]), s = (hor ? vy : vx) * (v < 0 ? 1 : -1); if (Math.abs(v) < 7 && s > 9 && Math.abs(v) > 2) { q.t = S.time; q.d = GT.clamp(2 * Math.abs(v) / s, 0.3, 1); return; } }
+  }
+  X.wipHoogte = (e) => { const q = e._rw, u = q ? (S.time - q.t) / q.d : 2; return u > 0 && u < 1 ? 10.5 * Math.pow(Math.sin(u * PI), 0.6) : 0; };
+
   /* per beeld: bal, en wie er achter de bal aan mag */
   X.voetbalStap = function (dt) {
     const C = S.M && S.M.club; if (!C) return; const ver = hyp(C.x - S.p.x, C.y - S.p.y) > 640; if (ver && !(C.bal && (C.bal.vrij || C.man))) return;
     if (!C.bal) C.bal = { x: C.x, y: C.y, h: 0, vx: 0, vy: 0, vh: 0 };
-    balStap(C, dt); if (ver) return; const veldbal = !C.bal.net && binnen(C, C.bal.x, C.bal.y, 4); C.L = S.peds.filter((e) => e.vb && !e.dead && !e.rm);
+    balStap(C, dt); if (ver) return; if (dt > 0) for (const e of S.peds) if (!e.dead && !e.rm && !e.inCar && !e.towBy && !e.earBy && !e.crab && Math.abs(e.x - C.x) < 210 && Math.abs(e.y - C.y) < 150) wip(C, e, dt); const veldbal = !C.bal.net && binnen(C, C.bal.x, C.bal.y, 4); C.L = S.peds.filter((e) => e.vb && !e.dead && !e.rm);
     for (const t of ['thuis', 'gast']) { let best = null, bd = 1e9; for (const e of C.L) if (e.vb === t && vrij(e)) { const d = hyp(e.x - C.bal.x, e.y - C.bal.y) - (e === C[t] ? 12 : 0); if (d < bd) { bd = d; best = e; } } C[t] = veldbal ? best : null; }
   };
   /* true = verder bijwerken overslaan */
